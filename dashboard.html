@@ -5403,9 +5403,14 @@ const nmSentences=html=>plainText(html||'').split(/\n+|(?<=[.!?…])\s+/).map(s=
 /* Musique d'ambiance GÉNÉRÉE dans le navigateur (aucun fichier, aucun droit d'auteur, marche hors connexion) :
    une nappe d'accords doux (Do maj7, La m9, Fa maj7, Sol 6, 9 s chacun, en fondu croisé), un écho léger,
    et de temps en temps une petite note cristalline. Le filtre s'ouvre pendant l'inspiration et se referme à l'expiration. */
-function nmAudio(){
+/* owner = l'écran plein qui joue la musique : dès qu'il disparaît de la page (fermé, remplacé, changement de vue),
+   la musique s'arrête toute seule, quel que soit le chemin de fermeture. Onglet caché : la musique se coupe aussi. */
+function nmAudio(owner){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   let ctx;try{ctx=new AC();}catch(e){return null;}
+  let dead=false;const kill=()=>{if(dead)return;dead=true;clearInterval(wd);document.removeEventListener('visibilitychange',vis);on=false;clearInterval(chT);clearTimeout(spT);try{lfo.stop();ctx.close();}catch(e){}};
+  const wd=setInterval(()=>{if(owner&&!owner.isConnected)kill();},700);
+  const vis=()=>{if(dead)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume();};document.addEventListener('visibilitychange',vis);
   const master=ctx.createGain();master.gain.value=0;
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=950;lp.Q.value=.3;
   const dl=ctx.createDelay(2),fb=ctx.createGain(),wet=ctx.createGain();dl.delayTime.value=.55;fb.gain.value=.42;wet.gain.value=.32;
@@ -5423,13 +5428,13 @@ function nmAudio(){
     spT=setTimeout(sparkle,2600+Math.random()*4200);};
   return {
     get on(){return on;},
-    start(){if(on)return;on=true;if(ctx.state==='suspended')ctx.resume();const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(.55,t+3);
+    start(){if(on||dead)return;on=true;if(ctx.state==='suspended')ctx.resume();const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(.55,t+3);
       chord();chT=setInterval(chord,9000);spT=setTimeout(sparkle,3000);},
     stop(){if(!on)return;on=false;clearInterval(chT);clearTimeout(spT);const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0,t+1.2);},
     breath(ph){const t=ctx.currentTime,f=lp.frequency;f.cancelScheduledValues(t);f.setValueAtTime(f.value,t);f.linearRampToValueAtTime(ph==='in'?2100:ph==='out'?620:950,t+(ph==='out'?6:4));},
     chime(){const t=ctx.currentTime;[523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;
       g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.09,t+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0005,t+i*.12+2.4);o.connect(g);g.connect(master);o.start(t+i*.12);o.stop(t+i*.12+2.5);});},
-    close(){this.stop();clearInterval(chT);clearTimeout(spT);setTimeout(()=>{try{lfo.stop();ctx.close();}catch(e){}},1500);}
+    close(){this.stop();clearInterval(chT);clearTimeout(spT);setTimeout(kill,1500);}
   };
 }
 function openNoMotivation(){
@@ -5519,9 +5524,9 @@ function openNoMotivation(){
   const sc=ov.querySelector('#nmScroll'),secs=[...sc.querySelectorAll('.nm-s')],dots=[...ov.querySelectorAll('.nm-dots button')];
   let cur=0,cycleT=null,whyT=null,breathT=[],holdT=null,closed=false,music=null;
   /* La page s'ouvre sur un clic : le navigateur accepte donc de lancer le son tout de suite */
-  if(musicOn){music=nmAudio();if(music)music.start();}
+  if(musicOn){music=nmAudio(ov);if(music)music.start();}
   const sndBtn=ov.querySelector('.nm-snd');
-  const toggleMusic=()=>{const want=!(music&&music.on);if(want){if(!music)music=nmAudio();if(!music){toast('Le son n\'est pas disponible dans ce navigateur.');return;}music.start();}else if(music)music.stop();
+  const toggleMusic=()=>{const want=!(music&&music.on);if(want){if(!music)music=nmAudio(ov);if(!music){toast('Le son n\'est pas disponible dans ce navigateur.');return;}music.start();}else if(music)music.stop();
     S.settings.nmMusic=want;save();sndBtn.classList.toggle('off',!want);sndBtn.title=want?'Couper la musique':'Mettre la musique';sndBtn.querySelector('b').textContent=want?'Musique':'Sans son';};
   const goTo=i=>{i=Math.max(0,Math.min(secs.length-1,i));sc.scrollTo({top:secs[i].offsetTop,behavior:'smooth'});};
   const close=()=>{if(closed)return;closed=true;if(music)music.close();clearInterval(cycleT);clearTimeout(whyT);breathT.forEach(clearTimeout);clearTimeout(holdT);io.disconnect();
@@ -5598,10 +5603,10 @@ function openNoMotivation(){
    le mode concentration, l'ouverture d'une lettre et la frise de ta vie. Musique d'ambiance partagée (nmAudio). */
 const fxSndBtn=()=>{const on=S.settings.nmMusic!==false;return `<button class="nm-snd fx-snd ${on?'':'off'}" data-a="snd" title="${on?'Couper la musique':'Mettre la musique'}"><span class="nm-eq"><i></i><i></i><i></i><i></i></span><b>${on?'Musique':'Sans son'}</b></button>`;};
 function fxMusicCtl(ov,startOn){
-  let m=null;if(S.settings.nmMusic!==false&&startOn!==false){m=nmAudio();if(m)m.start();}
+  let m=null;if(S.settings.nmMusic!==false&&startOn!==false){m=nmAudio(ov);if(m)m.start();}
   const btn=ov.querySelector('.fx-snd');
   return {
-    toggle(){const want=!(m&&m.on);if(want){if(!m)m=nmAudio();if(!m){toast('Le son n\'est pas disponible dans ce navigateur.');return;}m.start();}else if(m)m.stop();
+    toggle(){const want=!(m&&m.on);if(want){if(!m)m=nmAudio(ov);if(!m){toast('Le son n\'est pas disponible dans ce navigateur.');return;}m.start();}else if(m)m.stop();
       S.settings.nmMusic=want;save();if(btn){btn.classList.toggle('off',!want);btn.querySelector('b').textContent=want?'Musique':'Sans son';btn.title=want?'Couper la musique':'Mettre la musique';}},
     chime(){if(m&&m.on)m.chime();},close(){if(m)m.close();}};
 }
