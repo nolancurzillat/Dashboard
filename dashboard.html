@@ -838,6 +838,22 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .tlf-now i{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid #0a0d18;box-sizing:border-box;box-shadow:0 0 0 6px rgba(255,255,255,.15),0 0 20px #fff;animation:ltPulse 2s infinite}
 .tlf-now b{font-size:14px;white-space:nowrap}
 @keyframes tlfIn{from{opacity:0;transform:scale(.92)}}
+/* Frise v5 : piles de collection, badge voyage, importance des moments */
+.tl-mos{display:grid;gap:2px;padding:0;background:#0b0f1a}
+.tl-mos.n2{grid-template-columns:1fr 1fr}.tl-mos.n3{grid-template:1fr 1fr/2fr 1fr}.tl-mos.n3 i:first-child{grid-row:span 2}.tl-mos.n4{grid-template:1fr 1fr/1fr 1fr}
+.tl-mos i{display:block;min-height:0;min-width:0;overflow:hidden;background-size:cover;background-position:center}.tl-mos img{width:100%;height:100%;object-fit:cover;display:block}
+.tl-bdg{position:absolute;top:7px;left:7px;z-index:2;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(5,7,13,.78);border:1px solid var(--kc);color:#fff;font-size:12px;font-weight:800;backdrop-filter:blur(4px)}
+.tl-bdg-trip{padding:0;width:26px;height:26px;font-size:14px;background:color-mix(in srgb,var(--kc) 85%,#000);border-color:#fff}
+.tlf-card .tl-bdg{top:5px;left:5px;height:19px;min-width:19px;font-size:11px;padding:0 5px}.tlf-card .tl-bdg-trip{width:22px;height:22px;font-size:12px;padding:0}
+.tl-ev.tl-grp .tl-card,.tlf-card.grp{box-shadow:5px -5px 0 -1px color-mix(in srgb,var(--kc) 55%,#141a30),10px -10px 0 -2px color-mix(in srgb,var(--kc) 30%,#10142a),0 10px 24px rgba(0,0,0,.45)}
+.tl-ev.imp3{width:340px}.tl-ev.imp3 .tl-card{border:2px solid var(--kc);border-top-width:4px;box-shadow:0 0 26px color-mix(in srgb,var(--kc) 40%,transparent),0 18px 40px rgba(0,0,0,.5)}
+.tl-ev.imp3 .tl-tx b{font-size:17.5px}.tl-ev.imp3:not(.tl-star) .tl-dot{width:26px;height:26px;top:calc(50% - 13px)}
+.tl-ev.imp1{width:250px}.tl-ev.imp1 .tl-img,.tl-ev.imp1 .tl-flag{height:clamp(64px,10vh,120px)}.tl-ev.imp1 .tl-tx{padding:10px 13px}.tl-ev.imp1 .tl-tx b{font-size:14.5px}
+.tl-ev.imp1.in:not(:hover) .tl-card{opacity:.86}.tl-ev.imp1 .tl-dot{width:15px;height:15px;top:calc(50% - 7.5px)}
+.tlf-card.imp3{border:2px solid var(--kc);border-top-width:3px;box-shadow:0 0 18px color-mix(in srgb,var(--kc) 45%,transparent),0 8px 20px rgba(0,0,0,.45)}.tlf-card.imp3 .tlf-tx b{font-size:13px}
+.tlf-card.imp1:not(:hover){opacity:.85}.tlf-card.imp1 .tlf-tx b{font-size:11.5px}
+.tlf-card[data-a]{transition:opacity .2s,transform .2s,border-color .2s}
+@media (max-width:700px){.tl-ev.imp3{width:280px}.tl-ev.imp1{width:220px}}
 @media (max-width:700px){.tl-zoom{right:12px;bottom:12px}.tl-zoom button{padding:5px 10px;font-size:14px}}
 /* Collection Voyage : deux parties et carnet de voyages */
 .vy-parts{display:flex;gap:8px;margin:4px 0 18px;flex-wrap:wrap}
@@ -5718,6 +5734,8 @@ function openYearRecap(y){
     const colYear=(c,it)=>{const w=String(it.date||'');return /^\d{4}/.test(w)?w.slice(0,4)===ys:inY(it.doneAt);};
     const cols=S.collections.map(c=>({c,n:(c.items||[]).filter(it=>it.status!=='todo'&&colYear(c,it)).length})).filter(x=>x.n);
     const tripsY=S.collections.flatMap(c=>c.trips||[]).filter(t=>String(t.date||'').startsWith(ys)).length;
+    /* La collection Voyage ne compte qu'une fois : ses voyages de l'année, sinon ses pays visités */
+    if(tripsY){for(let i=cols.length-1;i>=0;i--)if(cols[i].c.type==='countries')cols.splice(i,1);}
     const fh=S.finance.history.filter(h=>inY(h.date)),before=S.finance.history.filter(h=>h.date<ys+'-01-01').slice(-1)[0],fStart=before||fh[0],fEnd=fh[fh.length-1];
     const first=addDays(start,-((start.getDay()+6)%7)),cells=[];
     for(let d=new Date(first),i=0;d<=new Date(y,11,31);d=addDays(d,1),i++){const k=dk(d),inside=d.getFullYear()===y,a=inside&&d<=endD?P.rates[P.keys.indexOf(k)]:null;
@@ -5853,12 +5871,14 @@ function lifeEvents(){
   S.skills.forEach(s=>{const st=s.stages||[];if(st.length&&st.every(x=>x.done&&ok(x.doneAt)))ev.push({d:st.reduce((m,x)=>x.doneAt>m?x.doneAt:m,''),ic:'🎓',t:s.name,k:'learn',l:'Apprentissage terminé',img:s.cover?photoSrc(s.cover,700):''});});
   /* Collection : l'année écrite dans la fiche (année de lecture, de la visite...) prime sur le jour où tu l'as ajoutée.
      Si cette année correspond au jour où tu l'as cochée, on garde ce jour précis ; sinon seule l'année est connue (placée en milieu d'année). */
+  /* Un pays déjà raconté par un voyage du carnet n'apparaît qu'une fois (le voyage) */
+  const tripCodes=new Set(S.collections.flatMap(c=>(c.trips||[]).map(t=>t.code).filter(Boolean)));
   S.collections.forEach(c=>{const T=COL_TYPES[c.type]||{};(c.items||[]).forEach(it=>{if(it.status==='todo')return;
+    const isC=c.type==='countries';if(isC&&it.code&&tripCodes.has(it.code))return;
     const wd=String(it.date||'').trim();let d=ok(it.doneAt)?it.doneAt:'',yo=false;
     if(ok(wd))d=wd;else if(/^\d{4}$/.test(wd)&&(!d||d.slice(0,4)!==wd)){d=wd+'-07-01';yo=true;}
     if(!d)return;
-    const isC=c.type==='countries';
-    ev.push({d,yo,ic:c.icon||T.icon||'⭐',t:itemTitle(c,it),k:'col',l:`${c.name||T.label||'Collection'}${T.doneOne?' · '+T.doneOne:''}`,flag:isC&&it.code?flagUrl(it.code):'',img:!isC&&typeof itemImg==='function'?itemImg(c,it,600):''});});});
+    ev.push({d,yo,cid:c.id,cn:c.name||T.label||'Collection',ic:c.icon||T.icon||'⭐',t:itemTitle(c,it),k:'col',l:`${c.name||T.label||'Collection'}${T.doneOne?' · '+T.doneOne:''}`,flag:isC&&it.code?flagUrl(it.code):'',img:!isC&&typeof itemImg==='function'?itemImg(c,it,600):''});});});
   S.letters.forEach(l=>{if(ok(l.written))ev.push({d:l.written,ic:'✉',t:'Lettre à mon futur moi',k:'letter',l:l.opened?'Ouverte':'Scellée jusqu\'au '+fmtDate(l.openOn)});});
   /* La naissance de The Analytics : un repère à part, bien visible (date modifiable depuis la frise) */
   /* Voyages de la collection Voyage : leur date (jour, mois ou année), leur photo ou le drapeau du pays */
@@ -5882,6 +5902,19 @@ function openLifeTimeline(){
   let all=lifeEvents();
   const hide=new Set((S.settings.tlHide||[]).filter(k=>TL_CATS.some(c=>c[0]===k)));
   let far=S.settings.tlFar===true;
+  /* Regroupement : les éléments d'une même collection du même mois (ou de la même année si seule l'année est connue)
+     forment une seule carte « pile » sur un seul point ; un clic l'ouvre, un clic sur un élément ouvert la referme */
+  const openG=new Set();
+  const groupEv=ev=>{const out=[],gm=new Map();
+    ev.forEach(e=>{if(e.k!=='col'||!e.cid){out.push(e);return;}
+      const gk=e.cid+'|'+(e.yo?e.d.slice(0,4):e.d.slice(0,7));
+      if(openG.has(gk)){out.push(Object.assign({},e,{gk}));return;}
+      let g=gm.get(gk);if(!g){g={grp:[],gk,k:'col',d:e.d,yo:e.yo,ic:e.ic,cn:e.cn};gm.set(gk,g);out.push(g);}g.grp.push(e);});
+    return out.map(g=>{if(!g.grp)return g;if(g.grp.length===1)return g.grp[0];
+      const n=g.grp.length,names=g.grp.map(x=>x.t);
+      g.t=`${n} ${g.cn}`;g.l=names.slice(0,3).join(', ')+(n>3?'…':'');g.tip=names.join(', ');g.mo=!g.yo&&g.grp.some(x=>x.d!==g.d);return g;});};
+  /* Importance : 3 = grands moments (créations, objectifs, rêves, apprentissages), 2 = voyages, victoires, lettres, 1 = collection */
+  const imp=e=>e.star||e.k==='goal'||e.k==='learn'?3:e.k==='col'?1:2;
   const ov=document.createElement('div');ov.className='tl-ov';ov.tabIndex=-1;
   ov.innerHTML=`<button class="nm-x" data-a="x" title="Fermer (Échap)">✕</button>
     <div class="tl-head"><div class="nm-eyebrow">Ta ligne de vie</div><h2 class="tl-h">La frise de ta vie</h2><p class="tl-sub" id="tlSub"></p>
@@ -5902,8 +5935,15 @@ function openLifeTimeline(){
     if(e.flag)return `<div class="${big?'tl-flag':'tlf-m tlf-flag'}"><img src="${esc(e.flag)}" alt="" onerror="this.parentNode.remove()"></div>`;
     if(e.img)return `<div class="${big?'tl-img':'tlf-m'}" style="${bgStyle(e.img)}"></div>`;
     return `<div class="${big?'tl-img':'tlf-m'} tlf-emo"><span>${esc(e.ic)}</span></div>`;};
-  const act=e=>e.gid?`data-a="goal" data-id="${esc(e.gid)}"`:'';
-  const dateOf=e=>e.yo?`en ${e.d.slice(0,4)}`:fmtDate(e.d,{day:'numeric',month:'short'});
+  /* Pile : mosaïque des images des éléments regroupés (4 au plus) */
+  const mediaOf=(e,big)=>{if(!e.grp)return media(e,big);
+    const ms=e.grp.map(x=>x.img?`<i style="${bgStyle(x.img)}"></i>`:x.flag?`<i><img src="${esc(x.flag)}" alt=""></i>`:'').filter(Boolean).slice(0,4);
+    return ms.length?`<div class="${big?'tl-img':'tlf-m'} tl-mos n${ms.length}">${ms.join('')}</div>`:media(e,big);};
+  /* Petit badge en coin : avion pour un voyage, nombre d'éléments pour une pile */
+  const badge=e=>e.grp?`<span class="tl-bdg">×${e.grp.length}</span>`:e.k==='trip'?`<span class="tl-bdg tl-bdg-trip" title="Voyage">✈️</span>`:'';
+  const act=e=>e.grp?`data-a="grp" data-g="${esc(e.gk)}"`:e.gk?`data-a="ungrp" data-g="${esc(e.gk)}"`:e.gid?`data-a="goal" data-id="${esc(e.gid)}"`:'';
+  const tipOf=e=>e.grp?`${e.t} : ${e.tip}. Clique pour les voir une par une.`:e.gk?`${e.t} · ${e.l}. Clique pour regrouper.`:`${e.t} · ${e.l}`;
+  const dateOf=e=>e.yo?`en ${e.d.slice(0,4)}`:e.mo?fmtDate(e.d,{month:'long'}):fmtDate(e.d,{day:'numeric',month:'short'});
   /* Vue 100 % : grandes cartes alternées au-dessus et en dessous */
   const paintNear=ev=>{let lastY='',html='',i=0;const years=[];
     ev.forEach(e=>{const y=e.d.slice(0,4);if(y!==lastY){lastY=y;years.push(y);html+=`<div class="tl-year" data-y="${y}"><b>${y}</b></div>`;}
@@ -5911,7 +5951,7 @@ function openLifeTimeline(){
       if(e.star){const db=e.star==='dash';
         html+=`<div class="tl-ev tl-star ${db?'tl-star-dash':''} ${side}"><div class="tl-card">${media(e,true)}
         <div class="tl-tx"><b>${esc(e.t)}</b><small>${esc(e.l)}</small><small class="tl-star-d">${esc(fmtDate(e.d))}${db?'':' · the-analytics.fr'}</small><button class="tl-edit" data-a="birth" data-k="${db?'dash':'analytics'}" title="Changer la date">✎ date</button></div></div><i class="tl-dot"></i><span class="tl-date">${esc(date)}</span></div>`;return;}
-      html+=`<div class="tl-ev ${side} k-${e.k}" style="--kc:${tlColor(e.k)}" ${act(e)}><div class="tl-card">${media(e,true)}<div class="tl-tx"><b>${esc(e.t)}</b><small>${esc(e.l)}</small></div></div><i class="tl-dot"></i><span class="tl-date">${esc(date)}</span></div>`;});
+      html+=`<div class="tl-ev ${side} k-${e.k} imp${imp(e)} ${e.grp?'tl-grp':''}" style="--kc:${tlColor(e.k)}" ${act(e)} title="${esc(tipOf(e))}"><div class="tl-card">${mediaOf(e,true)}${badge(e)}<div class="tl-tx"><b>${esc(e.t)}</b><small>${esc(e.l)}</small></div></div><i class="tl-dot"></i><span class="tl-date">${esc(date)}</span></div>`;});
     html+=`<div class="tl-now"><i></i><b>Aujourd'hui</b><span>La suite s'écrit maintenant.</span></div>`;
     tr.innerHTML=`<div class="tl-rail"><div class="tl-arrow"><div class="tl-shaft"></div></div>${html}</div>`;
     io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');}),{root:tr,threshold:.1});
@@ -5923,17 +5963,19 @@ function openLifeTimeline(){
     const STEP=Math.max(20,Math.round((CW+12)/lanes.length));let x=70,lastY='',html='';const years=[];
     ev.forEach(e=>{const y=e.d.slice(0,4);
       if(y!==lastY){if(lastY)x+=24;lastY=y;years.push(y);html+=`<div class="tlf-year" data-y="${y}" style="left:${x}px"><b>${y}</b></div>`;x+=124;}
-      let ln=lanes.find(l=>l.end<=x-CW/2-8);if(!ln){ln=lanes.reduce((a,b)=>a.end<=b.end?a:b);x=ln.end+CW/2+8;}ln.end=x+CW/2;
-      const top=ln.s==='up'?mid-AR-8-ln.k*(CH+GAP)-CH:mid+AR+8+ln.k*(CH+GAP),c=e.star?(e.star==='dash'?'#8fb2ff':'#f2cd78'):tlColor(e.k);
-      const lt=ln.s==='up'?top+CH:mid,lh=ln.s==='up'?mid-(top+CH):top-mid;
-      html+=`<i class="tlf-link" style="left:${x-1}px;top:${lt}px;height:${lh}px;--kc:${c}"></i><i class="tlf-dot ${e.star?'big':''}" style="left:${x}px;--kc:${c}"></i>
-        <div class="tlf-card ${e.star?'star':''}" style="left:${x-CW/2}px;top:${top}px;width:${CW}px;height:${CH}px;--kc:${c}" ${act(e)} title="${esc(e.t)} · ${esc(e.l)}">${media(e,false)}<div class="tlf-tx"><b>${esc(e.t)}</b><small>${esc(dateOf(e))}</small></div>${e.star?`<button class="tl-edit" data-a="birth" data-k="${e.star==='dash'?'dash':'analytics'}" title="Changer la date">✎</button>`:''}</div>`;
+      const im=imp(e),W=im===3?Math.round(CW*1.22):im===1?Math.round(CW*.88):CW,Hc=im===1?Math.round(CH*.9):CH;
+      let ln=lanes.find(l=>l.end<=x-W/2-8);if(!ln){ln=lanes.reduce((a,b)=>a.end<=b.end?a:b);x=ln.end+W/2+8;}ln.end=x+W/2;
+      /* Une carte moins importante est un peu plus petite, collée côté flèche */
+      const top=ln.s==='up'?mid-AR-8-ln.k*(CH+GAP)-Hc:mid+AR+8+ln.k*(CH+GAP),c=e.star?(e.star==='dash'?'#8fb2ff':'#f2cd78'):tlColor(e.k);
+      const lt=ln.s==='up'?top+Hc:mid,lh=ln.s==='up'?mid-(top+Hc):top-mid;
+      html+=`<i class="tlf-link" style="left:${x-1}px;top:${lt}px;height:${lh}px;--kc:${c}"></i><i class="tlf-dot ${e.star||im===3?'big':''}" style="left:${x}px;--kc:${c}"></i>
+        <div class="tlf-card ${e.star?'star':''} imp${im} ${e.grp?'grp':''}" style="left:${x-W/2}px;top:${top}px;width:${W}px;height:${Hc}px;--kc:${c}" ${act(e)} title="${esc(tipOf(e))}">${mediaOf(e,false)}${badge(e)}<div class="tlf-tx"><b>${esc(e.t)}</b><small>${esc(dateOf(e))}</small></div>${e.star?`<button class="tl-edit" data-a="birth" data-k="${e.star==='dash'?'dash':'analytics'}" title="Changer la date">✎</button>`:''}</div>`;
       x+=STEP;});
     x=Math.max(x,...lanes.map(l=>l.end))+50;
     html+=`<div class="tlf-now" style="left:${x}px"><i></i><b>Aujourd'hui</b></div>`;
     tr.innerHTML=`<div class="tl-rail tlf" style="width:${x+200}px"><div class="tl-arrow"><div class="tl-shaft"></div></div>${html}</div>`;return years;};
   const paint=keep=>{if(io)io.disconnect();const ratio=keep?(tr.scrollLeft+tr.clientWidth/2)/Math.max(1,tr.scrollWidth):null;
-    const ev=all.filter(e=>e.star||!hide.has(e.k)),n=ev.filter(e=>!e.star).length;
+    const ev0=all.filter(e=>e.star||!hide.has(e.k)),n=ev0.filter(e=>!e.star).length,ev=groupEv(ev0);
     ov.querySelector('#tlSub').textContent=`${n} moment${n>1?'s':''} affiché${n>1?'s':''}. Molette, glisser ou flèches du clavier pour avancer dans le temps. Clique sur une catégorie pour la masquer.`;
     ov.classList.toggle('tl-farv',far);ov.querySelectorAll('.tl-zoom button').forEach(b=>b.classList.toggle('on',(b.dataset.a==='z10')===far));
     const years=[...new Set(ev.map(e=>e.d.slice(0,4)))];paintChips();
@@ -5965,6 +6007,7 @@ function openLifeTimeline(){
     else if(a==='y'){const m=tr.querySelector(`[data-y="${b.dataset.y}"]`);if(m)glide(tr.scrollLeft+m.getBoundingClientRect().left-tr.getBoundingClientRect().left-60);}
     else if(a==='now')glide(tr.scrollWidth);
     else if(a==='goal'){close();openGoal(b.dataset.id);}
+    else if(a==='grp'){openG.add(b.dataset.g);paint(true);}else if(a==='ungrp'){openG.delete(b.dataset.g);paint(true);}
     else if(a==='birth'){const db=b.dataset.k==='dash',sk=db?'dashBirth':'analyticsBirth';
       modal({title:db?'Date de création de mon Dashboard':'Date de création de The Analytics',fields:[{key:'d',label:'Le jour où tout a commencé',type:'date',value:S.settings[sk]||(db?DASH_BIRTH:ANALYTICS_BIRTH)}],
       onSave:v=>{if(!/^\d{4}-\d\d-\d\d$/.test(v.d||''))return false;S.settings[sk]=v.d;save();all=lifeEvents();paint(true);}});
