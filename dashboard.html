@@ -5952,7 +5952,8 @@ function openLifeTimeline(){
   /* Vue 100 % : grandes cartes alternées au-dessus et en dessous */
   const paintNear=ev=>{let lastY='',html='',i=0;const years=[];
     ev.forEach(e=>{const y=e.d.slice(0,4);if(y!==lastY){lastY=y;years.push(y);html+=`<div class="tl-year" data-y="${y}"><b>${y}</b></div>`;}
-      const side=i++%2?'tl-dn':'tl-up',date=dateOf(e);
+      /* Collection en dessous de la flèche, tout le reste au-dessus */
+      const side=e.k==='col'?'tl-dn':'tl-up',date=dateOf(e);
       if(e.star){const db=e.star==='dash';
         html+=`<div class="tl-ev tl-star ${db?'tl-star-dash':''} ${side}"><div class="tl-card">${media(e,true)}
         <div class="tl-tx"><b>${esc(e.t)}</b><small>${esc(e.l)}</small><small class="tl-star-d">${esc(fmtDate(e.d))}${db?'':' · the-analytics.fr'}</small><button class="tl-edit" data-a="birth" data-k="${db?'dash':'analytics'}" title="Changer la date">✎ date</button></div></div><i class="tl-dot"></i><span class="tl-date">${esc(date)}</span></div>`;return;}
@@ -5969,7 +5970,8 @@ function openLifeTimeline(){
     ev.forEach(e=>{const y=e.d.slice(0,4);
       if(y!==lastY){if(lastY)x+=24;lastY=y;years.push(y);html+=`<div class="tlf-year" data-y="${y}" style="left:${x}px"><b>${y}</b></div>`;x+=124;}
       const im=imp(e),W=im===3?Math.round(CW*1.22):im===1?Math.round(CW*.88):CW,Hc=im===1?Math.round(CH*.9):CH;
-      let ln=lanes.find(l=>l.end<=x-W/2-8);if(!ln){ln=lanes.reduce((a,b)=>a.end<=b.end?a:b);x=ln.end+W/2+8;}ln.end=x+W/2;
+      const mine=lanes.filter(l=>l.s===(e.k==='col'?'dn':'up'));
+      let ln=mine.find(l=>l.end<=x-W/2-8);if(!ln){ln=mine.reduce((a,b)=>a.end<=b.end?a:b);x=ln.end+W/2+8;}ln.end=x+W/2;
       /* Une carte moins importante est un peu plus petite, collée côté flèche */
       const top=ln.s==='up'?mid-AR-8-ln.k*(CH+GAP)-Hc:mid+AR+8+ln.k*(CH+GAP),c=e.star?(e.star==='dash'?'#8fb2ff':'#f2cd78'):tlColor(e.k);
       const lt=ln.s==='up'?top+Hc:mid,lh=ln.s==='up'?mid-(top+Hc):top-mid;
@@ -5992,7 +5994,7 @@ function openLifeTimeline(){
   const onResize=()=>{if(far)paint(true);};addEventListener('resize',onResize);
   /* Molette : défilement horizontal 2,5 fois plus rapide ; Ctrl + molette (ou pincer) = changer de vue */
   tr.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setFar(e.deltaY>0);return;}
-    const k=e.deltaMode===1?40:e.deltaMode===2?innerWidth:1,d=(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)*k;cancelAnimationFrame(raf);tr.scrollLeft+=d*2.5;e.preventDefault();},{passive:false});
+    const k=e.deltaMode===1?40:e.deltaMode===2?innerWidth:1,d=(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)*k;cancelAnimationFrame(raf);tr.scrollLeft-=d*2.5;e.preventDefault();},{passive:false});
   /* Glisser à la souris, avec élan au lâcher */
   let drag=null;
   tr.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;cancelAnimationFrame(raf);drag={x:e.clientX,l:tr.scrollLeft,m:false,lx:e.clientX,lt:performance.now(),v:0};tr.classList.add('grab');});
