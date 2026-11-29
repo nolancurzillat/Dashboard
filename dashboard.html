@@ -5099,7 +5099,7 @@ function renderColHome(){
       <div class="cc-top"><span class="cc-ic">${esc(c.icon||'⭐')}</span><div class="cc-big">${c.type==='countries'?new Set(d.map(i=>i.code)).size:c.type==='manga'?mangaTomes(c):d.length}</div></div>
       <h3 class="display">${esc(c.name)}</h3><div class="cc-sub">${c.type==='countries'?'Pays visités':c.type==='manga'?`Tomes lus · ${d.length} série${d.length>1?'s':''}`:esc(COL_TYPES[c.type].done)}${c.type==='countries'&&(c.trips||[]).length?` · ${c.trips.length} voyage${c.trips.length>1?'s':''}`:''}${t?` · ${t} ${esc(COL_TYPES[c.type].todo.toLowerCase())}`:''}</div>${prev}</button>`;};
   $('#colPage').innerHTML=`<div class="ph"><div><div class="eyebrow">Ce que j'ai vécu</div><h1 class="display">Ma collection</h1><p>Tes livres, tes sommets, tes voyages… tout ce que tu accumules au fil de la vie.</p></div><div class="acts" style="margin-left:auto"><button class="btn primary" onclick="editCollection()">+ Nouvelle collection</button></div></div>
-    <div class="colgrid">${S.collections.map(card).join('')}<button class="colcard cc-new" onclick="editCollection()"><span class="cc-plus">+</span><h3 class="display">Nouvelle collection</h3><div class="cc-sub">Films, restaurants, concerts, voitures conduites…</div></button></div>`;
+    <div class="colgrid">${[...S.collections.filter(c=>c.type!=='mountains'),...S.collections.filter(c=>c.type==='mountains')].map(card).join('')}<button class="colcard cc-new" onclick="editCollection()"><span class="cc-plus">+</span><h3 class="display">Nouvelle collection</h3><div class="cc-sub">Films, restaurants, concerts, voitures conduites…</div></button></div>`;
 }
 
 /* --- Carte du monde (projection Natural Earth, données Natural Earth 1:110m) --- */
