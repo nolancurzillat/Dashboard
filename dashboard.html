@@ -2440,6 +2440,8 @@ body.cl-locked>*:not(.cl-gate):not(#aurora){display:none!important}
 .j-strip{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
 .j-strip button{padding:5px 9px;border-radius:99px;border:1px solid rgba(90,184,255,.22);background:rgba(90,184,255,.08);color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer}
 .j-strip button:hover{border-color:var(--o)}
+.j-test{font-size:13.5px;line-height:1.45;color:var(--muted)}.j-test:not(:empty){margin-top:10px}
+.j-test.ok{color:#7fdcab}.j-test.bad{color:#ffab9f}
 .j-vol{display:flex;align-items:center;gap:10px;padding:0 16px 10px;font-size:12.5px;color:var(--muted)}
 .j-vol b{width:42px;text-align:right;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 .j-vol input{--p:100%;flex:1;min-width:0;width:auto;height:20px;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
@@ -7159,30 +7161,56 @@ const jVoices=()=>J_TTS?speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang
 const jBest=local=>jVoices().filter(v=>v.localService===local).map(v=>[v,(/fr[-_]FR/i.test(v.lang)?4:0)+(/natural/i.test(v.name)?3:0)+(/henri|r[eé]my|paul|claude|thomas/i.test(v.name)?2:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
 const jPlain=t=>String(t).replace(/\*\*|^#{1,4}\s+/gm,'').replace(/^\s*([-*•]|\d+[.)])\s+/gm,'').replace(/(\d)\s*\/\s*(\d)/g,'$1 sur $2').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/[ \t]+/g,' ').replace(/ +([.,])/g,'$1').replace(/\n+/g,'\n').trim();
 const jVol=v=>{v=+v;return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;};
-function jHush(){J.sp++;J.u=null;J.again=null;J.wait=null;clearTimeout(J.spT);if(J_TTS)speechSynthesis.cancel();if(J.talk){J.talk=false;jPaint();}}
-/* Lecture phrase par phrase : les navigateurs coupent les longs textes. Un délai de garde évite un blocage si la voix ne répond plus */
-function jSpeak(t,done,test){
+function jHush(){J.sp++;J.u=null;J.again=null;J.wait=null;clearTimeout(J.spT);clearTimeout(J.spS);if(J_TTS)speechSynthesis.cancel();if(J.talk){J.talk=false;jPaint();}}
+/* Explication affichée quand la voix ne démarre pas (code renvoyé par le navigateur, ou « silence » s'il ne dit rien) */
+const jVoiceErr=(c,v)=>({network:'La voix en ligne ne répond pas. Vérifie ta connexion internet ou choisis une voix « sur l’appareil ».','audio-busy':'La sortie audio est déjà utilisée par une autre application.',
+  'audio-hardware':'Aucune sortie audio trouvée. Vérifie ton casque ou tes haut-parleurs.','voice-unavailable':'Cette voix n’est plus disponible. Choisis-en une autre.','language-unavailable':'Cette voix n’est plus disponible. Choisis-en une autre.',
+  'not-allowed':'Edge bloque le son de cette page. Clique dans la page puis réessaie.'}[c]||`La voix « ${String(v&&v.name||'').replace(/\s*-\s*French.*$/i,'')} » n’a pas démarré. Essaie une autre voix${v&&!v.localService?', par exemple une voix « sur l’appareil »':''}.`)+` (code : ${c})`;
+/* Lecture phrase par phrase : les navigateurs coupent les longs textes. Un délai de garde évite un blocage si la voix ne répond plus.
+   Une phrase qui ne DÉMARRE pas est retentée une seule fois, avec la même voix et la hauteur normale.
+   report(code) : 'start', 'pitch' (a démarré seulement avec la hauteur normale), ou le code de l'échec. */
+function jSpeak(t,done,test,report){
+  /* Beaucoup de navigateurs avalent une phrase lancée juste après cancel() : petite pause si quelque chose était en cours */
+  const busy=J_TTS&&(speechSynthesis.speaking||speechSynthesis.pending);
   jHush();
   /* test : réglages essayés dans ⚙ sans être enregistrés. Sinon le volume est relu à chaque phrase (curseur de la fenêtre) */
   const P={...J.pref,...(test||{})},vol=()=>jVol(test?P.vol:J.pref.vol);
   /* Seule la voix choisie est utilisée : si elle n'existe plus, on se tait (jamais de bascule discrète vers une voix en ligne) */
-  const v=jVoices().find(x=>x.voiceURI===P.voice);if(!v||!['all','reply'].includes(P.say)){if(done)done(false);return;}
+  const v=jVoices().find(x=>x.voiceURI===P.voice);if(!v||!['all','reply'].includes(P.say)){if(report&&!v)report('voice-unavailable',null);if(done)done(false);return;}
   let txt=jPlain(t);if(txt.length>900)txt=txt.slice(0,900).replace(/\s+\S*$/,'')+'. La suite est affichée.';
   const parts=(txt.match(/[^.!?…\n]+[.!?…]*/g)||[]).flatMap(s=>s.trim().length>180?s.match(/.{1,180}(?:\s|$)|\S+/g)||[]:[s]).map(s=>s.trim()).filter(s=>/[\p{L}\p{N}]/u.test(s));
   const my=++J.sp;J.talk=true;jPaint();
-  const next=i=>{if(my!==J.sp)return;clearTimeout(J.spT);
+  if(!parts.length){J.talk=false;jPaint();if(done)done(true);return;}
+  let told=false,flat=false; // flat : hauteur normale pour la suite de CETTE lecture
+  const later=(ms,f)=>{clearTimeout(J.spS);J.spS=setTimeout(()=>{if(my===J.sp)f();},ms);};
+  const next=(i,again)=>{if(my!==J.sp)return;clearTimeout(J.spT);clearTimeout(J.spS);
     if(i>=parts.length){J.talk=false;J.u=null;J.again=null;jPaint();if(done)done(true);return;}
-    const u=J.u=new SpeechSynthesisUtterance(parts[i]);u.voice=v;u.lang=v.lang;u.rate=+P.rate||1;u.pitch=jPitch(P.pitch);u.volume=vol();let end=false;
-    const go2=()=>{if(end||my!==J.sp)return;end=true;next(i+1);};
-    /* Le volume d'une phrase déjà lancée ne peut pas changer : on la reprend avec le nouveau volume */
-    J.again=()=>{if(end||my!==J.sp||u.volume===vol())return;end=true;speechSynthesis.cancel();next(i);};
-    u.onend=go2;
-    u.onerror=e=>{if(end||my!==J.sp)return;end=true;clearTimeout(J.spT);J.talk=false;J.u=null;J.again=null;
+    const u=J.u=new SpeechSynthesisUtterance(parts[i]),asked=jPitch(P.pitch);u.voice=v;u.lang=v.lang;u.rate=+P.rate||1;u.pitch=flat||again||(J.noPitch||{})[v.voiceURI]?1:asked;u.volume=vol();let end=false,on=false;const t0=performance.now();
+    /* Finie presque aussitôt sans avoir démarré : rien n'a été entendu, c'est un échec */
+    const go2=()=>{if(end||my!==J.sp)return;if(!on&&performance.now()-t0<250){fail('vide');return;}end=true;if(!on)started();next(i+1);};
+    const started=()=>{on=true;clearTimeout(J.spS);
+      const lowered=asked!==1&&u.pitch===1;
+      /* La voix n'a parlé qu'avec la hauteur normale : on s'en souvient jusqu'à la fermeture du Dashboard */
+      if(again&&lowered){flat=true;(J.noPitch=J.noPitch||{})[v.voiceURI]=true;}
+      if(!told&&report){told=true;report(lowered?'pitch':'start',v);}
+      if(!test&&J.note===J.voiceNote){J.note=null;J.voiceNote='';jPaint();}};
+    const fail=c=>{if(end||my!==J.sp)return;end=true;clearTimeout(J.spT);clearTimeout(J.spS);
+      if(c!=='not-allowed'&&!on&&!again){speechSynthesis.cancel();later(250,()=>next(i,true));return;}
+      speechSynthesis.cancel();J.talk=false;J.u=null;J.again=null;
       /* Le navigateur attend un premier clic avant de parler : on lira le message à ce moment-là (dans la minute) */
-      if(e.error==='not-allowed')J.wait={t,at:Date.now()};jPaint();if(done)done(false);};
-    J.spT=setTimeout(()=>{if(my===J.sp&&!end){speechSynthesis.cancel();go2();}},9000+parts[i].length*140/(+P.rate||1));
-    speechSynthesis.speak(u);};
-  next(0);
+      if(c==='not-allowed'&&!test)J.wait={t,at:Date.now()};
+      else if(!test)J.note=J.voiceNote=jVoiceErr(c,v);
+      if(report)report(c,v);jPaint();if(done)done(false);};
+    /* Le volume d'une phrase déjà lancée ne peut pas changer : on la reprend avec le nouveau volume */
+    J.again=()=>{if(end||my!==J.sp||u.volume===vol())return;end=true;clearTimeout(J.spT);speechSynthesis.cancel();later(150,()=>next(i,again));};
+    u.onstart=()=>{if(!end&&my===J.sp)started();};
+    u.onend=go2;
+    u.onerror=e=>fail(e.error||'inconnu');
+    /* Aucun démarrage après 7 secondes (une voix en ligne peut prendre quelques secondes) : échec silencieux */
+    later(7000,()=>{if(!on)fail('silence');});
+    J.spT=setTimeout(()=>{if(my===J.sp&&!end&&on){speechSynthesis.cancel();go2();}},16000+parts[i].length*140/(+P.rate||1));
+    try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){fail('inconnu');}};
+  if(busy)later(200,()=>next(0));else next(0);
 }
 function jReply(t,voice){
   J.cur={k:'ai',t,at:Date.now()};
@@ -7367,7 +7395,7 @@ function jOptions(){
     {key:'pitch',label:'Hauteur de la voix (plus bas = plus grave ; certaines voix en ligne ignorent ce réglage)',type:'range',min:60,max:140,step:5,value:Math.round(jPitch(P.pitch)*100)},
     {key:'vol',label:'Volume de la voix',type:'range',min:0,max:100,step:5,value:Math.round(jVol(P.vol)*100)},
     {key:'chime',label:"Petit son quand le micro s'ouvre",type:'select',value:P.chime?'1':'',options:[['','Non'],['1','Oui']]},
-    {key:'_t',label:'',type:'html',html:'<button type="button" class="btn sm" id="jTest">▶ Écouter cette voix</button><p class="sub" style="margin-top:10px">Pas de son automatique entre 22 h et 7 h. Ces réglages restent sur cet appareil.</p>'}],
+    {key:'_t',label:'',type:'html',html:'<button type="button" class="btn sm" id="jTest">▶ Écouter cette voix</button><div class="j-test" id="jTestMsg" role="status" aria-live="polite"></div><p class="sub" style="margin-top:10px">Pas de son automatique entre 22 h et 7 h. Ces réglages restent sur cet appareil.</p>'}],
     onSave:v=>{if(v.say!=='off'&&!v.voice){alert('Choisis une voix, ou règle la voix sur « Jamais ».');return false;}
       jHush();Object.assign(P,{auto:v.auto,say:v.say,voice:v.voice,rate:v.rate/100,vol:jVol(v.vol/100),pitch:jPitch(v.pitch/100),style:v.style==='maj'?'maj':'',chime:v.chime==='1'});if(v.say==='off')J.conv=false;jSave();jPaint();}});
   /* Choisir un style propose des réglages adaptés, modifiables avant d'enregistrer */
@@ -7376,8 +7404,16 @@ function jOptions(){
   ov.querySelector('#f_style').addEventListener('change',e=>{const m=e.target.value==='maj',sel=ov.querySelector('#f_voice');
     setR('rate',m?95:100);setR('pitch',m?85:100);ov.querySelector('#f_chime').value=m?'1':'';
     if(m){const now=vs.find(v=>v.voiceURI===sel.value),male=now&&jMale(now.localService);if(male)sel.value=male.voiceURI;}});
-  ov.querySelector('#jTest').addEventListener('click',()=>{const uri=ov.querySelector('#f_voice').value;if(!uri){toast('Choisis d’abord une voix.');return;}
-    jSpeak(ov.querySelector('#f_style').value==='maj'?`${greetWord()} ${jWho()}. Tout est prêt. Par quoi souhaites-tu commencer ?`:'Bonjour. Je suis ton assistant, prêt à t’aider.',null,{voice:uri,pitch:ov.querySelector('#f_pitch').value/100,rate:ov.querySelector('#f_rate').value/100,vol:ov.querySelector('#f_vol').value/100,say:'all'});});
+  const msg=(t,c)=>{const m=ov.querySelector('#jTestMsg');m.textContent=t;m.className='j-test '+(c||'');};
+  ov.querySelector('#jTest').addEventListener('click',()=>{const uri=ov.querySelector('#f_voice').value;
+    if(!uri){msg('Choisis d’abord une voix dans la liste.','bad');return;}
+    if(+ov.querySelector('#f_vol').value===0){msg('Le volume de la voix est à 0 %. Augmente-le pour l’entendre.','bad');return;}
+    msg('Démarrage de la voix…');
+    jSpeak(ov.querySelector('#f_style').value==='maj'?`${greetWord()} ${jWho()}. Tout est prêt. Par quoi souhaites-tu commencer ?`:'Bonjour. Je suis ton assistant, prêt à t’aider.',null,{voice:uri,pitch:ov.querySelector('#f_pitch').value/100,rate:ov.querySelector('#f_rate').value/100,vol:ov.querySelector('#f_vol').value/100,say:'all'},(c,v)=>{
+      const hear=' Si tu n’entends rien, vérifie le son de Windows : le bon haut-parleur ou casque, et Microsoft Edge non coupé dans le Mélangeur de volume.';
+      if(c==='start')msg('La voix parle.'+hear,'ok');
+      else if(c==='pitch')msg('La voix parle, mais avec la hauteur normale : elle ne démarre pas avec la hauteur choisie.'+hear,'ok');
+      else msg(jVoiceErr(c,v),'bad');});});
 }
 const jKey=e=>{if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.code==='Space'&&!e.repeat&&J.pref.say&&(J.rec||!anyOverlay())){e.preventDefault();jMic();}};
 function jDo(a,v){
