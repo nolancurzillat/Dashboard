@@ -2418,25 +2418,62 @@ body.cl-locked>*:not(.cl-gate):not(#aurora){display:none!important}
 #aiGo{width:46px;height:46px;padding:0;flex:none;display:grid;place-items:center}
 .ai-use{padding:0 16px calc(12px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--muted)}
 .ai-use>i{display:block;height:4px;margin-top:6px;border-radius:4px;background:var(--line);overflow:hidden}.ai-use em{display:block;height:100%;background:var(--gold)}
+.ai-bar{margin:0 0 9px}.ai-bar>div{display:flex;justify-content:space-between;gap:12px;font-size:13.5px}.ai-bar b{font-variant-numeric:tabular-nums}
+.ai-bar>i{display:block;height:8px;margin-top:5px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}.ai-bar em{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#5aa2e6,#6ff0c8);transform-origin:left;animation:aiGrow .8s var(--ease)}
+.ai-bar.full em{background:linear-gradient(90deg,#43b97f,#f2cd78)}
+@keyframes aiGrow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.ai-bar em{animation:none}}
+.ai-head .j-orb,.ai-hello .j-orb{flex:none}
 .ai-m.auto{border-color:rgba(90,162,230,.45);background:rgba(90,162,230,.09)}
 .ai-m.auto small,.j-from{display:block;margin-bottom:6px;font-size:12.5px;color:#8fc1f2}
 /* ===== Fenêtre permanente de l'assistant ===== */
-#jarvis{--o:#5ab8ff;--o2:#2563eb;position:fixed;right:20px;bottom:20px;z-index:38;width:350px;max-height:min(480px,calc(100vh - 100px));display:flex;flex-direction:column;border-radius:20px;border:1px solid rgba(90,184,255,.35);background:linear-gradient(165deg,rgba(13,24,48,.97),rgba(9,13,24,.97));box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 32px rgba(60,140,255,.12);color:var(--text)}
+#jarvis{--o:#5ab8ff;--o2:#2563eb;position:fixed;right:20px;bottom:20px;z-index:38;width:360px;max-height:min(510px,calc(100vh - 90px));display:flex;flex-direction:column;border-radius:24px;border:1px solid rgba(90,184,255,.35);background:linear-gradient(165deg,rgba(13,24,48,.97),rgba(9,13,24,.97));box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 32px rgba(60,140,255,.12);color:var(--text)}
 #jarvis.hid{display:none}
 #jarvis.s-rec{--o:#ff8a7a;--o2:#d9363e}#jarvis.s-think{--o:#f2cd78;--o2:#b9822a}#jarvis.s-talk{--o:#6ff0c8;--o2:#1b9d78}
 .j-head{display:flex;align-items:center;gap:6px;padding:11px 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .j-head:active{cursor:grabbing}
-.j-name{flex:1;min-width:0;margin-left:6px}.j-name b{display:block;font-size:15px}.j-st{display:block;font-size:12.5px;color:var(--o);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.j-top{flex:1;min-width:0}.j-line{display:flex;align-items:center}
+.j-name{flex:1;min-width:0;margin-left:8px}.j-name b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.j-st{display:block;margin:3px 0 0 8px;font-size:13.5px;line-height:1.35;color:var(--o)}
 .j-b{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;border:1px solid transparent;background:none;color:var(--text);font-size:15px;cursor:pointer}
 .j-b:hover{border-color:var(--line2);background:rgba(255,255,255,.06)}.j-b:disabled{opacity:.35;cursor:default}
 .j-b.gold{background:var(--gold);color:#16120a}
-.j-orb{position:relative;width:46px;height:46px;flex:none;padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 36% 30%,#fff 0,var(--o) 24%,var(--o2) 62%,#071026 100%);box-shadow:0 0 18px var(--o2);animation:jBreath 4.5s ease-in-out infinite;transition:background .3s}
-.j-orb i{position:absolute;inset:-4px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--o);border-right-color:color-mix(in srgb,var(--o) 35%,transparent);animation:jSpin 7s linear infinite;pointer-events:none}
-.j-orb i:nth-child(2){inset:3px;animation-duration:4.5s;animation-direction:reverse;opacity:.8}.j-orb i:nth-child(3){inset:10px;animation-duration:3s;opacity:.6}
-.s-think .j-orb i{animation-duration:1s}.s-talk .j-orb{animation:jTalk .6s ease-in-out infinite alternate}.s-rec .j-orb{animation:jTalk .9s ease-in-out infinite alternate}
+/* Le personnage : sphère lumineuse + visage (J_FACE) + anneau du jour (J_RING) */
+.j-orb{--o:#6ec3ff;--o2:#2f6df0;position:relative;display:inline-block;width:76px;height:76px;flex:none;margin:8px 6px 8px 8px;padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 34% 24%,#fff 0,color-mix(in srgb,var(--o) 60%,#fff) 15%,var(--o) 46%,var(--o2) 100%);box-shadow:0 0 20px color-mix(in srgb,var(--o2) 75%,transparent),inset -5px -8px 16px rgba(5,14,50,.3);animation:jFloat 5s ease-in-out infinite}
+.j-orb.m-joie,.j-orb.m-encourage{--o:#7fe0c4;--o2:#1d9b86}.j-orb.m-fier{--o:#ffd873;--o2:#dd8f1c}.j-orb.m-taquin{--o:#cdb0ff;--o2:#7b4fe0}.j-orb.m-inquiet{--o:#a9c2e6;--o2:#4a6596}.j-orb.m-dort{--o:#8fa6d8;--o2:#35477f}
+.j-orb.m-pense,.s-think .j-orb:not(.j-still){--o:#c6bcff;--o2:#5b58d6}.j-orb.m-ecoute{--o:#ffb6a3;--o2:#dd5568}
+.j-orb>i{position:absolute;inset:-7px;border-radius:50%;border:2px solid transparent;border-top-color:var(--o);border-right-color:color-mix(in srgb,var(--o) 35%,transparent);opacity:0;pointer-events:none}
+.s-think .j-orb>i{opacity:1;animation:jSpin 1.1s linear infinite}.s-rec .j-orb>i{opacity:1;border-color:var(--o);animation:jWave 1.3s ease-out infinite}
+.s-talk .j-orb{animation:jTalk .7s ease-in-out infinite alternate}
+.j-orb.m-joie,.j-orb.m-fier{animation:jHop .7s ease-in-out 3,jFloat 5s 2.1s ease-in-out infinite}.s-talk .j-orb.m-joie,.s-talk .j-orb.m-fier{animation:jTalk .7s ease-in-out infinite alternate}
+.j-orb.m-dort{animation:jFloat 7s ease-in-out infinite}
+.j-ring{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);transform:rotate(-90deg);pointer-events:none}
+.j-ring circle{fill:none;stroke:rgba(255,255,255,.1);stroke-width:3.4}.j-ring .p{stroke:var(--gold2);stroke-linecap:round;transition:stroke-dasharray .7s var(--ease)}
+.j-orb.full .j-ring .p{stroke:#5fd39b}
+.s-think .j-ring,.s-rec .j-ring{opacity:.25}
+.jf{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.jf-look{transform:translate(var(--gx,0px),var(--gy,0px));transition:transform .18s ease-out}
+.m-pense .jf-look{transform:translate(4px,-5px)}.m-dort .jf-look{transform:translateY(3px)}
+.jf ellipse,.jf circle{fill:#10204a}.jf .jf-sh{fill:#fff}.jf path{fill:none;stroke:#10204a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.jf .br path{stroke-width:3.2}.jf .mo-b{fill:#8d2442;stroke-width:3}.jf .mo-o,.jf .mo-k{fill:#8d2442;stroke:#10204a;stroke-width:2.5}
+.jf .jf-ck{fill:#ff7f9d;opacity:.28}.m-joie .jf-ck,.m-fier .jf-ck,.m-taquin .jf-ck{opacity:.62}
+.jf .ey,.jf .br,.jf .mo{display:none}
+.m-neutre .ey-o,.m-encourage .ey-o,.m-pense .ey-o,.m-inquiet .ey-o,.m-taquin .ey-o,.m-ecoute .ey-o,.m-taquin .ey-w,.m-joie .ey-a,.m-fier .ey-a,.m-dort .ey-z,.m-pense .br-p,.m-inquiet .br-i,
+.m-neutre .mo-s,.m-joie .mo-b,.m-fier .mo-b,.m-encourage .mo-b,.m-pense .mo-f,.m-dort .mo-f,.m-inquiet .mo-w,.m-taquin .mo-t,.m-ecoute .mo-o{display:inline}
+.m-taquin .ey-r{display:none}
+.s-talk .j-orb:not(.j-still) .mo{display:none}.s-talk .j-orb:not(.j-still) .mo-k{display:inline;transform-box:fill-box;transform-origin:center;animation:jMouth .42s ease-in-out infinite alternate}
+.jf-eye{transform-box:fill-box;transform-origin:center;animation:jBlink 5.4s infinite}.m-ecoute .jf-eye{animation:none;transform:scale(1.12)}
+.j-zz{position:absolute;top:-8px;right:-2px;font-size:17px;font-weight:700;color:#c3d2f5;opacity:0;pointer-events:none}.m-dort .j-zz{animation:jZ 3.2s ease-in-out infinite}
+.j-fx{position:absolute;left:50%;top:50%;font-size:17px;line-height:1;color:#ffd873;opacity:0;pointer-events:none;animation:jFx 1.35s ease-out forwards}
+.j-still{animation:none;cursor:default}.j-still.sm{width:34px;height:34px;margin:0}.j-still.lg{width:104px;height:104px;margin:0 0 4px}
 @keyframes jSpin{to{transform:rotate(360deg)}}
-@keyframes jBreath{50%{box-shadow:0 0 30px var(--o2)}}
-@keyframes jTalk{from{box-shadow:0 0 10px var(--o2)}to{box-shadow:0 0 34px var(--o)}}
+@keyframes jFloat{50%{transform:translateY(-3px)}}
+@keyframes jTalk{from{transform:scale(1)}to{transform:scale(1.035) translateY(-1px)}}
+@keyframes jHop{30%{transform:translateY(-8px) rotate(-5deg)}65%{transform:translateY(0) rotate(4deg)}}
+@keyframes jWave{from{transform:scale(1);opacity:.9}to{transform:scale(1.3);opacity:0}}
+@keyframes jMouth{from{transform:scale(.75,.35)}to{transform:scale(1,1)}}
+@keyframes jBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes jZ{0%{opacity:0;transform:translate(0,6px) scale(.7)}40%{opacity:1}100%{opacity:0;transform:translate(9px,-12px) scale(1.15)}}
+@keyframes jFx{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15)}}
 .j-strip{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
 .j-strip button{padding:5px 9px;border-radius:99px;border:1px solid rgba(90,184,255,.22);background:rgba(90,184,255,.08);color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer}
 .j-strip button:hover{border-color:var(--o)}
@@ -2458,8 +2495,8 @@ body.cl-locked>*:not(.cl-gate):not(#aurora){display:none!important}
 .j-in{display:flex;align-items:center;gap:4px;padding:10px 12px 12px;border-top:1px solid var(--line)}
 .j-in input{flex:1;min-width:0;width:auto;margin:0 4px 0 0;font-size:15px}
 #jarvis.min{width:auto;border:0;background:none;box-shadow:none}
-#jarvis.min .j-head{padding:6px}#jarvis.min .j-name,#jarvis.min .j-b,#jarvis.min .j-strip,#jarvis.min .j-body,#jarvis.min .j-in{display:none!important}
-#jarvis.min .j-orb{width:56px;height:56px}
+#jarvis.min .j-head{padding:4px}#jarvis.min .j-top,#jarvis.min .j-b,#jarvis.min .j-strip,#jarvis.min .j-body,#jarvis.min .j-in{display:none!important}
+#jarvis.min .j-orb{width:66px;height:66px;margin:9px}
 #jarvis.new .j-orb:after{content:'';position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:var(--gold2);border:2px solid #0b1020}
 #jarvis :focus-visible{outline:2px solid var(--o);outline-offset:2px}
 body.j-pip{margin:0;padding:0;overflow:hidden;background:#0a1020}
@@ -2469,7 +2506,7 @@ body.j-pip .j-head{cursor:default}
 body.cl-locked>#jarvis{display:none}
 @media print{#jarvis{display:none}}
 @media(max-width:700px){#aiPanel{width:100vw;border-left:0;height:100dvh;bottom:auto}}
-@media(prefers-reduced-motion:reduce){#aiPanel{transition:none}.ai-wait i,#jarvis .j-orb,#jarvis .j-orb i{animation:none}}
+@media(prefers-reduced-motion:reduce){#aiPanel{transition:none}.ai-wait i,.j-orb,.j-orb *{animation:none!important;transition:none!important}}
 /* Site en ligne (téléphone) : les fonctions du module Windows sont masquées */
 body.web:not(.pc) .win-only{display:none!important}
 </style>
@@ -3141,7 +3178,7 @@ function load(){
 let S=load();
 /* Compteur de modifications : la synchronisation sait si quelque chose a changé ici pendant qu'elle attendait le serveur */
 let clEdits=0;
-function save(){clEdits++;try{syncGoals(S);}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert("Le stockage est plein. Fais une sauvegarde depuis les réglages.");}bkSchedule();try{refreshLevel();}catch(e){}try{cloudDirty();}catch(e){}}
+function save(){clEdits++;try{syncGoals(S);}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert("Le stockage est plein. Fais une sauvegarde depuis les réglages.");}bkSchedule();try{refreshLevel();}catch(e){}try{cloudDirty();}catch(e){}try{jNotice();}catch(e){}}
 
 /* Base locale : photos + réglages de sauvegarde */
 let PH=[],DBP=null;
@@ -6660,6 +6697,7 @@ function cloudAdopt(data){
   try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
   S=load();if(chrono)S.chrono=chrono;try{syncGoals(S);}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   if(!CL.ready)return;
+  try{J.snap=null;jNotice();}catch(e){}
   try{refreshLevel();}catch(e){}bgShown=null;
   if(clEditing()||anyOverlay())CL.needRender=true;else{CL.needRender=false;try{refreshCur();}catch(e){}}
 }
@@ -6770,7 +6808,7 @@ function paintCloud(){
 }
 /* Avant de passer l'ordinateur à la version en ligne : synchronise, puis compare VRAIMENT les données et les photos d'ici avec celles du compte.
    Le chrono en cours est ignoré (il appartient à chaque appareil), d'où la demande de l'arrêter d'abord. */
-const CL_PART={goals:'objectifs',days:'jours',habits:'habitudes',finance:'finance',skills:'apprentissage',collections:'collections',tasks:'tâches',wins:'victoires',letters:'lettres',lifeGoals:'objectifs de vie',dreams:'rêves',spaces:'sessions de travail',free:'session libre',settings:'réglages',reminders:'rappels',aiLog:"messages de l'assistant"};
+const CL_PART={goals:'objectifs',days:'jours',habits:'habitudes',finance:'finance',skills:'apprentissage',collections:'collections',tasks:'tâches',wins:'victoires',letters:'lettres',lifeGoals:'objectifs de vie',dreams:'rêves',spaces:'sessions de travail',free:'session libre',aiMem:"souvenirs de l'assistant",settings:'réglages',reminders:'rappels',aiLog:"messages de l'assistant"};
 async function cloudCompare(again){
   if(S.chrono)return {ok:false,msg:'Une session de travail est en cours. Arrête-la, puis relance la vérification.'};
   await cloudSync();
@@ -6920,7 +6958,7 @@ function aiNumbers(mois){
 }
 /* Petit résumé joint au début de chaque conversation (le reste est lu à la demande, seulement si c'est utile) */
 function aiBrief(){
-  return JSON.stringify({prenom:S.settings.name||'',objectifs:S.goals.map(g=>({id:g.id,titre:g.title,horizon:g.horizon,pct:g.progress||0})),
+  return JSON.stringify({prenom:S.settings.name||'',souvenirs_choisis_par_l_utilisateur:jMem().map(m=>m.t),objectifs:S.goals.map(g=>({id:g.id,titre:g.title,horizon:g.horizon,pct:g.progress||0})),
     objectifs_du_jour:dayItems(dk()).map(p=>({texte:p.text,fait:!!p.done})),taches:S.tasks.map(t=>t.t).slice(0,30),
     habitudes_aujourdhui:S.habits.map(h=>({id:h.id,nom:h.name,faite:!!h.log[dk()]})),matieres:S.skills.map(s=>({id:s.id,nom:s.name,pct:Math.round(skillPct(s))})),
     messages_automatiques_du_jour:jLog().filter(x=>dk(new Date(x.at))===dk()).map(x=>x.t),
@@ -6951,6 +6989,9 @@ function aiCheck(a){
       return {txt:`Ajouter l'étape « ${t} » à « ${g.title} »`,run:()=>{const x=goal(a.objectif_id);x.steps=x.steps||[];x.steps.push({t,done:false});}};}
     case 'ajouter_objectif_de_vie':if((e=need(160)))return {err:e};return {txt:`Ajouter l'objectif de vie « ${t} »`,run:()=>addLifeGoals(t)};
     case 'ajouter_victoire':if((e=need(300)))return {err:e};return {txt:`Noter la victoire « ${t} »`,run:()=>S.wins.push({id:uid(),text:t,date:dk()})};
+    case 'retenir':if((e=need(200)))return {err:e};if(jMem().some(m=>aiNorm(m.t)===aiNorm(t)))return {err:'souvenir déjà enregistré'};
+      if(jMem().length>=J_MEM)return {err:`${J_MEM} souvenirs au maximum : l'utilisateur peut en retirer dans les réglages de l'assistant`};
+      return {txt:`Se souvenir : « ${t} »`,run:()=>{if(jMem().length>=J_MEM)throw new Error('souvenirs complets');S.aiMem=[...jMem(),{id:uid(),t,at:Date.now()}];}};
     case 'cocher_habitude':{const h=S.habits.find(x=>x.id===a.habitude_id),d=a.date||dk();if(!h)return {err:'habitude introuvable'};
       const p=new Date(d+'T12:00');if(!/^\d{4}-\d\d-\d\d$/.test(d)||isNaN(p)||dk(p)!==d||d>dk())return {err:'date incorrecte ou dans le futur'};if(h.log[d])return {err:'habitude déjà cochée ce jour-là'};
       return {txt:`Cocher « ${h.name} » ${d===dk()?"pour aujourd'hui":'pour le '+fmtDate(d,{day:'numeric',month:'long',year:'numeric'})}`,run:()=>{S.habits.find(x=>x.id===a.habitude_id).log[d]=true;}};}
@@ -6976,7 +7017,7 @@ function aiDecide(id,ok){
   const before=JSON.stringify(S);
   try{c.items.map((x,i)=>[x,card.actions[i].type==='demarrer_session']).sort((a,b)=>a[1]-b[1]).forEach(([x])=>x.run());save();}
   catch(e){S=JSON.parse(before);save();card.state='bad';card.why='Une erreur est survenue : rien n’a été modifié.';AI.notes.push(card.why);aiPaint();return;}
-  card.state='ok';AI.notes.push(`Proposition validée et appliquée : ${card.lines.join(' ; ')}`);
+  card.state='ok';try{if(!(J.rx&&Date.now()<J.rx.until))jReact('C’est fait !','joie','✦',8);}catch(e){}AI.notes.push(`Proposition validée et appliquée : ${card.lines.join(' ; ')}`);
   try{refreshCur();}catch(e){}
   aiPaint();
 }
@@ -7029,7 +7070,7 @@ async function aiSend(text,opt={}){
   const run=++AI.run,m0=AI.msgs.length,u0=AI.ui.length,notes=AI.notes;AI.notes=[];AI.err='';AI.busy=true;AI.step='Je réfléchis…';AI.ctrl=new AbortController();
   const live=aiLive(),live0=AI.live;
   let start='';if(!m0){let n='';try{n=JSON.stringify(aiNumbers());}catch(e){console.warn('Chiffres',e);}start=`[Résumé du Dashboard, en données]\n${aiBrief()}\n`+(n&&n.length<=16000?`[Chiffres du mois en cours, calculés par le Dashboard]\n${n}\n`:'');}
-  const style=jStyle(),style0=AI.style;if(m0?style!==AI.style:jMaj())start+=style+'\n';
+  const style=jStyle(),style0=AI.style;if(!m0||style!==AI.style)start+=style+'\n';let mood='';
   const ctx=start+(m0&&live!==AI.live?`[État du jour, mis à jour]\n${live}\n`:'')+`[Dashboard : nous sommes le ${aiToday()}. Page affichée : ${cur}.${opt.voice?' L’utilisateur parle au micro (un mot peut être mal reconnu) et ta réponse sera lue à voix haute : 1 ou 2 phrases courtes et naturelles (30 mots au maximum), sans titre ni liste, sauf s’il demande plus de détails.':''}]`+(notes.length?`\n[Dashboard : ${notes.join(' | ')}]`:'');
   AI.live=live;AI.style=style;
   AI.msgs.push({role:'user',content:[{type:'text',text:ctx},{type:'text',text}]});AI.ui.push({k:'me',t:text});aiPaint(true);
@@ -7038,7 +7079,8 @@ async function aiSend(text,opt={}){
     for(let i=0;;i++){
       const r=await aiFetch({messages:AI.msgs},AI.ctrl.signal);
       if(run!==AI.run)return;
-      const blocks=Array.isArray(r.content)?r.content:[],say=blocks.filter(b=>b.type==='text').map(b=>b.text).join('').trim(),calls=blocks.filter(b=>b.type==='tool_use');
+      const blocks=Array.isArray(r.content)?r.content:[],tag=jTag(blocks.filter(b=>b.type==='text').map(b=>b.text).join('')),say=tag.t,calls=blocks.filter(b=>b.type==='tool_use');
+      if(say||tag.mood)mood=tag.mood;
       if(r.stop_reason==='refusal')throw Object.assign(new Error('refusal'),{ai:'refused'});
       if(r.stop_reason==='model_context_window_exceeded')throw Object.assign(new Error('long'),{ai:'too_long'});
       if(!blocks.length||(r.stop_reason!=='tool_use'&&calls.length)||(r.stop_reason==='max_tokens'&&!say))throw Object.assign(new Error('empty'),{ai:'server'});
@@ -7061,18 +7103,23 @@ async function aiSend(text,opt={}){
     AI.err=e.name==='AbortError'?'':AI_ERR[e.ai]||AI_ERR.server;said='';J.conv=false;
     if(e.name!=='AbortError'&&!e.ai)console.warn('Assistant',e);
     const b=$('#aiPanel.on')?$('#aiIn'):J.q('.j-in input');if(b&&!b.value)b.value=text;
-  }finally{if(run===AI.run){AI.busy=false;AI.ctrl=null;if(said)jReply(said,!!opt.voice);aiPaint(true);const b=$('#aiIn');if(b&&innerWidth>700&&$('#aiPanel').classList.contains('on')&&!anyOverlay()&&(!clEditing()||document.activeElement===b))b.focus();}}
+  }finally{if(run===AI.run){AI.busy=false;AI.ctrl=null;if(said)jReply(said,!!opt.voice,mood);aiPaint(true);const b=$('#aiIn');if(b&&innerWidth>700&&$('#aiPanel').classList.contains('on')&&!anyOverlay()&&(!clEditing()||document.activeElement===b))b.focus();}}
 }
 function aiStop(){if(AI.ctrl)AI.ctrl.abort();}
 function aiReset(){AI.run++;if(AI.ctrl)AI.ctrl.abort();jHush();J.conv=false;J.cur=null;Object.assign(AI,{msgs:[],ui:[],busy:false,ctrl:null,notes:[],err:'',step:'',live:'',style:''});}
 function aiNew(){if(AI.ui.some(x=>x.state==='wait')&&!confirm('Une proposition attend encore ta réponse. Commencer quand même une nouvelle conversation ?'))return;aiReset();aiPaint();aiStatus();}
 
 /* --- Affichage : le texte de l'IA est toujours échappé, puis seuls le gras, les titres et les listes sont mis en forme (jamais de lien ni d'image) --- */
+const AI_BAR=/^\s*(?:[-*•]\s+)?\[\s*barre\s*:\s*([^|\]]{1,60})\|\s*(\d{1,3}(?:[.,]\d+)?)\s*%?\s*\]\s*$/i;
+const AI_BARX=/^\s*(?:[-*•]\s+)?\[\s*barre\s*:[^\]]*\]\s*$/i; // toute ligne « barre », même incorrecte
 function aiFmt(t){
   const inl=s=>esc(s).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');let h='',list='';
   const end=()=>{if(list){h+=`</${list}>`;list='';}};
   String(t).split('\n').forEach(l=>{let m;
-    if((m=l.match(/^\s*[-*•]\s+(.*)/))){if(list!=='ul'){end();h+='<ul>';list='ul';}h+=`<li>${inl(m[1])}</li>`;}
+    /* [barre: nom | 0 à 100] : barre de progression */
+    if(AI_BARX.test(l)){m=l.match(AI_BAR);const n=m?+m[2].replace(',','.'):999,r=Math.round(n);if(n>100)return; /* valeur absente ou impossible : rien n'est affiché */
+      end();h+=`<div class="ai-bar ${r===100?'full':''}"><div><span>${esc(m[1].trim())}</span><b>${r} %</b></div><i><em style="width:${r}%"></em></i></div>`;}
+    else if((m=l.match(/^\s*[-*•]\s+(.*)/))){if(list!=='ul'){end();h+='<ul>';list='ul';}h+=`<li>${inl(m[1])}</li>`;}
     else if((m=l.match(/^\s*(\d+)[.)]\s+(.*)/))){if(list!=='ol'){end();h+=`<ol start="${+m[1]}">`;list='ol';}h+=`<li>${inl(m[2])}</li>`;}
     else if((m=l.match(/^#{1,4}\s+(.*)/))){end();h+=`<h4>${inl(m[1])}</h4>`;}
     else if(l.trim()){end();h+=`<p>${inl(l)}</p>`;}});
@@ -7090,9 +7137,10 @@ function aiPaint(down){
   const log=clLogged();if(!log&&(AI.msgs.length||AI.busy||AI.ui.some(x=>x.k!=='auto')))aiReset(); // déconnecté : la conversation disparaît
   jPaint();
   const p=$('#aiPanel');if(!p)return;const L=p.querySelector('.ai-log'),near=down||L.scrollHeight-L.scrollTop-L.clientHeight<80;
-  L.innerHTML=!log?`<div class="ai-hello"><span>✨</span><p>Connecte-toi à ton compte pour utiliser l'assistant.</p><button class="btn primary" onclick="openCloudLogin()">Se connecter</button></div>`
-    :AI.ui.map(aiItem).join('')+(AI.ui.some(x=>x.k!=='auto')?'':`<div class="ai-hello"><span>✨</span><h3 class="display">Comment je peux t'aider ?</h3><p>Je peux lire tout ton Dashboard. Je ne modifie rien sans ta validation.</p>${AI_IDEAS.map((t,i)=>`<button class="ai-idea" onclick="aiSend(AI_IDEAS[${i}])">${esc(t)}</button>`).join('')}</div>`)
+  L.innerHTML=!log?`<div class="ai-hello">${jAvatar('neutre','lg')}<p>Connecte-toi à ton compte pour utiliser l'assistant.</p><button class="btn primary" onclick="openCloudLogin()">Se connecter</button></div>`
+    :AI.ui.map(aiItem).join('')+(AI.ui.some(x=>x.k!=='auto')?'':`<div class="ai-hello">${jAvatar('joie','lg')}<h3 class="display">${esc(jHello())}</h3><p>${jNom()?`Je suis ${esc(jNom())}. `:''}De quoi as-tu envie de parler ? Je peux lire tout ton Dashboard, mais je ne modifie rien sans ta validation.</p>${AI_IDEAS.map((t,i)=>`<button class="ai-idea" onclick="aiSend(AI_IDEAS[${i}])">${esc(t)}</button>`).join('')}</div>`)
       +(AI.busy?`<div class="ai-wait"><i></i><i></i><i></i> ${esc(AI.step)}</div>`:'')+(AI.err?`<div class="ai-err">${esc(AI.err)}</div>`:'');
+  p.querySelector('.ai-head b').textContent=jNom()||'Assistant IA';const av=p.querySelector('.ai-head .j-orb');if(av)av.className='j-orb j-still sm m-'+jMood();
   p.querySelector('.ai-in').style.display=log?'':'none';
   const b=p.querySelector('#aiGo');b.textContent=AI.busy?'■':'➤';b.title=AI.busy?'Arrêter':'Envoyer';b.setAttribute('aria-label',b.title);
   const u=AI.usage,f=p.querySelector('.ai-use'),n=v=>(+v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});f.style.display=u&&log?'':'none';
@@ -7102,7 +7150,7 @@ function aiPaint(down){
 function aiOpen(){
   let p=$('#aiPanel');
   if(!p){p=document.createElement('aside');p.id='aiPanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Assistant');
-    p.innerHTML=`<div class="ai-head"><b class="display">✨ Assistant</b><button class="btn ghost sm" onclick="aiNew()">Nouvelle conversation</button><button class="icbtn" title="Fermer" aria-label="Fermer" onclick="aiClose()">✕</button></div>
+    p.innerHTML=`<div class="ai-head">${jAvatar('neutre','sm')}<b class="display"></b><button class="btn ghost sm" onclick="aiNew()">Nouvelle conversation</button><button class="icbtn" title="Fermer" aria-label="Fermer" onclick="aiClose()">✕</button></div>
       <div class="ai-log" aria-live="polite"></div>
       <form class="ai-in"><textarea id="aiIn" rows="2" maxlength="6000" placeholder="Pose ta question…"></textarea><button type="submit" id="aiGo" class="btn primary"></button></form>
       <div class="ai-use"></div>`;
@@ -7125,7 +7173,7 @@ function aiToggle(){const p=$('#aiPanel');p&&p.classList.contains('on')?aiClose(
      soir). S.aiLog = historique synchronisé [{id,at,t,src}] : un identifiant déjà présent n'est jamais renvoyé.
    - Voix : RIEN n'est lu avant le choix de l'utilisateur. Les réglages (J.pref) sont propres à l'appareil, pas synchronisés. */
 const J_KEY='dash_jarvis',J_SR=window.SpeechRecognition||window.webkitSpeechRecognition,J_TTS='speechSynthesis' in window;
-const J={el:null,q:s=>J.el&&J.el.querySelector(s),cur:null,unread:false,peek:0,pip:null,tick:false,last:0,
+const J={el:null,q:s=>J.el&&J.el.querySelector(s),mood:'',moodT:0,act:Date.now(),snap:null,rx:null,cur:null,unread:false,peek:0,pip:null,tick:false,last:0,
   rec:null,hear:'',conv:false,talk:false,sp:0,u:null,wait:null,note:null,
   pref:{auto:'all',say:'',voice:'',rate:1,vol:1,pitch:1,style:'',chime:false,min:innerWidth<=700,x:20,y:20,mic:false}};
 try{Object.assign(J.pref,JSON.parse(localStorage.getItem(J_KEY)||'{}'));}catch(e){}
@@ -7140,8 +7188,88 @@ const jBlocked=()=>!!document.querySelector('.overlay,.ritual,.lbox,.imgview,.cl
    Le style est joint à la conversation au début, puis seulement s'il change --- */
 const jWho=()=>String(S.settings.name||'Nolan').replace(/[^\p{L}\p{N} '’-]/gu,'').trim().slice(0,30)||'Nolan';
 const jMaj=()=>J.pref.style==='maj';
-const jStyle=()=>jMaj()?`[Style choisi par l'utilisateur : un majordome original, élégant, calme et précis. N'imite aucun personnage existant. Phrases soignées, avec une pointe d'humour sobre seulement si le sujet s'y prête (jamais pour un sujet grave). Continue à le tutoyer. Appelle-le « ${jWho()} » de temps en temps, pas à chaque réponse, et jamais « Monsieur ». Reste aussi concis que d'habitude.]`
-  :`[Style choisi par l'utilisateur : naturel et chaleureux, sans jouer de rôle.]`;
+/* Nom donné à l'assistant par l'utilisateur (S.settings.aiName, synchronisé). Vide : « Assistant IA » */
+const jNom=()=>String(S.settings.aiName||'').replace(/[^\p{L}\p{N} '’.-]/gu,'').trim().slice(0,20);
+const jStyle=()=>`[Personnalité choisie par l'utilisateur. ${jNom()?`Ton nom est « ${jNom()} ». `:''}`
+  +(jMaj()?`Style : un majordome original, élégant, calme et précis. N'imite aucun personnage existant. Phrases soignées, avec une pointe d'humour sobre seulement si le sujet s'y prête (jamais pour un sujet grave). Continue à le tutoyer. Appelle-le « ${jWho()} » de temps en temps, pas à chaque réponse, et jamais « Monsieur ». `:`Style : naturel et chaleureux. Appelle-le « ${jWho()} » de temps en temps, pas à chaque réponse. `)
+  +`Sois attentif et bienveillant, comme un bon compagnon de route : adapte-toi à ce qu'il te dit, souligne ses progrès RÉELS avec précision (sans flatterie), utilise ses souvenirs quand c'est utile sans les réciter, et pose parfois une courte question sincère (pas à chaque réponse). Varie tes formulations. Reste honnête : tu es une IA, ne dis jamais que tu es humain, que tu ressens des émotions, que tu as un corps ou une vie. Ne le culpabilise pas, ne cherche pas à le retenir et ne remplace pas ses proches. S'il va mal, prends-le au sérieux et encourage-le aussi à en parler à quelqu'un de confiance. `
+  +`Format : commence chaque réponse finale par UNE balise invisible pour lui, [humeur:X], qui choisit seulement l'expression de ton visage dessiné. X = neutre, joie, fier, encourage, pense, inquiet ou taquin (inquiet pour un sujet grave, jamais taquin dans ce cas). Pour montrer un avancement RÉEL lu dans les données, tu peux ajouter 1 à 3 lignes seules de la forme [barre: nom court | nombre de 0 à 100], seulement si c'est utile. Reste aussi concis que d'habitude.]`;
+/* Enlève les balises d'humeur du texte affiché et lu. Le message d'origine envoyé à l'IA n'est jamais modifié */
+const J_MOODS=['neutre','joie','fier','encourage','pense','inquiet','taquin'];
+function jTag(t){let mood='';const x=String(t).replace(/[ \t]*\[\s*humeur\s*:\s*([^\]\n]{1,20})\][ \t]*\n?/giu,(m,a)=>{if(!mood){const k=aiNorm(a).trim();mood=J_MOODS.includes(k)?k:'';}return '';}).trim();return {t:x,mood};}
+
+/* --- Souvenirs : S.aiMem = [{id,t,at}] (synchronisés, 40 au maximum). Ajoutés à la main (⚙) ou proposés par l'IA puis VALIDÉS --- */
+const J_MEM=40;
+const jMem=()=>Array.isArray(S.aiMem)?S.aiMem:(S.aiMem=[]);
+const jMemText=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,200);
+function jMemSet(lines){
+  const old=jMem(),seen=new Set(),out=[];
+  lines.map(jMemText).filter(Boolean).forEach(t=>{const k=aiNorm(t);if(seen.has(k))return;seen.add(k);out.push(old.find(m=>m.t===t)||{id:uid(),t,at:Date.now()});});
+  S.aiMem=out.slice(0,J_MEM);save();
+}
+function jMemEdit(){
+  const was=jMem().map(m=>m.t).join('\n');
+  modal({title:'Ses souvenirs',fields:[{key:'mem',label:`Un souvenir par ligne (${J_MEM} au maximum, 200 caractères chacun). Efface une ligne pour qu'il ne l'utilise plus.`,type:'textarea',rows:10,value:was,placeholder:'Ex : Je préfère travailler le matin\nMon rêve est d’étudier au MIT'},
+    {key:'_m',label:'',type:'html',html:'<p class="sub">Ces souvenirs sont synchronisés avec ton compte et envoyés à l’IA dans tes conversations et ses messages automatiques. N’y mets jamais de mot de passe ni d’information que tu ne veux pas lui envoyer.</p>'}],
+    onSave:v=>{jMemSet(String(v.mem||'').split('\n'));const now=jMem().map(m=>m.t);
+      if(now.join('\n')!==was&&AI.msgs.length)AI.notes=[...AI.notes,`L'utilisateur a modifié ses souvenirs. Seuls ceux-ci comptent maintenant : ${now.length?now.join(' ; '):'aucun'}`].slice(-8);
+      toast(now.length>=J_MEM?`Souvenirs enregistrés (${J_MEM} au maximum).`:'Souvenirs enregistrés.');}});
+}
+
+/* --- Le personnage (dessin original) : un visage sur la sphère. L'humeur affichée est une classe m-… sur .j-orb --- */
+const J_FACE=`<svg class="jf" viewBox="0 0 100 100" aria-hidden="true"><g class="jf-look">
+  <ellipse class="jf-ck" cx="24" cy="61" rx="7.5" ry="4.5"/><ellipse class="jf-ck" cx="76" cy="61" rx="7.5" ry="4.5"/>
+  <g class="ey ey-o"><g class="jf-eye"><ellipse cx="35" cy="46" rx="6.6" ry="9.4"/><circle class="jf-sh" cx="37.4" cy="42.4" r="2.5"/></g><g class="jf-eye ey-r"><ellipse cx="65" cy="46" rx="6.6" ry="9.4"/><circle class="jf-sh" cx="67.4" cy="42.4" r="2.5"/></g></g>
+  <path class="ey ey-w" d="M57 48 Q65 40 73 48"/>
+  <g class="ey ey-a"><path d="M27 49 Q35 38 43 49"/><path d="M57 49 Q65 38 73 49"/></g>
+  <g class="ey ey-z"><path d="M27 46 Q35 53 43 46"/><path d="M57 46 Q65 53 73 46"/></g>
+  <g class="br br-p"><path d="M28 32 Q35 29 42 32"/><path d="M58 28 Q65 23 72 27"/></g>
+  <g class="br br-i"><path d="M27 35 Q35 31 42 29"/><path d="M58 29 Q65 31 73 35"/></g>
+  <path class="mo mo-s" d="M41 63 Q50 71 59 63"/><path class="mo mo-b" d="M38 61 Q50 64 62 61 Q60 76 50 76 Q40 76 38 61Z"/><path class="mo mo-f" d="M44 66 Q50 64.5 56 66"/>
+  <path class="mo mo-w" d="M42 69 Q50 62 58 69"/><path class="mo mo-t" d="M42 64 Q52 71 60 61"/><ellipse class="mo mo-o" cx="50" cy="66" rx="4" ry="4.8"/><ellipse class="mo mo-k" cx="50" cy="66" rx="7.5" ry="6.5"/></g></svg>`;
+const J_RING='<svg class="j-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><circle class="p" cx="50" cy="50" r="47" pathLength="100"/></svg>';
+const jAvatar=(mood,cls='')=>`<span class="j-orb j-still m-${mood} ${cls}" aria-hidden="true">${J_FACE}</span>`;
+/* Ce qui compte dans l'anneau du jour : objectifs du jour et habitudes */
+function jDay(){const it=dayItems(dk());return {d:dk(),o:it.filter(p=>p.done).length,n:it.length,h:S.habits.filter(h=>h.log[dk()]).length,hn:S.habits.length,w:S.wins.length};}
+function jMood(){
+  if(J.rec)return 'ecoute';if(AI.busy)return 'pense';
+  if(J.mood&&(J.talk||Date.now()<J.moodT))return J.mood;
+  if(Date.now()-J.act>10*6e4&&!J.talk)return 'dort';
+  const d=jDay();return d.n&&d.o===d.n?'joie':'neutre';
+}
+function jFace(){
+  const o=J.q('.j-orb');if(!o)return;const c='j-orb m-'+jMood();if(o.className!==c)o.className=c;
+  const d=jDay(),tot=d.n+d.hn,pc=tot?Math.round((d.o+d.h)/tot*100):0,p=o.querySelector('.j-ring .p');
+  p.style.strokeDasharray=`${pc} 100`;p.style.opacity=pc?1:0;o.classList.toggle('full',pc===100);
+  o.title=`Me parler. Ta journée : ${d.o}/${d.n} objectif${d.n>1?'s':''}, ${d.h}/${d.hn} habitude${d.hn>1?'s':''} (${pc} %)`;
+}
+function jFeel(m,ms=9000){J.mood=m;J.moodT=Date.now()+ms;clearTimeout(J.mdT);J.mdT=setTimeout(jFace,ms+60);jFace();}
+/* Petites étoiles ou cœurs autour du personnage (aucun si les animations sont réduites dans Windows) */
+function jBurst(ch='✦',n=10){
+  const o=J.q('.j-orb');if(!o||!jVisible()||matchMedia('(prefers-reduced-motion:reduce)').matches||o.querySelectorAll('.j-fx').length>30)return;
+  for(let i=0;i<n;i++){const s=o.ownerDocument.createElement('span'),a=(i/n)*Math.PI*2+Math.random()*.5,r=44+Math.random()*34;
+    s.className='j-fx';s.textContent=ch;s.setAttribute('aria-hidden','true');s.style.cssText=`--dx:${Math.round(Math.cos(a)*r)}px;--dy:${Math.round(Math.sin(a)*r-8)}px;animation-delay:${Math.round(Math.random()*160)}ms`;
+    o.appendChild(s);setTimeout(()=>s.remove(),1700);}
+}
+/* Courte réaction écrite sous son nom (jamais lue, jamais enregistrée, sans IA) */
+function jReact(t,mood,ch,n){J.rx={t,until:Date.now()+7000};J.act=Date.now();jFeel(mood,7000);if(ch)jBurst(ch,n);clearTimeout(J.rxT);J.rxT=setTimeout(jPaint,7100);jPaint();}
+const jPick=a=>{J.pk=((J.pk||0)+1)%a.length;return a[J.pk];};
+/* Appelée après chaque enregistrement : compare la journée à ce qu'elle était. Remise à zéro (J.snap=null) quand les données
+   viennent d'un autre appareil, pour ne pas fêter deux fois la même chose */
+function jNotice(){
+  if(!J.el)return;const a=J.snap,b=J.snap=jDay();jStrip();
+  if(!a||a.d!==b.d)return;
+  if(b.n&&b.o===b.n&&b.o>a.o)jReact(jPick(['Tous tes objectifs sont faits. Bravo !','Journée réussie, tu peux être fier !','Tout est fait. Quelle belle journée !']),'fier','✦',16);
+  else if(b.o>a.o)jReact(jPick(['Un objectif de fait, bien joué !','Et un de plus !','Beau travail, continue !']),'joie','✦',8);
+  else if(b.h>a.h)jReact(jPick(['Habitude validée, continue !','Petit pas, grand résultat.','Tu tiens le rythme !']),'joie','✦',6);
+  else if(b.w>a.w)jReact('Belle victoire, garde-la en mémoire !','fier','✦',12);
+}
+function jHello(){
+  const h=new Date().getHours(),n=jWho(),d=jDay();
+  if(h>=23||h<5)return `Il se fait tard, ${n}.`;
+  if(d.n&&d.o===d.n)return 'Belle journée accomplie !';
+  return h<12?`Bonne matinée, ${n} !`:h<18?`Bel après-midi, ${n} !`:`Bonne soirée, ${n} !`;
+}
 /* Petit son original (deux notes douces) quand le micro s'ouvre. Le contexte audio est toujours refermé juste après */
 function jChime(){
   if(!J.pref.chime)return;const v=jVol(J.pref.vol)*.09,AC=window.AudioContext||window.webkitAudioContext;if(!v||!AC)return;
@@ -7159,7 +7287,7 @@ const jPitch=v=>{v=+v;return Number.isFinite(v)&&v>0?Math.max(.6,Math.min(1.4,v)
 const jMale=local=>jVoices().filter(v=>v.localService===local&&/henri|r[eé]my|paul|claude|thomas|daniel|nicolas|jean|antoine|alain|j[eé]r[oô]me|maurice|yves/i.test(v.name)).map(v=>[v,(/fr[-_]FR/i.test(v.lang)?4:0)+(/natural/i.test(v.name)?2:0)+(/henri/i.test(v.name)?1:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
 const jVoices=()=>J_TTS?speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)):[];
 const jBest=local=>jVoices().filter(v=>v.localService===local).map(v=>[v,(/fr[-_]FR/i.test(v.lang)?4:0)+(/natural/i.test(v.name)?3:0)+(/henri|r[eé]my|paul|claude|thomas/i.test(v.name)?2:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
-const jPlain=t=>String(t).replace(/\*\*|^#{1,4}\s+/gm,'').replace(/^\s*([-*•]|\d+[.)])\s+/gm,'').replace(/(\d)\s*\/\s*(\d)/g,'$1 sur $2').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/[ \t]+/g,' ').replace(/ +([.,])/g,'$1').replace(/\n+/g,'\n').trim();
+const jPlain=t=>String(t).split('\n').filter(l=>!AI_BARX.test(l)).join('\n').replace(/\*\*|^#{1,4}\s+/gm,'').replace(/^\s*([-*•]|\d+[.)])\s+/gm,'').replace(/(\d)\s*\/\s*(\d)/g,'$1 sur $2').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/[ \t]+/g,' ').replace(/ +([.,])/g,'$1').replace(/\n+/g,'\n').trim();
 const jVol=v=>{v=+v;return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;};
 function jHush(){J.sp++;J.u=null;J.again=null;J.wait=null;clearTimeout(J.spT);clearTimeout(J.spS);if(J_TTS)speechSynthesis.cancel();if(J.talk){J.talk=false;jPaint();}}
 /* Explication affichée quand la voix ne démarre pas (code renvoyé par le navigateur, ou « silence » s'il ne dit rien) */
@@ -7212,8 +7340,8 @@ function jSpeak(t,done,test,report){
     try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){fail('inconnu');}};
   if(busy)later(200,()=>next(0));else next(0);
 }
-function jReply(t,voice){
-  J.cur={k:'ai',t,at:Date.now()};
+function jReply(t,voice,mood){
+  J.cur={k:'ai',t,at:Date.now()};J.act=Date.now();J.rx=null;jFeel(mood||'neutre',25000);if(mood==='fier')jBurst('✦',10);
   if(J.pref.min&&!$('#aiPanel.on'))jPeek();
   if(J.pref.say==='all'||(J.pref.say==='reply'&&voice))jSpeak(t,ok=>{if(ok&&J.conv&&jVisible())jListen();else if(J.conv){J.conv=false;jPaint();}});
   else J.conv=false;
@@ -7279,10 +7407,10 @@ const J_ASK={matin:"le point du matin : dis-lui bonjour, rappelle l'essentiel de
 async function jAuto(slot){
   const sunday=slot==='soir'&&new Date().getDay()===0,hier=dk(addDays(new Date(),-1));
   const data=JSON.stringify({resume:JSON.parse(jSafe(aiBrief())),hier:dayItems(hier).map(p=>({texte:p.text,fait:!!p.done})),indice_peur_avidite:MKT&&MKT.fg?{valeur:Math.round(MKT.fg.v),releve_le:new Date(MKT.at).toLocaleString('fr-FR')}:null,chiffres:aiNumbers()}).slice(0,24000);
-  const msgs=[{role:'user',content:[{type:'text',text:`[Dashboard, données au ${aiToday()}]\n${data}`},{type:'text',text:`${jMaj()?jStyle()+'\n':''}[Demande automatique du Dashboard : l'utilisateur n'a rien écrit.] Rédige ${J_ASK[slot]}.${sunday?" C'est dimanche : ajoute une courte idée pour alléger ou réussir sa semaine.":''} 35 mots au maximum, 2 phrases courtes et naturelles faites pour être lues à voix haute : ni titre, ni liste, ni emoji. Appuie-toi sur un fait réel important, puis donne UN conseil concret et réalisable. Varie par rapport aux messages automatiques déjà envoyés aujourd'hui. Ne parle de finance que si c'est vraiment utile, et seulement comme information. Les outils de lecture sont permis si c'est nécessaire. N'utilise ni ouvrir_page ni proposer_actions.`}]}];
+  const msgs=[{role:'user',content:[{type:'text',text:`[Dashboard, données au ${aiToday()}]\n${data}`},{type:'text',text:`${jStyle()}\n[Demande automatique du Dashboard : l'utilisateur n'a rien écrit.] Rédige ${J_ASK[slot]}.${sunday?" C'est dimanche : ajoute une courte idée pour alléger ou réussir sa semaine.":''} 35 mots au maximum, 2 phrases courtes et naturelles faites pour être lues à voix haute : ni titre, ni liste, ni barre, ni emoji (garde seulement la balise [humeur:X] au début). Appuie-toi sur un fait réel important, puis donne UN conseil concret et réalisable. Varie par rapport aux messages automatiques déjà envoyés aujourd'hui. Ne parle de finance que si c'est vraiment utile, et seulement comme information. Les outils de lecture sont permis si c'est nécessaire. N'utilise ni ouvrir_page ni proposer_actions.`}]}];
   for(let i=0;i<4;i++){
     const r=await aiFetch({messages:msgs}),b=Array.isArray(r.content)?r.content:[],calls=b.filter(x=>x.type==='tool_use');
-    if(r.stop_reason==='end_turn')return b.filter(x=>x.type==='text').map(x=>x.text).join('').trim().slice(0,900);
+    if(r.stop_reason==='end_turn'){const g=jTag(b.filter(x=>x.type==='text').map(x=>x.text).join(''));J.autoMood=g.mood;return g.t.slice(0,900);}
     if(r.stop_reason!=='tool_use'||!calls.length)return '';
     msgs.push({role:'assistant',content:b},{role:'user',content:calls.map(c=>{const ok=i<2&&['lire_section','chercher','chiffres'].includes(c.name),v=ok?aiTool(c.name,c.input):'Erreur : outil non disponible pour un message automatique. Rédige le message maintenant.';
       return {type:'tool_result',tool_use_id:c.id,content:v,...(ok?{}:{is_error:true})};})});
@@ -7302,6 +7430,8 @@ function jPush(m){
   const x={id:m.id,at:Date.now(),t:txt,src:m.src||'dash'};S.aiLog=[...jLog(),x].slice(-90);save();
   AI.ui.push({k:'auto',...x});AI.notes=[...AI.notes,`Message automatique affiché à l'utilisateur : ${x.t}`].slice(-8);
   J.cur={k:'auto',...x};J.note=null;J.unread=true;
+  /* Expression assortie : celle choisie par l'IA, sinon selon le type d'alerte */
+  J.act=Date.now();jFeel(m.mood||{bravo:'fier',marche:'pense',tache:'taquin',dort:'encourage',serie:'encourage',ech:'encourage',fixe:'encourage',reste:'encourage',pause:'encourage'}[String(x.id).split('-')[0]]||'neutre',20000);
   if(J.pref.min)jPeek();
   const h=new Date().getHours();
   if(!jVisible())notify('Assistant',x.t.slice(0,240),'home');
@@ -7322,7 +7452,7 @@ async function jTick(){
       await cloudSync();
       if(!jSeen(id)&&!jBlocked()&&jTry(id,true)){
         let t='';try{const s=await aiFetch({op:'status'});if(s.ready!==false&&s.used<s.cap*.8)t=await jAuto(slot);}catch(e){console.warn('Point automatique',e.message);}
-        if(t&&J.pref.auto==='all'&&clLogged()){const show=()=>{if(J.pref.auto!=='all'||!clLogged()||dk()!==id.slice(0,10))return;if(jBlocked()){setTimeout(show,15000);return;}jPush({id,t,src:'ia'});};show();return;}
+        if(t&&J.pref.auto==='all'&&clLogged()){const show=()=>{if(J.pref.auto!=='all'||!clLogged()||dk()!==id.slice(0,10))return;if(jBlocked()){setTimeout(show,15000);return;}jPush({id,t,src:'ia',mood:J.autoMood});};show();return;}
       }
     }
     /* 2) Sinon une alerte gratuite : 6 par jour au maximum, espacées de 20 minutes (3 pour les plus utiles) */
@@ -7342,6 +7472,7 @@ function jStrip(){
   const c=(go2,ic,t,title)=>`<button data-j="go" data-v="${go2}" title="${title}">${ic} ${t}</button>`;
   el.innerHTML=c('home','🎯',`${it.filter(p=>p.done).length}/${it.length}`,'Objectifs du jour')+c('habits','✅',`${hb}/${S.habits.length}`,'Habitudes du jour')+c('goals','⏱',fmtDur(sec),"Temps de travail aujourd'hui")
     +(J.sc.v!=null?c('calendar','📅',`${scoreTxt(J.sc.v)}/20`,'Note du mois'):'')+(MKT&&MKT.fg&&Number.isFinite(MKT.fg.v)?c('finance','📈',Math.round(MKT.fg.v),`Marché : ${esc(fgZone(MKT.fg.v)[1])} (${new Date(MKT.at).toLocaleDateString('fr-FR')})`):'');
+  jFace();
 }
 function jSetup(){
   const on=jBest(false),loc=jBest(true);
@@ -7353,7 +7484,8 @@ function jSetup(){
 function jPaint(){
   const el=J.el;if(!el)return;const P=J.pref,small=P.min&&!J.pip&&Date.now()>J.peek,log=clLogged();
   el.className=`${small?'min ':''}${J.unread&&small?'new ':''}${!J.pip&&$('#aiPanel.on')?'hid ':''}${J.rec?'s-rec':AI.busy?'s-think':J.talk?'s-talk':''}`;
-  J.q('.j-st').textContent=J.rec?"Je t'écoute…":AI.busy?AI.step:J.talk?'Je parle…':P.auto==='off'?'Messages automatiques coupés':'À ton service';
+  J.q('.j-st').textContent=J.rec?"Je t'écoute…":AI.busy?AI.step:J.talk?'Je parle…':J.rx&&Date.now()<J.rx.until?J.rx.t:jHello();
+  J.q('.j-name b').textContent=jNom()||'Assistant IA';jFace();
   const b=J.q('.j-body'),wait=AI.ui.filter(x=>x.k==='act'&&x.state==='wait'),m=J.cur;
   const html=!P.say?jSetup()
     :J.rec?`<p class="j-hear">${J.hear?esc(J.hear):'Parle, je t’écoute.'}</p>`
@@ -7377,9 +7509,9 @@ function jPlace(){const el=J.el;if(!el)return;if(J.pip||innerWidth<=700){el.styl
   el.style.right=Math.max(8,Math.min(J.pref.x,innerWidth-el.offsetWidth-8))+'px';el.style.bottom=Math.max(8,Math.min(J.pref.y,innerHeight-el.offsetHeight-8))+'px';}
 async function jPop(){
   if(J.pip||!('documentPictureInPicture' in window))return;let w;
-  try{w=await documentPictureInPicture.requestWindow({width:380,height:470});}catch(e){console.warn('Fenêtre détachée',e);jTell("Impossible de détacher la fenêtre sur cet appareil.");return;}
+  try{w=await documentPictureInPicture.requestWindow({width:380,height:500});}catch(e){console.warn('Fenêtre détachée',e);jTell("Impossible de détacher la fenêtre sur cet appareil.");return;}
   document.querySelectorAll('style,link[rel="stylesheet"]').forEach(s=>w.document.head.appendChild(w.document.importNode(s,true)));
-  w.document.title='Assistant IA';w.document.documentElement.lang='fr';w.document.body.classList.add('j-pip');w.document.body.appendChild(J.el);J.pip=w;
+  jWatch(w);w.document.title=jNom()||'Assistant IA';w.document.documentElement.lang='fr';w.document.body.classList.add('j-pip');w.document.body.appendChild(J.el);J.pip=w;
   w.addEventListener('keydown',jKey);
   w.addEventListener('pagehide',()=>{J.pip=null;document.body.appendChild(J.el);jPaint();});
   jPaint();
@@ -7387,6 +7519,8 @@ async function jPop(){
 function jOptions(){
   window.focus();const P=J.pref,vs=jVoices();
   const ov=modal({title:'Réglages de l’assistant',fields:[
+    {key:'nom',label:'Son nom (20 caractères au maximum)',value:jNom(),placeholder:'Assistant IA'},
+    {key:'_mem',label:'Ses souvenirs',type:'html',html:`<button type="button" class="btn sm" id="jMemBtn">🧠 Voir et modifier (${jMem().length})</button>`},
     {key:'style',label:'Style',type:'select',value:P.style==='maj'?'maj':'',options:[['','Naturel'],['maj','Majordome (élégant et posé)']]},
     {key:'auto',label:'Messages automatiques',type:'select',value:P.auto,options:[['all','Alertes et points de l’IA (3 par jour au maximum)'],['local','Alertes seulement (sans IA, gratuites)'],['off','Aucun']]},
     {key:'say',label:'Voix',type:'select',value:P.say||'off',options:[['all','Réponses et messages automatiques'],['reply','Seulement quand je lui parle au micro'],['off','Jamais']]},
@@ -7397,7 +7531,12 @@ function jOptions(){
     {key:'chime',label:"Petit son quand le micro s'ouvre",type:'select',value:P.chime?'1':'',options:[['','Non'],['1','Oui']]},
     {key:'_t',label:'',type:'html',html:'<button type="button" class="btn sm" id="jTest">▶ Écouter cette voix</button><div class="j-test" id="jTestMsg" role="status" aria-live="polite"></div><p class="sub" style="margin-top:10px">Pas de son automatique entre 22 h et 7 h. Ces réglages restent sur cet appareil.</p>'}],
     onSave:v=>{if(v.say!=='off'&&!v.voice){alert('Choisis une voix, ou règle la voix sur « Jamais ».');return false;}
-      jHush();Object.assign(P,{auto:v.auto,say:v.say,voice:v.voice,rate:v.rate/100,vol:jVol(v.vol/100),pitch:jPitch(v.pitch/100),style:v.style==='maj'?'maj':'',chime:v.chime==='1'});if(v.say==='off')J.conv=false;jSave();jPaint();}});
+      jHush();Object.assign(P,{auto:v.auto,say:v.say,voice:v.voice,rate:v.rate/100,vol:jVol(v.vol/100),pitch:jPitch(v.pitch/100),style:v.style==='maj'?'maj':'',chime:v.chime==='1'});if(v.say==='off')J.conv=false;jSave();
+      const was=jNom();S.settings.aiName=String(v.nom||'').trim().slice(0,20);if(jNom()!==was){save();jReact(jNom()?`Enchanté, je suis ${jNom()} !`:'C’est noté !','joie','✦',8);}
+      aiPaint();}});
+  ov.querySelector('#f_nom').maxLength=20;
+  ov.querySelector('#jMemBtn').addEventListener('click',()=>{jMemEdit();const o2=[...document.querySelectorAll('.overlay')].pop();o2.style.zIndex=60;
+    const ob=new MutationObserver(()=>{if(!document.contains(o2)){ob.disconnect();const b=ov.querySelector('#jMemBtn');if(b)b.textContent=`🧠 Voir et modifier (${jMem().length})`;}});ob.observe(document.body,{childList:true});});
   /* Choisir un style propose des réglages adaptés, modifiables avant d'enregistrer */
   const greetWord=()=>{const h=new Date().getHours();return h>=5&&h<18?'Bonjour':'Bonsoir';};
   const setR=(k,n)=>{const r=ov.querySelector('#f_'+k);r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}));};
@@ -7429,16 +7568,32 @@ function jDo(a,v){
   else if(a==='pick'){const x=v==='off'?null:jBest(v==='loc');Object.assign(J.pref,{voice:x?x.voiceURI:'',say:x?(innerWidth>700?'all':'reply'):'off'});jSave();jPaint();
     if(x)jSpeak('Bonjour. Je suis prêt à t’aider.');setTimeout(jTick,9000);}
 }
+/* Regard qui suit la souris et réveil. À poser sur chaque fenêtre (Dashboard, fenêtre détachée). Rien n'est enregistré */
+function jWatch(w){
+  let last=0;
+  const wake=()=>{const slept=Date.now()-J.act>10*6e4;J.act=Date.now();if(slept){jFeel('joie',2500);jPaint();}};
+  w.addEventListener('pointermove',e=>{const now=Date.now();if(now-last<60)return;last=now;wake();
+    const o=J.q('.j-orb');if(!o||o.ownerDocument.defaultView!==w)return;const r=o.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/160)*5;
+    o.style.setProperty('--gx',(dx/d*k).toFixed(1)+'px');o.style.setProperty('--gy',(dy/d*k).toFixed(1)+'px');},{passive:true});
+  w.addEventListener('keydown',wake,true);w.addEventListener('pointerdown',wake,true);
+}
 function jInit(){
   if(J.el||(isWeb()&&!clLogged()))return;
   const el=J.el=document.createElement('section');el.id='jarvis';el.setAttribute('aria-label','Assistant IA');
-  el.innerHTML=`<header class="j-head"><button class="j-orb" data-j="open" title="Assistant" aria-label="Assistant"><i></i><i></i><i></i></button><div class="j-name"><b>Assistant IA</b><span class="j-st"></span></div>
-      <button class="j-b" data-j="snd"></button><button class="j-b" data-j="cfg" title="Réglages" aria-label="Réglages">⚙</button><button class="j-b" data-j="pip" title="Détacher : garder la fenêtre au-dessus des autres applications" aria-label="Détacher la fenêtre">⧉</button><button class="j-b" data-j="min" title="Réduire" aria-label="Réduire">–</button></header>
+  el.innerHTML=`<header class="j-head"><button class="j-orb m-neutre" data-j="open" aria-label="Me parler">${J_RING}<i></i>${J_FACE}<span class="j-zz" aria-hidden="true">z</span></button><div class="j-top"><div class="j-line"><div class="j-name"><b></b></div>
+      <button class="j-b" data-j="snd"></button><button class="j-b" data-j="cfg" title="Réglages" aria-label="Réglages">⚙</button><button class="j-b" data-j="pip" title="Détacher : garder la fenêtre au-dessus des autres applications" aria-label="Détacher la fenêtre">⧉</button><button class="j-b" data-j="min" title="Réduire" aria-label="Réduire">–</button></div><span class="j-st" role="status"></span></div></header>
     <div class="j-strip"></div><label class="j-vol" title="Volume de la voix"><span>Volume</span><input type="range" min="0" max="100" step="5" aria-label="Volume de la voix"><b></b></label><div class="j-body" aria-live="polite"></div>
     <form class="j-in"><input type="text" maxlength="2000" placeholder="Demande-moi quelque chose…" aria-label="Ta question" autocomplete="off"><button type="button" class="j-b" data-j="mic"></button><button type="submit" class="j-b gold" data-j="ask" title="Envoyer" aria-label="Envoyer">➤</button><button type="button" class="j-b" data-j="full" title="Ouvrir toute la conversation" aria-label="Ouvrir toute la conversation">⤢</button></form>`;
   document.body.appendChild(el);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j==='ask')return;if(el.__drag){el.__drag=false;return;}jDo(b.dataset.j,b.dataset.v);});
   el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=J.q('.j-in input'),v=i.value.trim();if(!v||AI.busy||!clLogged())return;if(J.rec)jMicStop();i.value='';J.note=null;aiSend(v);});
+  jWatch(window);
+  /* Caresse : plusieurs allers-retours de la souris sur son visage */
+  let px=null,dir=0,turns=0,t0=0;
+  el.querySelector('.j-orb').addEventListener('pointermove',e=>{
+    if(e.buttons||e.pointerType==='touch')return;const now=Date.now();if(now-t0>1600){t0=now;turns=0;dir=0;px=null;}
+    if(px!==null&&Math.abs(e.clientX-px)>=3){const d=Math.sign(e.clientX-px);if(dir&&d!==dir)turns++;dir=d;px=e.clientX;}else if(px===null)px=e.clientX;
+    if(turns>=5){turns=0;t0=0;if(now-(J.pet||0)>4000&&!AI.busy&&!J.rec&&!J.talk){J.pet=now;jReact(jPick(['Hihi, ça chatouille !','Oh, merci !','Voilà une belle pause.']),'joie','♥',9);}}});
   /* Volume : affiché pendant le glissement, enregistré et appliqué quand on relâche */
   const vi=J.q('.j-vol input');
   vi.addEventListener('input',()=>{J.pref.vol=jVol(vi.value/100);jPaint();});
@@ -7459,7 +7614,7 @@ function jInit(){
   if(J_TTS&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>jPaint());
   /* Les messages du jour reviennent après un rechargement */
   const t=jLog().filter(x=>x&&x.t&&dk(new Date(x.at))===dk()).sort((a,b)=>a.at-b.at);t.forEach(x=>AI.ui.push({k:'auto',...x}));if(t.length)J.cur={k:'auto',...t[t.length-1]};
-  jPaint();jStrip();setTimeout(jTick,12000);setInterval(jTick,60000);
+  J.snap=jDay();jPaint();jStrip();jFeel('joie',3500);setTimeout(jTick,12000);setInterval(jTick,60000);
 }
 
 /* ================= Démarrage ================= */
