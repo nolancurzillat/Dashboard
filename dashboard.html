@@ -4104,6 +4104,33 @@ function cleanRich(html){
 }
 /* Coller une image (Ctrl+V) : dans le choix d'image, dans le champ Image de la fenêtre ouverte, ou dans la galerie */
 function clipImageFiles(e){const it=[...((e.clipboardData&&e.clipboardData.items)||[])];return it.filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);}
+/* Majuscule automatique (partout) : quand une case vide reçoit sa première lettre, elle passe en majuscule.
+   Une seule fois, au tout début : on peut ensuite la remettre en minuscule à la main. Écouteur en phase de capture,
+   donc avant ceux qui enregistrent. Exclus : recherche, e-mail, mot de passe, nombres, adresses (https, @), clés, cases marquées data-nocap. */
+function capOk(el){
+  if(el.closest&&el.closest('[data-nocap]'))return false;
+  if(el.isContentEditable)return true;
+  if(el.tagName==='TEXTAREA')return !/https?:|@/i.test(el.placeholder||'');
+  if(el.tagName!=='INPUT')return false;
+  const t=(el.getAttribute('type')||'text').toLowerCase();if(t!=='text')return false;
+  const sig=[el.id,el.name,el.placeholder,el.getAttribute('autocomplete'),el.className].join(' ');
+  return !/https?:|@|mail|pass|mot de passe|token|api|cl[ée]|\burl\b|adresse|recherch|search|f_target|f_icon|emoji|couleur|color/i.test(sig);
+}
+/* La case était-elle vide juste avant ? (couvre aussi un texte collé d'un coup dans une case vide) */
+const capRoot=el=>el.isContentEditable?(el.closest('[contenteditable="true"],[contenteditable=""]')||el):el;
+document.addEventListener('beforeinput',e=>{const el=e.target;if(!el)return;const r=capRoot(el);r._capEmpty=r.isContentEditable?!r.textContent.trim():el.value==='';},true);
+const capFirst=s=>s.replace(/^(\s*)(\p{Ll})/u,(m,a,b)=>a+b.toLocaleUpperCase('fr-FR'));
+document.addEventListener('input',e=>{const el=e.target;if(!el||e.isComposing)return;
+  try{
+    if(el.isContentEditable){const root=capRoot(el);if(!capOk(root))return;
+      const was=root._capEmpty;root._capEmpty=false;if(!was&&root.textContent.length!==1)return;
+      const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n=w.nextNode();while(n&&!n.data.trim())n=w.nextNode();if(!n)return;
+      const u=capFirst(n.data);if(u===n.data)return;const s=getSelection(),keep=s.rangeCount?s.getRangeAt(0).cloneRange():null;n.data=u;
+      if(keep&&keep.startContainer===n){const r=document.createRange();r.setStart(n,Math.min(keep.startOffset,n.data.length));r.collapse(true);s.removeAllRanges();s.addRange(r);}return;}
+    if(!capOk(el))return;const was=el._capEmpty;el._capEmpty=false;if(!was&&el.value.length!==1)return;
+    const u=capFirst(el.value);if(u!==el.value){const p=el.selectionStart;el.value=u;try{el.setSelectionRange(p,p);}catch(x){}}
+  }catch(x){}
+},true);
 ['pointerover','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const p=e.target.closest&&e.target.closest('.phf');if(!p||p.classList.contains('phf-last'))return;const m=p.closest('.overlay');(m||document).querySelectorAll('.phf.phf-last').forEach(x=>x.classList.remove('phf-last'));p.classList.add('phf-last');}));
 document.addEventListener('paste',async e=>{
   const files=clipImageFiles(e);if(!files.length)return;
@@ -5052,7 +5079,7 @@ function colStats(c){
 }
 function renderCollection(){setTimeout(navPush,0);const c=colOpen&&colById(colOpen);if(!c){colOpen=null;colItem=null;renderColHome();return;}
   const it=colItem&&c.items.find(i=>i.id===colItem);if(it&&c.type==='books'){renderBookPage(c,it);return;}colItem=null;renderColDetail(c);}
-function openCol(id){colOpen=id;colItem=null;colTheme='';colTab='done';colQ='';colSort='date';colRegion='monde';colPart='';renderCollection();window.scrollTo(0,0);}
+function openCol(id){colOpen=id;colItem=null;colTheme='';colMgF='';colTab='done';colQ='';colSort='date';colRegion='monde';colPart='';renderCollection();window.scrollTo(0,0);}
 /* Collection Voyage : deux parties, « Mes voyages » (carnet) et « Pays visités » (la carte). Vide = choisie selon le contenu */
 var colPart='';
 /* Clic sur un élément : un livre ouvre sa page, un pays ou un sommet s'ouvre en modification, le reste en fiche */
@@ -5145,6 +5172,7 @@ function renderColDetail(c){
     ${trips?`<div id="vyList">${tripsHtml(c)}</div>`:''}
     ${isV&&!trips?colMapBlock(c):''}
     ${trips?'':`<div class="col-bar"><div class="seg"><button class="${colTab==='done'?'on':''}" onclick="colTab='done';renderCollection()">${esc(T.done)} <small>${nd}</small></button><button class="${colTab==='todo'?'on':''}" onclick="colTab='todo';renderCollection()">${esc(T.todo)} <small>${nt}</small></button></div>
+      ${c.type==='manga'&&colTab==='done'?(()=>{const dl=c.items.filter(i=>i.status!=='todo'),nf=dl.filter(i=>i.fini==='oui').length;return `<div class="seg mg-fin" title="Filtrer les séries"><button class="${colMgF?'':'on'}" onclick="colMgF='';renderColItems(colById('${c.id}'));this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Toutes <small>${dl.length}</small></button><button class="${colMgF==='fin'?'on':''}" onclick="colMgF='fin';renderColItems(colById('${c.id}'));this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Terminées <small>${nf}</small></button><button class="${colMgF==='cours'?'on':''}" onclick="colMgF='cours';renderColItems(colById('${c.id}'));this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Pas finies <small>${dl.length-nf}</small></button></div>`;})():''}
       ${c.type==='manga'?`<div class="seg mg-cov" title="Couverture affichée pour toute la collection"><button class="${c.coverView==='last'?'':'on'}" onclick="setMangaCover('${c.id}','first')">Tome 1</button><button class="${c.coverView==='last'?'on':''}" onclick="setMangaCover('${c.id}','last')">Dernier tome</button></div>`:''}
       <input type="search" class="col-q" id="colQ" placeholder="Rechercher…" value="${esc(colQ)}"><select id="colSort">${sorts.map(([k,l])=>`<option value="${k}"${k===colSort?' selected':''}>Trier : ${l}</option>`).join('')}</select></div>
     <div id="colItems"></div>`}`;
@@ -5155,7 +5183,10 @@ function renderColDetail(c){
 }
 /* Manga : un clic change la couverture de toutes les séries (tome 1 ou dernier tome sorti ; sans dernier tome, le tome 1 reste) */
 function setMangaCover(cid,v){const c=colById(cid);if(!c)return;c.coverView=v==='last'?'last':'first';save();renderCollection();}
+var colMgF='';
 function colSorted(c,list){
+  /* Manga : seulement les séries terminées, ou seulement celles pas finies */
+  if(c.type==='manga'&&colMgF)list=list.filter(it=>colMgF==='fin'?it.fini==='oui':it.fini!=='oui');
   const q=colQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   if(q)list=list.filter(it=>[itemTitle(c,it),itemSub(c,it),it.theme,it.summary,it.note,it.quote,...(it.passages||[]).map(p=>p.t)].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
   const nm=(a,b)=>itemTitle(c,a).localeCompare(itemTitle(c,b),'fr');
