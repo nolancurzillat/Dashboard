@@ -1174,6 +1174,11 @@ details.nums[open]>summary .ar{transform:rotate(180deg)}
 .cs-img{width:340px;max-height:420px;border-radius:16px;overflow:hidden;background:#06080c;align-self:start}
 .cs-img img{width:100%;height:100%;max-height:420px;object-fit:cover;display:block}.cs-img.port{width:250px}
 .cs-img{position:relative;cursor:zoom-in}
+.cs-mg2{display:flex;gap:12px;align-self:start;width:340px}
+.cs-mg2 figure{flex:1;margin:0;cursor:zoom-in;min-width:0}
+.cs-mg2 img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block;background:#06080c}
+.cs-mg2 figcaption{font-size:12px;color:var(--mut,#9aa3b2);text-align:center;margin-top:6px}
+.mg-cov button{white-space:nowrap}
 /* Collection personnalisée (dessins...) : l'image prend la place principale de la fiche, entière (jamais rognée) */
 .modal.wide.col-sheet.big-img{width:min(1180px,96vw);max-width:none;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr)}
 .col-sheet.big-img .cs-img{width:100%;max-height:none;background:#06080c;display:flex;align-items:center;justify-content:center}
@@ -1445,7 +1450,7 @@ body.web .paste-or{display:none}
 @media(max-width:700px){.colgrid{grid-template-columns:1fr}.colcard{min-height:0}.ch-txt h1{font-size:26px}.col-head{padding:16px}.col-head .acts{width:100%}.col-head .acts .btn{flex:1}
   .conts{grid-template-columns:repeat(2,minmax(0,1fr))}.wm-leg{margin-left:0}.seg{max-width:100%;overflow-x:auto}.col-q{max-width:none;margin-left:0}
   .colitems{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.colitems.port{grid-template-columns:repeat(2,minmax(0,1fr))}.ci-cap h3{font-size:14.5px}.flags{grid-template-columns:1fr}
-  .col-sheet{grid-template-columns:1fr}.cs-img,.cs-img.port,.cs-flag{width:100%;margin-bottom:14px}.cs-img.port{max-width:220px}.cs-flag{max-width:180px}}
+  .col-sheet{grid-template-columns:1fr}.cs-img,.cs-img.port,.cs-flag{width:100%;margin-bottom:14px}.cs-img.port{max-width:220px}.cs-flag{max-width:180px}.cs-mg2{width:100%;max-width:320px;margin-bottom:14px}}
 /* Mon pourquoi : 4 cartes, chacune sa couleur (--ac) */
 .wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .wcard{position:relative;overflow:hidden;border-radius:22px;padding:24px 26px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 13%,rgba(255,255,255,.035)) 0%,rgba(255,255,255,.02) 55%);border:1px solid color-mix(in srgb,var(--ac) 26%,var(--line));box-shadow:0 18px 48px rgba(0,0,0,.22);transition:border-color .25s,box-shadow .25s}
@@ -2916,6 +2921,9 @@ const COL_TYPES={
   books:{label:'Livres',icon:'📚',color:'#d6a94a',unit:['livre','livres'],todo:'À lire',done:'Lus',doneOne:'Lu',add:'Ajouter un livre',ph:'Ex : Les Mémoires d\'Hadrien',
     /* Résumé, passages importants et ce que j'en retiens s'écrivent sur la page du livre */
     fields:[['title','Titre','text'],['author','Auteur','text'],['theme','Thème','theme'],['date','Année de lecture','year'],['cover','Couverture','photo'],['nosum','Pas de résumé : une petite fiche avec l’image au lieu de la page de résumé','check']]},
+  /* Manga : une fiche par série, tomes lus (le total de la collection se calcule seul), série terminée, à jour ; deux couvertures (tome 1 et dernier tome sorti) */
+  manga:{label:'Manga',icon:'🍥',color:'#e5695c',unit:['série','séries'],todo:'À lire',done:'Lus',doneOne:'Lu',add:'Ajouter un manga',ph:'Ex : One Piece',
+    fields:[['title','Titre','text'],['author','Auteur','text'],['tomes','Nombre de tomes lus','number'],['fini','Œuvre terminée','yesno'],['ajour','À jour (j\'ai lu le dernier tome sorti)','yesno'],['date','Année de lecture','year'],['cover','Couverture du tome 1','photo'],['cover2','Couverture du dernier tome sorti','photo']]},
   mountains:{label:'Montagnes',icon:'⛰️',color:'#5aa2e6',unit:['sommet','sommets'],todo:'À gravir',done:'Gravis',doneOne:'Gravi',add:'Ajouter un sommet',ph:'Ex : Mont Blanc',
     fields:[['title','Sommet','text'],['alt','Altitude (m)','number'],['place','Pays ou massif','text'],['date','Année','year']]},
   countries:{label:'Voyage',icon:'✈️',color:'#43b97f',unit:['pays','pays'],todo:'À visiter',done:'Visités',doneOne:'Visité',add:'Ajouter un pays',
@@ -2923,7 +2931,7 @@ const COL_TYPES={
   custom:{label:'Personnalisée',icon:'⭐',color:'#9b8afb',unit:['élément','éléments'],todo:'À faire',done:'Faits',doneOne:'Fait',add:'Ajouter',ph:'Ex : Interstellar'}
 };
 /* Identifiants fixes : deux appareils qui créent les collections de départ ne les dupliquent pas à la synchronisation */
-function seedCollections(){return ['books','mountains','countries'].map(t=>({id:'col-'+t,type:t,name:COL_TYPES[t].label,icon:COL_TYPES[t].icon,color:COL_TYPES[t].color,items:[],at:0}));}
+function seedCollections(){return ['books','manga','mountains','countries'].map(t=>({id:'col-'+t,type:t,name:COL_TYPES[t].label,icon:COL_TYPES[t].icon,color:COL_TYPES[t].color,items:[],at:0}));}
 function defaults(){
   const v1=uid(),v2=uid(),la=uid();
   return {
@@ -2976,7 +2984,10 @@ function load(){
     for(const k of ['goals','habits','wins','skills','challenges','letters','launcher','modes','quotes','dreams','tasks','lifeGoals'])if(!Array.isArray(S[k]))S[k]=d[k];
     S.lifeGoals=S.lifeGoals.filter(g=>g&&g.id&&typeof g.t==='string');
     if(!Array.isArray(S.collections))S.collections=seedCollections();
-    S.collections=S.collections.filter(c=>c&&c.id&&COL_TYPES[c.type]);S.collections.forEach(c=>{if(!Array.isArray(c.items))c.items=[];c.items=c.items.filter(i=>i&&i.id);
+    S.collections=S.collections.filter(c=>c&&c.id&&COL_TYPES[c.type]);
+    /* Collection Manga ajoutée une seule fois (identifiant fixe : pas de doublon à la synchronisation ; supprimée ensuite, elle ne revient pas) */
+    if(!S.settings.mangaSeeded){if(!S.collections.some(c=>c.type==='manga')){const bi=S.collections.findIndex(c=>c.type==='books');S.collections.splice(bi+1,0,{id:'col-manga',type:'manga',name:'Manga',icon:'🍥',color:'#e5695c',items:[],at:0});}S.settings.mangaSeeded=1;}
+    S.collections.forEach(c=>{if(!Array.isArray(c.items))c.items=[];c.items=c.items.filter(i=>i&&i.id);
       /* La collection Pays devient « Voyage » : carnet de voyages + pays visités (la carte reste) */
       if(c.type==='countries'){if(!Array.isArray(c.trips))c.trips=[];c.trips=c.trips.filter(t=>t&&t.id);if(c.name==='Pays'){c.name='Voyage';if(c.icon==='🌍')c.icon='✈️';}}
       /* Les dates deviennent une simple année */
@@ -4093,11 +4104,13 @@ function cleanRich(html){
 }
 /* Coller une image (Ctrl+V) : dans le choix d'image, dans le champ Image de la fenêtre ouverte, ou dans la galerie */
 function clipImageFiles(e){const it=[...((e.clipboardData&&e.clipboardData.items)||[])];return it.filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);}
+['pointerover','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const p=e.target.closest&&e.target.closest('.phf');if(!p||p.classList.contains('phf-last'))return;const m=p.closest('.overlay');(m||document).querySelectorAll('.phf.phf-last').forEach(x=>x.classList.remove('phf-last'));p.classList.add('phf-last');}));
 document.addEventListener('paste',async e=>{
   const files=clipImageFiles(e);if(!files.length)return;
   const ovs=[...document.querySelectorAll('.overlay')],top=ovs[ovs.length-1];
   if(top&&top.classList.contains('pick-ov')){e.preventDefault();e.stopImmediatePropagation();const ids=await addPhotos(files.slice(0,1),'',!pickToGallery(top));if(ids[0])top.__pick(ids[0]);return;}
-  if(top){const one=top.querySelector('.phf'),multi=top.querySelector('.phm');if(!one&&!multi)return;
+  /* Plusieurs champs Image (ex : les deux couvertures d'un manga) : l'image va dans le dernier survolé ou cliqué */
+  if(top){const one=top.querySelector('.phf.phf-last')||top.querySelector('.phf'),multi=top.querySelector('.phm');if(!one&&!multi)return;
     e.preventDefault();e.stopImmediatePropagation();
     if(one){const ids=await addPhotos(files.slice(0,1),'',true);if(!ids[0])return;one.dataset.v=ids[0];one.querySelector('.phth').style.cssText=bgStyle(photoSrc(ids[0]));one.classList.remove('pasted');void one.offsetWidth;one.classList.add('pasted');}
     else{const ids=await addPhotos(files,'',true);const a=JSON.parse(multi.dataset.v||'[]');ids.forEach(id=>{if(!a.includes(id))a.push(id);});multi.dataset.v=JSON.stringify(a);paintPhotos(multi);}
@@ -4989,7 +5002,7 @@ const flagUrl=code=>`https://flagcdn.com/w160/${String(code).toLowerCase()}.png`
 function countryList(){const s=new Set([...WORLD.un,...WORLD.c.map(x=>x[0]),...WORLD.d.map(x=>x[0])]);return [...s].map(c=>[c,countryName(c)]).sort((a,b)=>a[1].localeCompare(b[1],'fr'));}
 const itemTitle=(c,it)=>c.type==='countries'?countryName(it.code):(it.title||'');
 function itemSub(c,it){
-  if(c.type==='books')return it.author||'';
+  if(c.type==='books'||c.type==='manga')return it.author||'';
   if(c.type==='mountains')return [it.alt?`${(+it.alt).toLocaleString('fr-FR')} m`:'',it.place].filter(Boolean).join(' · ');
   if(c.type==='countries')return WORLD.k[it.code]||'';
   const x=(c.extra||[]).map(l=>it['x_'+colSlug(l)]).filter(Boolean);return x.join(' · ');
@@ -5015,9 +5028,20 @@ const starsHtml=()=>'';
 /* Les plus récents d'abord selon l'année saisie (puis l'ajout), pas selon l'ordre d'ajout */
 const byDateDesc=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.at||0)-(a.at||0);
 const colCount=(n,c)=>`${n} ${COL_TYPES[c.type].unit[n>1?1:0]}`;
+/* Manga : total des tomes lus (calculé), état de la série en pastilles */
+const mangaTomes=c=>c.items.reduce((s,i)=>s+(Math.max(0,Math.round(+i.tomes||0))),0);
+function mangaChips(it){const n=Math.max(0,Math.round(+it.tomes||0)),out=[];
+  if(n)out.push(`<span class="th-tag" style="--tc:#e5695c">${n} tome${n>1?'s':''}</span>`);
+  if(it.fini==='oui')out.push(`<span class="th-tag" style="--tc:#43b97f">Terminée</span>`);
+  else if(it.ajour==='oui')out.push(`<span class="th-tag" style="--tc:#5aa2e6">En cours · à jour</span>`);
+  else if(it.ajour==='non')out.push(`<span class="th-tag" style="--tc:#f2994a">En cours · pas à jour</span>`);
+  else if(it.fini==='non')out.push(`<span class="th-tag" style="--tc:#5aa2e6">En cours</span>`);
+  return out.join('');}
 function colStats(c){
   const d=c.items.filter(i=>i.status!=='todo'),t=c.items.length-d.length,y=String(new Date().getFullYear()),out=[];
-  if(c.type==='countries'){const v=new Set(d.map(i=>i.code)),un=WORLD.un.filter(x=>v.has(x)).length,np=[...v].filter(isSovereign).length,nt=v.size-np;out.push(`<b>${np}</b> pays visité${np>1?'s':''}`,`${Math.round(un/WORLD.un.length*100)} % du monde`);if(nt)out.push(`+ ${nt} territoire${nt>1?'s':''} d'outre-mer`);const k=new Set([...v].map(x=>WORLD.k[x]).filter(Boolean));if(k.size)out.push(`${k.size} continent${k.size>1?'s':''} sur 6`);}
+  if(c.type==='manga'){const tot=mangaTomes(c),fin=d.filter(i=>i.fini==='oui').length,aj=d.filter(i=>i.fini!=='oui'&&i.ajour==='oui').length;
+    out.push(`<b>${tot}</b> tome${tot>1?'s':''} lu${tot>1?'s':''} au total`,`${d.length} série${d.length>1?'s':''}`);if(fin)out.push(`${fin} terminée${fin>1?'s':''}`);if(aj)out.push(`${aj} à jour`);}
+  else if(c.type==='countries'){const v=new Set(d.map(i=>i.code)),un=WORLD.un.filter(x=>v.has(x)).length,np=[...v].filter(isSovereign).length,nt=v.size-np;out.push(`<b>${np}</b> pays visité${np>1?'s':''}`,`${Math.round(un/WORLD.un.length*100)} % du monde`);if(nt)out.push(`+ ${nt} territoire${nt>1?'s':''} d'outre-mer`);const k=new Set([...v].map(x=>WORLD.k[x]).filter(Boolean));if(k.size)out.push(`${k.size} continent${k.size>1?'s':''} sur 6`);}
   else{out.push(`<b>${d.length}</b> ${(COL_TYPES[c.type].done).toLowerCase()}`);const yr=d.filter(i=>(i.date||i.doneAt||'').startsWith(y)).length;if(yr)out.push(`${yr} cette année`);
     if(c.type==='mountains'){const h=d.filter(i=>+i.alt).sort((a,b)=>b.alt-a.alt)[0];if(h)out.push(`Plus haut : ${esc(h.title)}, ${(+h.alt).toLocaleString('fr-FR')} m`);}}
   if(t)out.push(`${t} ${COL_TYPES[c.type].todo.toLowerCase()}`);
@@ -5042,8 +5066,8 @@ function renderColHome(){
     if(c.type==='countries')prev=`<div class="cc-map">${worldSvg(new Set(d.map(i=>i.code)),new Set(c.items.filter(i=>i.status==='todo').map(i=>i.code)),true)}</div>`;
     else{const ims=d.filter(i=>itemImg(c,i,300)).sort(byDateDesc).slice(0,5);if(ims.length)prev=`<div class="cc-covers ${c.type!=='mountains'?'port':''}">${ims.map(i=>`<span style="${bgStyle(itemImg(c,i,400))}"></span>`).join('')}</div>`;}
     return `<button class="colcard" style="--ac:${esc(c.color)}" onclick="openCol('${c.id}')">
-      <div class="cc-top"><span class="cc-ic">${esc(c.icon||'⭐')}</span><div class="cc-big">${c.type==='countries'?new Set(d.map(i=>i.code)).size:d.length}</div></div>
-      <h3 class="display">${esc(c.name)}</h3><div class="cc-sub">${c.type==='countries'?'Pays visités':esc(COL_TYPES[c.type].done)}${c.type==='countries'&&(c.trips||[]).length?` · ${c.trips.length} voyage${c.trips.length>1?'s':''}`:''}${t?` · ${t} ${esc(COL_TYPES[c.type].todo.toLowerCase())}`:''}</div>${prev}</button>`;};
+      <div class="cc-top"><span class="cc-ic">${esc(c.icon||'⭐')}</span><div class="cc-big">${c.type==='countries'?new Set(d.map(i=>i.code)).size:c.type==='manga'?mangaTomes(c):d.length}</div></div>
+      <h3 class="display">${esc(c.name)}</h3><div class="cc-sub">${c.type==='countries'?'Pays visités':c.type==='manga'?`Tomes lus · ${d.length} série${d.length>1?'s':''}`:esc(COL_TYPES[c.type].done)}${c.type==='countries'&&(c.trips||[]).length?` · ${c.trips.length} voyage${c.trips.length>1?'s':''}`:''}${t?` · ${t} ${esc(COL_TYPES[c.type].todo.toLowerCase())}`:''}</div>${prev}</button>`;};
   $('#colPage').innerHTML=`<div class="ph"><div><div class="eyebrow">Ce que j'ai vécu</div><h1 class="display">Ma collection</h1><p>Tes livres, tes sommets, tes voyages… tout ce que tu accumules au fil de la vie.</p></div><div class="acts" style="margin-left:auto"><button class="btn primary" onclick="editCollection()">+ Nouvelle collection</button></div></div>
     <div class="colgrid">${S.collections.map(card).join('')}<button class="colcard cc-new" onclick="editCollection()"><span class="cc-plus">+</span><h3 class="display">Nouvelle collection</h3><div class="cc-sub">Films, restaurants, concerts, voitures conduites…</div></button></div>`;
 }
@@ -5118,6 +5142,7 @@ function renderColDetail(c){
     ${trips?`<div id="vyList">${tripsHtml(c)}</div>`:''}
     ${isV&&!trips?colMapBlock(c):''}
     ${trips?'':`<div class="col-bar"><div class="seg"><button class="${colTab==='done'?'on':''}" onclick="colTab='done';renderCollection()">${esc(T.done)} <small>${nd}</small></button><button class="${colTab==='todo'?'on':''}" onclick="colTab='todo';renderCollection()">${esc(T.todo)} <small>${nt}</small></button></div>
+      ${c.type==='manga'?`<div class="seg mg-cov" title="Couverture affichée pour toute la collection"><button class="${c.coverView==='last'?'':'on'}" onclick="setMangaCover('${c.id}','first')">Tome 1</button><button class="${c.coverView==='last'?'on':''}" onclick="setMangaCover('${c.id}','last')">Dernier tome</button></div>`:''}
       <input type="search" class="col-q" id="colQ" placeholder="Rechercher…" value="${esc(colQ)}"><select id="colSort">${sorts.map(([k,l])=>`<option value="${k}"${k===colSort?' selected':''}>Trier : ${l}</option>`).join('')}</select></div>
     <div id="colItems"></div>`}`;
   if(trips)return;
@@ -5125,6 +5150,8 @@ function renderColDetail(c){
   $('#colSort').addEventListener('change',e=>{colSort=e.target.value;renderColItems(c);});
   renderColItems(c);if(c.type==='countries')bindMap(c);
 }
+/* Manga : un clic change la couverture de toutes les séries (tome 1 ou dernier tome sorti ; sans dernier tome, le tome 1 reste) */
+function setMangaCover(cid,v){const c=colById(cid);if(!c)return;c.coverView=v==='last'?'last':'first';save();renderCollection();}
 function colSorted(c,list){
   const q=colQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   if(q)list=list.filter(it=>[itemTitle(c,it),itemSub(c,it),it.theme,it.summary,it.note,it.quote,...(it.passages||[]).map(p=>p.t)].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
@@ -5150,13 +5177,13 @@ function renderColItems(c){
   /* Collection perso : affiches (image trouvée ou choisie) quand il y en a, sinon tuiles colorées */
   const anyImg=list.some(it=>itemImg(c,it,300));
   if(c.type==='custom'&&!anyImg){box.innerHTML=`<div class="tilegrid">${list.map(tile).join('')}</div>`;queueAutoImgs(c);return;}
-  const port=c.type==='books'||c.type==='custom';
+  const port=c.type==='books'||c.type==='custom'||c.type==='manga';
   const card=it=>{const src=itemImg(c,it,700);if(c.type==='custom'&&!src)return tile(it);
     /* Petit livre ouvert : ce livre a une page de résumé */
     const sumIc=c.type==='books'&&!it.nosum?`<span class="ci-sum" title="Livre avec résumé"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.2 4.5 4 4.8v13.4c3.2-.3 6 .2 8 1.8 2-1.6 4.8-2.1 8-1.8V4.8c-3.2-.3-6 .2-8 1.7Z"/><path d="M12 6.5V20"/></svg></span>`:'';
     const phId=it.cover&&!String(it.cover).startsWith('lib:')?it.cover:'';
     return `<button class="citem" style="--ac:${esc(c.color)}" onclick="openColItem('${c.id}','${it.id}')"><div class="ci-img">${sumIc}${src?`<img src="${esc(src)}" alt="" ${phId?`data-ph="${esc(phId)}"`:''} onerror="this.remove()">`:''}<div class="ci-ph"><span>${esc(itemTitle(c,it))}</span></div></div>
-      <div class="ci-cap"><h3>${esc(itemTitle(c,it))}</h3>${itemSub(c,it)?`<p>${esc(itemSub(c,it))}</p>`:''}<div class="ci-meta">${themeChip(it.theme)}${it.date?`<span>${esc(colDate(it.date))}</span>`:''}</div></div></button>`;};
+      <div class="ci-cap"><h3>${esc(itemTitle(c,it))}</h3>${itemSub(c,it)?`<p>${esc(itemSub(c,it))}</p>`:''}<div class="ci-meta">${c.type==='manga'?mangaChips(it):themeChip(it.theme)}${it.date?`<span>${esc(colDate(it.date))}</span>`:''}</div></div></button>`;};
   if(c.type==='books'&&colSort==='theme'){
     /* Tri par thème : un titre par thème (pastille de couleur + nombre de livres), puis ses livres */
     const groups=[];list.forEach(it=>{const t=normTheme(it.theme)||'Sans thème';let g=groups.find(x=>x.t.toLowerCase()===t.toLowerCase());if(!g)groups.push(g={t,items:[]});g.items.push(it);});
@@ -5168,10 +5195,10 @@ function renderColItems(c){
 /* ---- Image trouvée automatiquement à partir du titre ----
    Livres : couverture Open Library ; le reste : image principale de l'article Wikipedia (affiche, jaquette, photo du sommet).
    it.autoImg = adresse, ou 'none' (rien trouvé / retirée) ; it.autoIdx = rang du résultat choisi (« Autre image »). Seul le titre est envoyé. */
-function itemImg(c,it,size){if(it.cover)return photoSrc(it.cover,size);if(c.type==='countries'||c.autoImg===false)return '';return it.autoImg&&it.autoImg!=='none'?it.autoImg:'';}
+function itemImg(c,it,size){if(c.type==='manga'&&c.coverView==='last'&&it.cover2){const s2=photoSrc(it.cover2,size);if(s2)return s2;}if(it.cover)return photoSrc(it.cover,size);if(c.type==='countries'||c.autoImg===false)return '';return it.autoImg&&it.autoImg!=='none'?it.autoImg:'';}
 async function autoImgCandidates(c,it){
   const title=itemTitle(c,it).trim();if(!title)return [];const out=[];
-  let wq=title;
+  let wq=c.type==='manga'?title+' manga':title;
   if(c.type==='books'){
     /* Avec un auteur : il fait partie de chaque recherche, et un livre d'un autre auteur est écarté */
     const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ');
@@ -5215,19 +5242,22 @@ function showColItem(cid,iid){
   const c=colById(cid),it=c&&c.items.find(i=>i.id===iid);if(!it)return;
   /* Image choisie OU trouvée automatiquement (avant, seule l'image importée s'affichait) */
   const fs=colFields(c),T=COL_TYPES[c.type],src=itemImg(c,it,1400);
-  const inSub={books:['author'],mountains:['alt','place'],countries:['city']}[c.type]||fs.filter(f=>f[0].startsWith('x_')).map(f=>f[0]);
+  const inSub={books:['author'],manga:['author','tomes'],mountains:['alt','place'],countries:['city']}[c.type]||fs.filter(f=>f[0].startsWith('x_')).map(f=>f[0]);
   const meta=fs.filter(([k,,t])=>['text','number','date','year'].includes(t)&&k!=='title'&&!inSub.includes(k)&&it[k]).map(([k,l,t])=>`<div class="cs-m"><span>${esc(l)}</span><b>${esc(t==='date'?colDate(it[k]):t==='number'&&k==='alt'?(+it[k]).toLocaleString('fr-FR')+' m':it[k])}</b></div>`).join('');
+  /* Manga avec ses deux couvertures : tome 1 et dernier tome côte à côte */
+  const mgA=c.type==='manga'?(it.cover?photoSrc(it.cover,900):(it.autoImg&&it.autoImg!=='none'?it.autoImg:'')):'',mgB=c.type==='manga'&&it.cover2?photoSrc(it.cover2,900):'';
+  const mg2=mgA&&mgB?`<div class="cs-mg2">${[[mgA,'Tome 1'],[mgB,'Dernier tome']].map(([u,l])=>`<figure data-a="zoom2" data-u="${esc(u)}" title="Afficher en grand"><img src="${esc(u)}" alt="" onerror="this.parentNode.remove()"><figcaption>${l}</figcaption></figure>`).join('')}</div>`:'';
   const texts=fs.filter(([k,,t])=>t==='textarea'&&it[k]).map(([k,l])=>`<div class="cs-t"><h4>${esc(l)}</h4><p>${esc(it[k])}</p></div>`).join('');
   const ov=document.createElement('div');ov.className='overlay';
   ov.innerHTML=`<div class="modal wide col-sheet ${src&&c.type==='custom'?'big-img':''}" style="--ac:${esc(c.color)}">
-    ${c.type==='countries'?`<div class="cs-flag"><img src="${flagUrl(it.code)}" alt=""></div>`:''}${src?`<div class="cs-img ${c.type==='books'?'port':''}" data-a="zoom" title="Afficher en grand"><img src="${esc(src)}" alt="" ${it.cover&&!String(it.cover).startsWith('lib:')?`data-ph="${esc(it.cover)}"`:''} onerror="this.parentNode.remove()"><span class="cs-zoom">⤢</span></div>`:''}
+    ${c.type==='countries'?`<div class="cs-flag"><img src="${flagUrl(it.code)}" alt=""></div>`:''}${mg2?mg2:src?`<div class="cs-img ${c.type==='books'||c.type==='manga'?'port':''}" data-a="zoom" title="Afficher en grand"><img src="${esc(src)}" alt="" ${it.cover&&!String(it.cover).startsWith('lib:')?`data-ph="${esc(it.cover)}"`:''} onerror="this.parentNode.remove()"><span class="cs-zoom">⤢</span></div>`:''}
     <div class="cs-body"><div class="cs-st ${it.status==='todo'?'t':''}">${it.status==='todo'?esc(T.todo):'✓ '+esc(T.doneOne)}</div><h2 class="display">${esc(itemTitle(c,it))}</h2>${itemSub(c,it)?`<div class="cs-sub">${esc(itemSub(c,it))}</div>`:''}${starsHtml(it.rating,'big')}
-      ${c.type==='books'&&normTheme(it.theme)?`<div class="cs-theme">${themeChip(it.theme)}</div>`:''}${meta?`<div class="cs-meta">${meta}</div>`:''}${texts||(c.type==='books'?'':`<p class="cs-empty">Ajoute un récit ou un souvenir en cliquant sur Modifier.</p>`)}</div>
+      ${c.type==='books'&&normTheme(it.theme)?`<div class="cs-theme">${themeChip(it.theme)}</div>`:''}${c.type==='manga'&&mangaChips(it)?`<div class="cs-theme">${mangaChips(it)}</div>`:''}${meta?`<div class="cs-meta">${meta}</div>`:''}${texts||(c.type==='books'||c.type==='manga'?'':`<p class="cs-empty">Ajoute un récit ou un souvenir en cliquant sur Modifier.</p>`)}</div>
     <div class="mact"><span style="flex:1"></span><button class="btn ghost" data-a="cancel">Fermer</button><button class="btn primary" data-a="edit">Modifier</button></div></div>`;
   document.body.appendChild(ov);
   ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.remove();});
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();ov.remove();}});
-  ov.addEventListener('click',e=>{if(e.target.closest('[data-a="zoom"]')){showFullImage(src,itemTitle(c,it));return;}const a=e.target.dataset&&e.target.dataset.a;if(a==='cancel')ov.remove();if(a==='edit'){ov.remove();editColItem(cid,iid);}});
+  ov.addEventListener('click',e=>{const z2=e.target.closest('[data-a="zoom2"]');if(z2){showFullImage(z2.dataset.u,itemTitle(c,it));return;}if(e.target.closest('[data-a="zoom"]')){showFullImage(src,itemTitle(c,it));return;}const a=e.target.dataset&&e.target.dataset.a;if(a==='cancel')ov.remove();if(a==='edit'){ov.remove();editColItem(cid,iid);}});
   ov.tabIndex=-1;ov.focus();setTimeout(()=>sharpenThumbs(ov),0);
 }
 const starInput=(id,v)=>`<div class="starin" id="${id}" data-v="${+v||0}">${[1,2,3,4,5].map(i=>`<button type="button" class="${i<=(+v||0)?'on':''}" onclick="const p=this.parentNode,n=+p.dataset.v===${i}?0:${i};p.dataset.v=n;[...p.children].forEach((b,j)=>b.classList.toggle('on',j<n))">★</button>`).join('')}</div>`;
@@ -5242,6 +5272,8 @@ function editColItem(cid,iid,status,preset){
     if(t==='textarea')return {key:k,label:l,type:'textarea',rows:k==='summary'?7:4,value:it[k]||''};
     if(t==='year')return {key:k,label:l,type:'number',value:it[k]||'',placeholder:`Ex : ${new Date().getFullYear()}`};
     if(t==='theme')return {key:k,label:l,type:'html',html:themeInput(c,it[k])};
+    if(t==='yesno')return {key:k,label:l,type:'select',value:it[k]||'',options:[['','Pas renseigné'],['oui','Oui'],['non','Non']]};
+    if(k==='tomes')return {key:k,label:l,type:'number',value:it[k]||'',placeholder:'Ex : 12'};
     if(t==='check')return {key:k,label:'',type:'html',html:`<label class="ck nosum-ck"><input type="checkbox" id="f_${k}" ${it[k]?'checked':''}> ${esc(l)}</label>`};
     return {key:k,label:l,type:t==='number'?'number':'text',value:it[k]||'',placeholder:k==='title'?(T.ph||''):''};});
   fields.splice(1,0,{key:'status',label:'Statut',type:'select',value:it.status==='todo'?'todo':'done',options:[['done',T.doneOne],['todo',T.todo]]});
@@ -5249,10 +5281,11 @@ function editColItem(cid,iid,status,preset){
   if(iid&&c.type!=='countries'&&c.autoImg!==false&&!it.cover){const a=it.autoImg&&it.autoImg!=='none'?it.autoImg:'';
     fields.push({key:'_auto',label:"Image trouvée à partir du titre",type:'html',html:`<div class="aimg" id="aimgBox">${a?`<img src="${esc(a)}" alt="">`:'<span class="aimg-none">Aucune image</span>'}<div class="aimg-b"><button type="button" class="btn sm" onclick="nextAutoImg('${cid}','${iid}')">${a?'Autre image':'Chercher une image'}</button>${a?`<button type="button" class="btn ghost sm" onclick="removeAutoImg('${cid}','${iid}')">Retirer</button>`:''}</div></div>`});}
   const oldTitle=itemTitle(c,it),oldAuthor=it.author||'';
-  modal({title:iid?'Modifier':T.add,wide:true,fields,
+  const mov=modal({title:iid?'Modifier':T.add,wide:true,fields,
     onSave:(v,ov)=>{const o={};fs.forEach(([k,,t])=>{o[k]=t==='check'?ov.querySelector('#f_'+k).checked:t==='theme'?normTheme(ov.querySelector('#f_'+k).value):t==='stars'?+ov.querySelector('#f_'+k).dataset.v||0:t==='number'?(v[k]||''):t==='year'?(v[k]?String(Math.round(v[k])):''):v[k];});
       if(o.date&&!/^\d{4}$/.test(o.date)){alert("Écris l'année avec 4 chiffres, par exemple 2024.");return false;}
       if(c.type==='countries'?!o.code:!String(o.title||'').trim()){alert(c.type==='countries'?'Choisis un pays.':'Donne-lui un nom.');return false;}
+      if(c.type==='manga'){o.tomes=o.tomes?String(Math.max(0,Math.round(+o.tomes))):'';if(o.fini==='oui')o.ajour='';}
       const was=it.status;o.status=v.status;o.doneAt=o.status==='done'?(it.doneAt||dk()):'';
       /* Titre changé : on recherche une nouvelle image */
       if(iid&&(itemTitle(c,o)!==oldTitle||(o.author||'')!==oldAuthor)){o.autoImg=undefined;o.autoIdx=0;AUTO_TRIED.delete(iid);}
@@ -5262,6 +5295,9 @@ function editColItem(cid,iid,status,preset){
       if(o.status==='done'&&was==='todo')toast(`${itemTitle(c,o)} : ${T.doneOne.toLowerCase()} !`);
       save();renderCollection();},
     onDelete:iid?()=>{c.items=c.items.filter(i=>i.id!==iid);if(colItem===iid)colItem=null;save();renderCollection();}:null});
+  /* Manga : la case « À jour » n'apparaît que si l'œuvre n'est pas terminée */
+  const fin=mov.querySelector('#f_fini'),aj=mov.querySelector('#f_ajour');
+  if(fin&&aj){const row=aj.closest('label'),up=()=>{row.style.display=fin.value==='oui'?'none':'';};fin.addEventListener('change',up);up();}
 }
 const preloadImg=u=>new Promise(r=>{if(!u)return r(false);const im=new Image();const t=setTimeout(()=>r(false),15000);im.onload=()=>{clearTimeout(t);r(true);};im.onerror=()=>{clearTimeout(t);r(false);};im.src=u;});
 async function nextAutoImg(cid,iid){const c=colById(cid),it=c&&c.items.find(i=>i.id===iid);if(!it)return;const box=$('#aimgBox');
@@ -5321,7 +5357,7 @@ function editCollection(id){
   const c=id?colById(id):null,type=c?c.type:'custom';
   const opt=(c&&c.opt)||{date:1,rating:1,cover:1,note:1};
   const fields=[];
-  if(!c)fields.push({key:'type',label:'Modèle',type:'select',value:'custom',options:[['custom','Personnalisée : tu choisis les cases'],['books','Livres : auteur, note, résumé…'],['mountains','Montagnes : altitude, date, récit…'],['countries','Voyage : carnet de voyages et carte du monde des pays visités']]});
+  if(!c)fields.push({key:'type',label:'Modèle',type:'select',value:'custom',options:[['custom','Personnalisée : tu choisis les cases'],['books','Livres : auteur, note, résumé…'],['manga','Manga : tomes lus, œuvre terminée, à jour, deux couvertures…'],['mountains','Montagnes : altitude, date, récit…'],['countries','Voyage : carnet de voyages et carte du monde des pays visités']]});
   fields.push({key:'name',label:'Nom',value:c?c.name:'',placeholder:'Ex : Films vus, Restaurants, Concerts…'},
     {key:'icon',label:'Icône (un emoji)',value:c?c.icon:'⭐',placeholder:'Ex : 🎬'},
     {key:'color',label:'Couleur',type:'color',value:c?c.color:'#9b8afb'});
