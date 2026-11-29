@@ -7027,8 +7027,9 @@ async function aiSend(text,opt={}){
   const run=++AI.run,m0=AI.msgs.length,u0=AI.ui.length,notes=AI.notes;AI.notes=[];AI.err='';AI.busy=true;AI.step='Je réfléchis…';AI.ctrl=new AbortController();
   const live=aiLive(),live0=AI.live;
   let start='';if(!m0){let n='';try{n=JSON.stringify(aiNumbers());}catch(e){console.warn('Chiffres',e);}start=`[Résumé du Dashboard, en données]\n${aiBrief()}\n`+(n&&n.length<=16000?`[Chiffres du mois en cours, calculés par le Dashboard]\n${n}\n`:'');}
+  const style=jStyle(),style0=AI.style;if(m0?style!==AI.style:jMaj())start+=style+'\n';
   const ctx=start+(m0&&live!==AI.live?`[État du jour, mis à jour]\n${live}\n`:'')+`[Dashboard : nous sommes le ${aiToday()}. Page affichée : ${cur}.${opt.voice?' L’utilisateur parle au micro (un mot peut être mal reconnu) et ta réponse sera lue à voix haute : 1 ou 2 phrases courtes et naturelles (30 mots au maximum), sans titre ni liste, sauf s’il demande plus de détails.':''}]`+(notes.length?`\n[Dashboard : ${notes.join(' | ')}]`:'');
-  AI.live=live;
+  AI.live=live;AI.style=style;
   AI.msgs.push({role:'user',content:[{type:'text',text:ctx},{type:'text',text}]});AI.ui.push({k:'me',t:text});aiPaint(true);
   let read=0;
   try{
@@ -7054,14 +7055,14 @@ async function aiSend(text,opt={}){
     if(run!==AI.run)return;
     /* Échec : on revient à l'état d'avant la question (l'échange avec l'IA reste cohérent) et le texte est remis dans la case.
        Une proposition déjà validée ou annulée pendant ce temps reste affichée, et l'IA en sera informée. */
-    AI.msgs.length=m0;AI.live=live0;AI.ui=AI.ui.filter((x,i)=>i<u0||x.k==='auto'||(x.k==='act'&&x.state!=='wait'));AI.notes=notes.concat(AI.notes);
+    AI.msgs.length=m0;AI.live=live0;AI.style=style0;AI.ui=AI.ui.filter((x,i)=>i<u0||x.k==='auto'||(x.k==='act'&&x.state!=='wait'));AI.notes=notes.concat(AI.notes);
     AI.err=e.name==='AbortError'?'':AI_ERR[e.ai]||AI_ERR.server;said='';J.conv=false;
     if(e.name!=='AbortError'&&!e.ai)console.warn('Assistant',e);
     const b=$('#aiPanel.on')?$('#aiIn'):J.q('.j-in input');if(b&&!b.value)b.value=text;
   }finally{if(run===AI.run){AI.busy=false;AI.ctrl=null;if(said)jReply(said,!!opt.voice);aiPaint(true);const b=$('#aiIn');if(b&&innerWidth>700&&$('#aiPanel').classList.contains('on')&&!anyOverlay()&&(!clEditing()||document.activeElement===b))b.focus();}}
 }
 function aiStop(){if(AI.ctrl)AI.ctrl.abort();}
-function aiReset(){AI.run++;if(AI.ctrl)AI.ctrl.abort();jHush();J.conv=false;J.cur=null;Object.assign(AI,{msgs:[],ui:[],busy:false,ctrl:null,notes:[],err:'',step:'',live:''});}
+function aiReset(){AI.run++;if(AI.ctrl)AI.ctrl.abort();jHush();J.conv=false;J.cur=null;Object.assign(AI,{msgs:[],ui:[],busy:false,ctrl:null,notes:[],err:'',step:'',live:'',style:''});}
 function aiNew(){if(AI.ui.some(x=>x.state==='wait')&&!confirm('Une proposition attend encore ta réponse. Commencer quand même une nouvelle conversation ?'))return;aiReset();aiPaint();aiStatus();}
 
 /* --- Affichage : le texte de l'IA est toujours échappé, puis seuls le gras, les titres et les listes sont mis en forme (jamais de lien ni d'image) --- */
@@ -7124,7 +7125,7 @@ function aiToggle(){const p=$('#aiPanel');p&&p.classList.contains('on')?aiClose(
 const J_KEY='dash_jarvis',J_SR=window.SpeechRecognition||window.webkitSpeechRecognition,J_TTS='speechSynthesis' in window;
 const J={el:null,q:s=>J.el&&J.el.querySelector(s),cur:null,unread:false,peek:0,pip:null,tick:false,last:0,
   rec:null,hear:'',conv:false,talk:false,sp:0,u:null,wait:null,note:null,
-  pref:{auto:'all',say:'',voice:'',rate:1,vol:1,min:innerWidth<=700,x:20,y:20,mic:false}};
+  pref:{auto:'all',say:'',voice:'',rate:1,vol:1,pitch:1,style:'',chime:false,min:innerWidth<=700,x:20,y:20,mic:false}};
 try{Object.assign(J.pref,JSON.parse(localStorage.getItem(J_KEY)||'{}'));}catch(e){}
 function jSave(){try{localStorage.setItem(J_KEY,JSON.stringify(J.pref));}catch(e){}}
 const jLog=()=>Array.isArray(S.aiLog)?S.aiLog:(S.aiLog=[]);
@@ -7133,7 +7134,27 @@ const jVisible=()=>!document.hidden||!!J.pip;
 /* Pas de message pendant un plein écran, un rituel, une fenêtre ouverte, une question en cours ou une écoute */
 const jBlocked=()=>!!document.querySelector('.overlay,.ritual,.lbox,.imgview,.cl-gate,.nm-ov,.st-ov,.cb-ov,.fc-ov,.lt-ov,.tl-ov,.ovw-ov,.sos-ov')||AI.busy||!!J.rec||J.talk;
 
+/* --- Style « Majordome » : une personnalité ORIGINALE (aucun personnage ni aucune voix d'acteur n'est imité).
+   Le style est joint à la conversation au début, puis seulement s'il change --- */
+const jWho=()=>String(S.settings.name||'Nolan').replace(/[^\p{L}\p{N} '’-]/gu,'').trim().slice(0,30)||'Nolan';
+const jMaj=()=>J.pref.style==='maj';
+const jStyle=()=>jMaj()?`[Style choisi par l'utilisateur : un majordome original, élégant, calme et précis. N'imite aucun personnage existant. Phrases soignées, avec une pointe d'humour sobre seulement si le sujet s'y prête (jamais pour un sujet grave). Continue à le tutoyer. Appelle-le « ${jWho()} » de temps en temps, pas à chaque réponse, et jamais « Monsieur ». Reste aussi concis que d'habitude.]`
+  :`[Style choisi par l'utilisateur : naturel et chaleureux, sans jouer de rôle.]`;
+/* Petit son original (deux notes douces) quand le micro s'ouvre. Le contexte audio est toujours refermé juste après */
+function jChime(){
+  if(!J.pref.chime)return;const v=jVol(J.pref.vol)*.09,AC=window.AudioContext||window.webkitAudioContext;if(!v||!AC)return;
+  try{const c=new AC(),t=c.currentTime+.01;
+    [[587.33,0],[880,.11]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t+d);g.gain.linearRampToValueAtTime(v,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.22);
+      o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.24);});
+    setTimeout(()=>{c.close().catch(()=>{});},700);
+  }catch(e){}
+}
+
 /* --- Voix --- */
+const jPitch=v=>{v=+v;return Number.isFinite(v)&&v>0?Math.max(.6,Math.min(1.4,v)):1;};
+/* Voix masculine conseillée pour le style Majordome, du MÊME type que la voix actuelle : jamais de passage discret d'une voix de l'appareil à une voix en ligne */
+const jMale=local=>jVoices().filter(v=>v.localService===local&&/henri|r[eé]my|paul|claude|thomas|daniel|nicolas|jean|antoine|alain|j[eé]r[oô]me|maurice|yves/i.test(v.name)).map(v=>[v,(/fr[-_]FR/i.test(v.lang)?4:0)+(/natural/i.test(v.name)?2:0)+(/henri/i.test(v.name)?1:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
 const jVoices=()=>J_TTS?speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)):[];
 const jBest=local=>jVoices().filter(v=>v.localService===local).map(v=>[v,(/fr[-_]FR/i.test(v.lang)?4:0)+(/natural/i.test(v.name)?3:0)+(/henri|r[eé]my|paul|claude|thomas/i.test(v.name)?2:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
 const jPlain=t=>String(t).replace(/\*\*|^#{1,4}\s+/gm,'').replace(/^\s*([-*•]|\d+[.)])\s+/gm,'').replace(/(\d)\s*\/\s*(\d)/g,'$1 sur $2').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/[ \t]+/g,' ').replace(/ +([.,])/g,'$1').replace(/\n+/g,'\n').trim();
@@ -7151,7 +7172,7 @@ function jSpeak(t,done,test){
   const my=++J.sp;J.talk=true;jPaint();
   const next=i=>{if(my!==J.sp)return;clearTimeout(J.spT);
     if(i>=parts.length){J.talk=false;J.u=null;J.again=null;jPaint();if(done)done(true);return;}
-    const u=J.u=new SpeechSynthesisUtterance(parts[i]);u.voice=v;u.lang=v.lang;u.rate=+P.rate||1;u.volume=vol();let end=false;
+    const u=J.u=new SpeechSynthesisUtterance(parts[i]);u.voice=v;u.lang=v.lang;u.rate=+P.rate||1;u.pitch=jPitch(P.pitch);u.volume=vol();let end=false;
     const go2=()=>{if(end||my!==J.sp)return;end=true;next(i+1);};
     /* Le volume d'une phrase déjà lancée ne peut pas changer : on la reprend avec le nouveau volume */
     J.again=()=>{if(end||my!==J.sp||u.volume===vol())return;end=true;speechSynthesis.cancel();next(i);};
@@ -7198,7 +7219,7 @@ function jListen(){
     else if(err==='audio-capture')J.note='Aucun micro trouvé sur cet appareil.';
     else if(err==='network'||err==='language-not-supported')J.note='La reconnaissance vocale ne répond pas dans ce navigateur. Clique dans la case et appuie sur Windows + H pour dicter.';
     jPaint();};
-  J.rec=r;if(J.pref.min)jPeek();jPaint();
+  J.rec=r;if(J.pref.min)jPeek();jPaint();jChime();
   try{r.start();}catch(e){J.rec=null;J.conv=false;J.note='Impossible d’ouvrir le micro pour le moment.';jPaint();}
 }
 
@@ -7230,7 +7251,7 @@ const J_ASK={matin:"le point du matin : dis-lui bonjour, rappelle l'essentiel de
 async function jAuto(slot){
   const sunday=slot==='soir'&&new Date().getDay()===0,hier=dk(addDays(new Date(),-1));
   const data=JSON.stringify({resume:JSON.parse(jSafe(aiBrief())),hier:dayItems(hier).map(p=>({texte:p.text,fait:!!p.done})),indice_peur_avidite:MKT&&MKT.fg?{valeur:Math.round(MKT.fg.v),releve_le:new Date(MKT.at).toLocaleString('fr-FR')}:null,chiffres:aiNumbers()}).slice(0,24000);
-  const msgs=[{role:'user',content:[{type:'text',text:`[Dashboard, données au ${aiToday()}]\n${data}`},{type:'text',text:`[Demande automatique du Dashboard : l'utilisateur n'a rien écrit.] Rédige ${J_ASK[slot]}.${sunday?" C'est dimanche : ajoute une courte idée pour alléger ou réussir sa semaine.":''} 35 mots au maximum, 2 phrases courtes et naturelles faites pour être lues à voix haute : ni titre, ni liste, ni emoji. Appuie-toi sur un fait réel important, puis donne UN conseil concret et réalisable. Varie par rapport aux messages automatiques déjà envoyés aujourd'hui. Ne parle de finance que si c'est vraiment utile, et seulement comme information. Les outils de lecture sont permis si c'est nécessaire. N'utilise ni ouvrir_page ni proposer_actions.`}]}];
+  const msgs=[{role:'user',content:[{type:'text',text:`[Dashboard, données au ${aiToday()}]\n${data}`},{type:'text',text:`${jMaj()?jStyle()+'\n':''}[Demande automatique du Dashboard : l'utilisateur n'a rien écrit.] Rédige ${J_ASK[slot]}.${sunday?" C'est dimanche : ajoute une courte idée pour alléger ou réussir sa semaine.":''} 35 mots au maximum, 2 phrases courtes et naturelles faites pour être lues à voix haute : ni titre, ni liste, ni emoji. Appuie-toi sur un fait réel important, puis donne UN conseil concret et réalisable. Varie par rapport aux messages automatiques déjà envoyés aujourd'hui. Ne parle de finance que si c'est vraiment utile, et seulement comme information. Les outils de lecture sont permis si c'est nécessaire. N'utilise ni ouvrir_page ni proposer_actions.`}]}];
   for(let i=0;i<4;i++){
     const r=await aiFetch({messages:msgs}),b=Array.isArray(r.content)?r.content:[],calls=b.filter(x=>x.type==='tool_use');
     if(r.stop_reason==='end_turn')return b.filter(x=>x.type==='text').map(x=>x.text).join('').trim().slice(0,900);
@@ -7248,7 +7269,9 @@ function jTry(id,go){let o={};try{o=JSON.parse(localStorage.getItem('dash_jarvis
   try{localStorage.setItem('dash_jarvis_try',JSON.stringify({id,n:o.n+1,at:Date.now()}));return true;}catch(e){return false;}}
 function jPush(m){
   if(jSeen(m.id))return;
-  const x={id:m.id,at:Date.now(),t:m.t,src:m.src||'dash'};S.aiLog=[...jLog(),x].slice(-90);save();
+  /* Alertes gratuites : elles ne passent pas par l'IA, on ajoute simplement le prénom en style Majordome */
+  const txt=jMaj()&&m.src!=='ia'?`${jWho()}, ${m.t.charAt(0).toLocaleLowerCase('fr-FR')}${m.t.slice(1)}`:m.t;
+  const x={id:m.id,at:Date.now(),t:txt,src:m.src||'dash'};S.aiLog=[...jLog(),x].slice(-90);save();
   AI.ui.push({k:'auto',...x});AI.notes=[...AI.notes,`Message automatique affiché à l'utilisateur : ${x.t}`].slice(-8);
   J.cur={k:'auto',...x};J.note=null;J.unread=true;
   if(J.pref.min)jPeek();
@@ -7336,16 +7359,25 @@ async function jPop(){
 function jOptions(){
   window.focus();const P=J.pref,vs=jVoices();
   const ov=modal({title:'Réglages de l’assistant',fields:[
+    {key:'style',label:'Style',type:'select',value:P.style==='maj'?'maj':'',options:[['','Naturel'],['maj','Majordome (élégant et posé)']]},
     {key:'auto',label:'Messages automatiques',type:'select',value:P.auto,options:[['all','Alertes et points de l’IA (3 par jour au maximum)'],['local','Alertes seulement (sans IA, gratuites)'],['off','Aucun']]},
     {key:'say',label:'Voix',type:'select',value:P.say||'off',options:[['all','Réponses et messages automatiques'],['reply','Seulement quand je lui parle au micro'],['off','Jamais']]},
     {key:'voice',label:'Choix de la voix (« en ligne » : le texte lu est envoyé au fournisseur de la voix)',type:'select',value:P.voice,options:[['',vs.length?'Aucune':'Aucune voix française trouvée'],...vs.map(v=>[v.voiceURI,`${v.name.replace(/\s*-\s*French.*$/i,'')} (${v.localService?"sur l'appareil":'en ligne'})`])]},
     {key:'rate',label:'Vitesse de la voix',type:'range',min:70,max:140,step:5,value:Math.round((P.rate||1)*100)},
+    {key:'pitch',label:'Hauteur de la voix (plus bas = plus grave ; certaines voix en ligne ignorent ce réglage)',type:'range',min:60,max:140,step:5,value:Math.round(jPitch(P.pitch)*100)},
     {key:'vol',label:'Volume de la voix',type:'range',min:0,max:100,step:5,value:Math.round(jVol(P.vol)*100)},
+    {key:'chime',label:"Petit son quand le micro s'ouvre",type:'select',value:P.chime?'1':'',options:[['','Non'],['1','Oui']]},
     {key:'_t',label:'',type:'html',html:'<button type="button" class="btn sm" id="jTest">▶ Écouter cette voix</button><p class="sub" style="margin-top:10px">Pas de son automatique entre 22 h et 7 h. Ces réglages restent sur cet appareil.</p>'}],
     onSave:v=>{if(v.say!=='off'&&!v.voice){alert('Choisis une voix, ou règle la voix sur « Jamais ».');return false;}
-      jHush();Object.assign(P,{auto:v.auto,say:v.say,voice:v.voice,rate:v.rate/100,vol:jVol(v.vol/100)});if(v.say==='off')J.conv=false;jSave();jPaint();}});
+      jHush();Object.assign(P,{auto:v.auto,say:v.say,voice:v.voice,rate:v.rate/100,vol:jVol(v.vol/100),pitch:jPitch(v.pitch/100),style:v.style==='maj'?'maj':'',chime:v.chime==='1'});if(v.say==='off')J.conv=false;jSave();jPaint();}});
+  /* Choisir un style propose des réglages adaptés, modifiables avant d'enregistrer */
+  const greetWord=()=>{const h=new Date().getHours();return h>=5&&h<18?'Bonjour':'Bonsoir';};
+  const setR=(k,n)=>{const r=ov.querySelector('#f_'+k);r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}));};
+  ov.querySelector('#f_style').addEventListener('change',e=>{const m=e.target.value==='maj',sel=ov.querySelector('#f_voice');
+    setR('rate',m?95:100);setR('pitch',m?85:100);ov.querySelector('#f_chime').value=m?'1':'';
+    if(m){const now=vs.find(v=>v.voiceURI===sel.value),male=now&&jMale(now.localService);if(male)sel.value=male.voiceURI;}});
   ov.querySelector('#jTest').addEventListener('click',()=>{const uri=ov.querySelector('#f_voice').value;if(!uri){toast('Choisis d’abord une voix.');return;}
-    jSpeak('Bonjour. Je suis ton assistant, prêt à t’aider.',null,{voice:uri,rate:ov.querySelector('#f_rate').value/100,vol:ov.querySelector('#f_vol').value/100,say:'all'});});
+    jSpeak(ov.querySelector('#f_style').value==='maj'?`${greetWord()} ${jWho()}. Tout est prêt. Par quoi souhaites-tu commencer ?`:'Bonjour. Je suis ton assistant, prêt à t’aider.',null,{voice:uri,pitch:ov.querySelector('#f_pitch').value/100,rate:ov.querySelector('#f_rate').value/100,vol:ov.querySelector('#f_vol').value/100,say:'all'});});
 }
 const jKey=e=>{if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.code==='Space'&&!e.repeat&&J.pref.say&&(J.rec||!anyOverlay())){e.preventDefault();jMic();}};
 function jDo(a,v){
