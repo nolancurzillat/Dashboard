@@ -2414,8 +2414,50 @@ body.cl-locked>*:not(.cl-gate):not(#aurora){display:none!important}
 #aiGo{width:46px;height:46px;padding:0;flex:none;display:grid;place-items:center}
 .ai-use{padding:0 16px calc(12px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--muted)}
 .ai-use>i{display:block;height:4px;margin-top:6px;border-radius:4px;background:var(--line);overflow:hidden}.ai-use em{display:block;height:100%;background:var(--gold)}
+.ai-m.auto{border-color:rgba(90,162,230,.45);background:rgba(90,162,230,.09)}
+.ai-m.auto small,.j-from{display:block;margin-bottom:6px;font-size:12.5px;color:#8fc1f2}
+/* ===== Fenêtre permanente de l'assistant ===== */
+#jarvis{--o:#5ab8ff;--o2:#2563eb;position:fixed;right:20px;bottom:20px;z-index:38;width:350px;max-height:min(480px,calc(100vh - 100px));display:flex;flex-direction:column;border-radius:20px;border:1px solid rgba(90,184,255,.35);background:linear-gradient(165deg,rgba(13,24,48,.97),rgba(9,13,24,.97));box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 32px rgba(60,140,255,.12);color:var(--text)}
+#jarvis.hid{display:none}
+#jarvis.s-rec{--o:#ff8a7a;--o2:#d9363e}#jarvis.s-think{--o:#f2cd78;--o2:#b9822a}#jarvis.s-talk{--o:#6ff0c8;--o2:#1b9d78}
+.j-head{display:flex;align-items:center;gap:6px;padding:11px 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.j-head:active{cursor:grabbing}
+.j-name{flex:1;min-width:0;margin-left:6px}.j-name b{display:block;font-size:15px}.j-st{display:block;font-size:12.5px;color:var(--o);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.j-b{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;border:1px solid transparent;background:none;color:var(--text);font-size:15px;cursor:pointer}
+.j-b:hover{border-color:var(--line2);background:rgba(255,255,255,.06)}.j-b:disabled{opacity:.35;cursor:default}
+.j-b.gold{background:var(--gold);color:#16120a}
+.j-orb{position:relative;width:46px;height:46px;flex:none;padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 36% 30%,#fff 0,var(--o) 24%,var(--o2) 62%,#071026 100%);box-shadow:0 0 18px var(--o2);animation:jBreath 4.5s ease-in-out infinite;transition:background .3s}
+.j-orb i{position:absolute;inset:-4px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--o);border-right-color:color-mix(in srgb,var(--o) 35%,transparent);animation:jSpin 7s linear infinite;pointer-events:none}
+.j-orb i:nth-child(2){inset:3px;animation-duration:4.5s;animation-direction:reverse;opacity:.8}.j-orb i:nth-child(3){inset:10px;animation-duration:3s;opacity:.6}
+.s-think .j-orb i{animation-duration:1s}.s-talk .j-orb{animation:jTalk .6s ease-in-out infinite alternate}.s-rec .j-orb{animation:jTalk .9s ease-in-out infinite alternate}
+@keyframes jSpin{to{transform:rotate(360deg)}}
+@keyframes jBreath{50%{box-shadow:0 0 30px var(--o2)}}
+@keyframes jTalk{from{box-shadow:0 0 10px var(--o2)}to{box-shadow:0 0 34px var(--o)}}
+.j-strip{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.j-strip button{padding:5px 9px;border-radius:99px;border:1px solid rgba(90,184,255,.22);background:rgba(90,184,255,.08);color:var(--text);font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer}
+.j-strip button:hover{border-color:var(--o)}
+.j-body{flex:1 1 auto;min-height:56px;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px;border-top:1px solid var(--line);font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.j-body p,.j-body ul,.j-body ol,.j-body h4{margin:0 0 8px}.j-body>:last-child{margin-bottom:0}.j-body ul,.j-body ol{padding-left:20px}.j-body .ai-act{margin-top:10px}
+.j-hear{font-size:17px;color:var(--o)}
+.j-note{margin-bottom:10px;padding:10px 12px;border-radius:11px;border:1px solid rgba(242,153,74,.45);background:rgba(242,153,74,.1);font-size:14px;line-height:1.45}
+.j-pick{display:flex;flex-direction:column;gap:8px}
+.j-pick button{padding:10px 13px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);text-align:left;cursor:pointer}
+.j-pick button:hover{border-color:var(--o)}.j-pick b,.j-pick small{display:block}.j-pick small{margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.j-in{display:flex;align-items:center;gap:4px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.j-in input{flex:1;min-width:0;width:auto;margin:0 4px 0 0;font-size:15px}
+#jarvis.min{width:auto;border:0;background:none;box-shadow:none}
+#jarvis.min .j-head{padding:6px}#jarvis.min .j-name,#jarvis.min .j-b,#jarvis.min .j-strip,#jarvis.min .j-body,#jarvis.min .j-in{display:none!important}
+#jarvis.min .j-orb{width:56px;height:56px}
+#jarvis.new .j-orb:after{content:'';position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:var(--gold2);border:2px solid #0b1020}
+#jarvis :focus-visible{outline:2px solid var(--o);outline-offset:2px}
+body.j-pip{margin:0;padding:0;overflow:hidden;background:#0a1020}
+body.j-pip #jarvis{position:static;width:100%;height:100vh;max-height:none;border:0;border-radius:0;box-shadow:none}
+body.j-pip .j-head{cursor:default}
+@media(max-width:700px){#jarvis{right:10px;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;max-height:62dvh}#jarvis.min{left:auto}.j-head{cursor:default;touch-action:auto}.j-in input{font-size:16px}.j-b{width:40px;height:40px}}
+body.cl-locked>#jarvis{display:none}
+@media print{#jarvis{display:none}}
 @media(max-width:700px){#aiPanel{width:100vw;border-left:0;height:100dvh;bottom:auto}}
-@media(prefers-reduced-motion:reduce){#aiPanel{transition:none}.ai-wait i{animation:none}}
+@media(prefers-reduced-motion:reduce){#aiPanel{transition:none}.ai-wait i,#jarvis .j-orb,#jarvis .j-orb i{animation:none}}
 /* Site en ligne (téléphone) : les fonctions du module Windows sont masquées */
 body.web .win-only{display:none!important}
 </style>
@@ -6793,6 +6835,7 @@ function aiBrief(){
   return JSON.stringify({prenom:S.settings.name||'',objectifs:S.goals.map(g=>({id:g.id,titre:g.title,horizon:g.horizon,pct:g.progress||0})),
     objectifs_du_jour:dayItems(dk()).map(p=>({texte:p.text,fait:!!p.done})),taches:S.tasks.map(t=>t.t).slice(0,30),
     habitudes_aujourdhui:S.habits.map(h=>({id:h.id,nom:h.name,faite:!!h.log[dk()]})),matieres:S.skills.map(s=>({id:s.id,nom:s.name,pct:Math.round(skillPct(s))})),
+    messages_automatiques_du_jour:jLog().filter(x=>dk(new Date(x.at))===dk()).map(x=>x.t),
     collections:S.collections.map(c=>({id:c.id,nom:c.name,elements:c.items.length})),session_en_cours:S.chrono?chronoName(S.chrono):''}).slice(0,12000);
 }
 const aiToday=()=>new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -6886,10 +6929,11 @@ async function aiFetch(body,signal){
 async function aiStatus(){if(!cloudOn()||!clLogged())return;const n=AI.run;
   try{const s=await aiFetch({op:'status'});if(n===AI.run&&!AI.busy)AI.err=s.ready===false?AI_ERR.no_key:'';}catch(e){if(n===AI.run&&!AI.busy)AI.err=AI_ERR[e.ai]||'';}
   if(n===AI.run)aiPaint();}
-async function aiSend(text){
+async function aiSend(text,opt={}){
   text=String(text||'').trim();if(!text||AI.busy||!clLogged())return;
+  jHush();if(!opt.voice)J.conv=false;let said='';
   const run=++AI.run,m0=AI.msgs.length,u0=AI.ui.length,notes=AI.notes;AI.notes=[];AI.err='';AI.busy=true;AI.step='Je réfléchis…';AI.ctrl=new AbortController();
-  const ctx=(m0?'':`[Résumé du Dashboard, en données]\n${aiBrief()}\n`)+`[Dashboard : nous sommes le ${aiToday()}. Page affichée : ${cur}.]`+(notes.length?`\n[Dashboard : ${notes.join(' | ')}]`:'');
+  const ctx=(m0?'':`[Résumé du Dashboard, en données]\n${aiBrief()}\n`)+`[Dashboard : nous sommes le ${aiToday()}. Page affichée : ${cur}.${opt.voice?' L’utilisateur parle au micro (un mot peut être mal reconnu) et ta réponse sera lue à voix haute : 1 à 4 phrases courtes et naturelles, sans titre ni liste, sauf s’il demande plus de détails.':''}]`+(notes.length?`\n[Dashboard : ${notes.join(' | ')}]`:'');
   AI.msgs.push({role:'user',content:[{type:'text',text:ctx},{type:'text',text}]});AI.ui.push({k:'me',t:text});aiPaint(true);
   let read=0;
   try{
@@ -6901,7 +6945,7 @@ async function aiSend(text){
       if(r.stop_reason==='model_context_window_exceeded')throw Object.assign(new Error('long'),{ai:'too_long'});
       if(!blocks.length||(r.stop_reason!=='tool_use'&&calls.length)||(r.stop_reason==='max_tokens'&&!say))throw Object.assign(new Error('empty'),{ai:'server'});
       AI.msgs.push({role:'assistant',content:blocks});
-      if(say)AI.ui.push({k:'ai',t:say});
+      if(say){AI.ui.push({k:'ai',t:say});said=say;}
       if(r.stop_reason!=='tool_use'){if(r.stop_reason==='max_tokens')AI.ui.push({k:'info',t:'Réponse coupée car elle était trop longue. Écris « continue » pour avoir la suite.'});break;}
       if(!calls.length||i>AI_ROUNDS)throw Object.assign(new Error('rounds'),{ai:'server'});
       AI.step=AI_STEP[calls[0].name]||'Je réfléchis…';
@@ -6915,14 +6959,14 @@ async function aiSend(text){
     if(run!==AI.run)return;
     /* Échec : on revient à l'état d'avant la question (l'échange avec l'IA reste cohérent) et le texte est remis dans la case.
        Une proposition déjà validée ou annulée pendant ce temps reste affichée, et l'IA en sera informée. */
-    AI.msgs.length=m0;AI.ui=AI.ui.filter((x,i)=>i<u0||(x.k==='act'&&x.state!=='wait'));AI.notes=notes.concat(AI.notes);
-    AI.err=e.name==='AbortError'?'':AI_ERR[e.ai]||AI_ERR.server;
+    AI.msgs.length=m0;AI.ui=AI.ui.filter((x,i)=>i<u0||x.k==='auto'||(x.k==='act'&&x.state!=='wait'));AI.notes=notes.concat(AI.notes);
+    AI.err=e.name==='AbortError'?'':AI_ERR[e.ai]||AI_ERR.server;said='';J.conv=false;
     if(e.name!=='AbortError'&&!e.ai)console.warn('Assistant',e);
-    const b=$('#aiIn');if(b&&!b.value)b.value=text;
-  }finally{if(run===AI.run){AI.busy=false;AI.ctrl=null;aiPaint(true);const b=$('#aiIn');if(b&&innerWidth>700&&$('#aiPanel').classList.contains('on')&&!anyOverlay()&&(!clEditing()||document.activeElement===b))b.focus();}}
+    const b=$('#aiPanel.on')?$('#aiIn'):J.q('.j-in input');if(b&&!b.value)b.value=text;
+  }finally{if(run===AI.run){AI.busy=false;AI.ctrl=null;if(said)jReply(said,!!opt.voice);aiPaint(true);const b=$('#aiIn');if(b&&innerWidth>700&&$('#aiPanel').classList.contains('on')&&!anyOverlay()&&(!clEditing()||document.activeElement===b))b.focus();}}
 }
 function aiStop(){if(AI.ctrl)AI.ctrl.abort();}
-function aiReset(){AI.run++;if(AI.ctrl)AI.ctrl.abort();Object.assign(AI,{msgs:[],ui:[],busy:false,ctrl:null,notes:[],err:'',step:''});}
+function aiReset(){AI.run++;if(AI.ctrl)AI.ctrl.abort();jHush();J.conv=false;J.cur=null;Object.assign(AI,{msgs:[],ui:[],busy:false,ctrl:null,notes:[],err:'',step:''});}
 function aiNew(){if(AI.ui.some(x=>x.state==='wait')&&!confirm('Une proposition attend encore ta réponse. Commencer quand même une nouvelle conversation ?'))return;aiReset();aiPaint();aiStatus();}
 
 /* --- Affichage : le texte de l'IA est toujours échappé, puis seuls le gras, les titres et les listes sont mis en forme (jamais de lien ni d'image) --- */
@@ -6940,14 +6984,16 @@ const AI_IDEAS=["Qu'est-ce que je fais en priorité aujourd'hui ?",'Fais le bila
 function aiItem(x){
   if(x.k==='me')return `<div class="ai-m me">${esc(x.t)}</div>`;
   if(x.k==='info')return `<div class="ai-info">${esc(x.t)}</div>`;
+  if(x.k==='auto')return `<div class="ai-m auto"><small>${x.src==='ia'?'✨ Point automatique':'🔔 Alerte'} · ${new Date(x.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small>${aiFmt(x.t)}</div>`;
   if(x.k==='act')return `<div class="ai-act ${x.state}"><b>${x.state==='wait'?'À valider':x.state==='ok'?'✓ Fait':x.state==='no'?'Annulé':'Non appliqué'}</b><ul>${x.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${x.state==='bad'?`<p>${esc(x.why)}</p>`:''}${x.state==='wait'?`<div class="ai-ab"><button class="btn primary sm" onclick="aiDecide('${x.id}',true)">Valider</button><button class="btn ghost sm" onclick="aiDecide('${x.id}',false)">Annuler</button></div>`:''}</div>`;
   return `<div class="ai-m">${aiFmt(x.t)}</div>`;
 }
 function aiPaint(down){
-  const p=$('#aiPanel');if(!p)return;const L=p.querySelector('.ai-log'),near=down||L.scrollHeight-L.scrollTop-L.clientHeight<80,log=clLogged();
-  if(!log&&(AI.msgs.length||AI.ui.length||AI.busy))aiReset(); // déconnecté : la conversation disparaît
+  const log=clLogged();if(!log&&(AI.msgs.length||AI.busy||AI.ui.some(x=>x.k!=='auto')))aiReset(); // déconnecté : la conversation disparaît
+  jPaint();
+  const p=$('#aiPanel');if(!p)return;const L=p.querySelector('.ai-log'),near=down||L.scrollHeight-L.scrollTop-L.clientHeight<80;
   L.innerHTML=!log?`<div class="ai-hello"><span>✨</span><p>Connecte-toi à ton compte pour utiliser l'assistant.</p><button class="btn primary" onclick="openCloudLogin()">Se connecter</button></div>`
-    :(AI.ui.length?AI.ui.map(aiItem).join(''):`<div class="ai-hello"><span>✨</span><h3 class="display">Comment je peux t'aider ?</h3><p>Je peux lire tout ton Dashboard. Je ne modifie rien sans ta validation.</p>${AI_IDEAS.map((t,i)=>`<button class="ai-idea" onclick="aiSend(AI_IDEAS[${i}])">${esc(t)}</button>`).join('')}</div>`)
+    :AI.ui.map(aiItem).join('')+(AI.ui.some(x=>x.k!=='auto')?'':`<div class="ai-hello"><span>✨</span><h3 class="display">Comment je peux t'aider ?</h3><p>Je peux lire tout ton Dashboard. Je ne modifie rien sans ta validation.</p>${AI_IDEAS.map((t,i)=>`<button class="ai-idea" onclick="aiSend(AI_IDEAS[${i}])">${esc(t)}</button>`).join('')}</div>`)
       +(AI.busy?`<div class="ai-wait"><i></i><i></i><i></i> ${esc(AI.step)}</div>`:'')+(AI.err?`<div class="ai-err">${esc(AI.err)}</div>`:'');
   p.querySelector('.ai-in').style.display=log?'':'none';
   const b=p.querySelector('#aiGo');b.textContent=AI.busy?'■':'➤';b.title=AI.busy?'Arrêter':'Envoyer';b.setAttribute('aria-label',b.title);
@@ -6967,11 +7013,277 @@ function aiOpen(){
     p.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(AI.busy)aiStop();else go2();});
     p.querySelector('#aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go2();}});
     p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();aiClose();}});}
-  closeDrawer();aiPaint();void p.offsetWidth;p.classList.add('on');p.inert=false;$('#aibtn').classList.add('on');aiStatus();
+  closeDrawer();aiPaint();void p.offsetWidth;p.classList.add('on');p.inert=false;$('#aibtn').classList.add('on');jPaint();aiStatus();
   if(innerWidth>700)setTimeout(()=>{const i=$('#aiIn');if(i&&clLogged()&&p.classList.contains('on'))i.focus({preventScroll:true});},60);
 }
-function aiClose(){const p=$('#aiPanel');if(!p)return;p.classList.remove('on');p.inert=true;$('#aibtn').classList.remove('on');}
+function aiClose(){const p=$('#aiPanel');if(!p)return;p.classList.remove('on');p.inert=true;$('#aibtn').classList.remove('on');jPaint();}
 function aiToggle(){const p=$('#aiPanel');p&&p.classList.contains('on')?aiClose():aiOpen();}
+
+/* ================= Fenêtre permanente de l'assistant (messages automatiques, voix, micro) =================
+   - Toujours affichée (déplaçable, réductible en sphère), et détachable au-dessus des autres applications
+     (Document Picture-in-Picture : elle vit tant que le Dashboard reste ouvert). Elle peut donc changer de document :
+     toujours passer par J.el / J.q(), jamais $('#jarvis'), et jamais d'attribut onclick dedans (il s'exécuterait dans l'autre fenêtre).
+   - Messages : « alertes » calculées ici (gratuites, sans IA) et jusqu'à 3 « points » par jour rédigés par l'IA (matin, après-midi,
+     soir). S.aiLog = historique synchronisé [{id,at,t,src}] : un identifiant déjà présent n'est jamais renvoyé.
+   - Voix : RIEN n'est lu avant le choix de l'utilisateur. Les réglages (J.pref) sont propres à l'appareil, pas synchronisés. */
+const J_KEY='dash_jarvis',J_SR=window.SpeechRecognition||window.webkitSpeechRecognition,J_TTS='speechSynthesis' in window;
+const J={el:null,q:s=>J.el&&J.el.querySelector(s),cur:null,unread:false,peek:0,pip:null,tick:false,last:0,
+  rec:null,hear:'',conv:false,talk:false,sp:0,u:null,wait:null,note:null,
+  pref:{auto:'all',say:'',voice:'',rate:1,min:innerWidth<=700,x:20,y:20,mic:false}};
+try{Object.assign(J.pref,JSON.parse(localStorage.getItem(J_KEY)||'{}'));}catch(e){}
+function jSave(){try{localStorage.setItem(J_KEY,JSON.stringify(J.pref));}catch(e){}}
+const jLog=()=>Array.isArray(S.aiLog)?S.aiLog:(S.aiLog=[]);
+const jSeen=id=>jLog().some(x=>x.id===id);
+const jVisible=()=>!document.hidden||!!J.pip;
+/* Pas de message pendant un plein écran, un rituel, une fenêtre ouverte, une question en cours ou une écoute */
+const jBlocked=()=>!!document.querySelector('.overlay,.ritual,.lbox,.imgview,.cl-gate,.nm-ov,.st-ov,.cb-ov,.fc-ov,.lt-ov,.tl-ov,.ovw-ov,.sos-ov')||AI.busy||!!J.rec||J.talk;
+
+/* --- Voix --- */
+const jVoices=()=>J_TTS?speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)):[];
+const jBest=local=>jVoices().filter(v=>v.localService===local).map(v=>[v,(/fr[-_]FR/i.test(v.lang)?4:0)+(/natural/i.test(v.name)?3:0)+(/henri|r[eé]my|paul|claude|thomas/i.test(v.name)?2:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
+const jPlain=t=>String(t).replace(/\*\*|^#{1,4}\s+/gm,'').replace(/^\s*([-*•]|\d+[.)])\s+/gm,'').replace(/(\d)\s*\/\s*(\d)/g,'$1 sur $2').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/[ \t]+/g,' ').replace(/ +([.,])/g,'$1').replace(/\n+/g,'\n').trim();
+function jHush(){J.sp++;J.u=null;J.wait=null;clearTimeout(J.spT);if(J_TTS)speechSynthesis.cancel();if(J.talk){J.talk=false;jPaint();}}
+/* Lecture phrase par phrase : les navigateurs coupent les longs textes. Un délai de garde évite un blocage si la voix ne répond plus */
+function jSpeak(t,done){
+  jHush();
+  /* Seule la voix choisie est utilisée : si elle n'existe plus, on se tait (jamais de bascule discrète vers une voix en ligne) */
+  const v=jVoices().find(x=>x.voiceURI===J.pref.voice);if(!v||!['all','reply'].includes(J.pref.say)){if(done)done(false);return;}
+  let txt=jPlain(t);if(txt.length>900)txt=txt.slice(0,900).replace(/\s+\S*$/,'')+'. La suite est affichée.';
+  const parts=(txt.match(/[^.!?…\n]+[.!?…]*/g)||[]).flatMap(s=>s.trim().length>180?s.match(/.{1,180}(?:\s|$)|\S+/g)||[]:[s]).map(s=>s.trim()).filter(s=>/[\p{L}\p{N}]/u.test(s));
+  const my=++J.sp;J.talk=true;jPaint();
+  const next=i=>{if(my!==J.sp)return;clearTimeout(J.spT);
+    if(i>=parts.length){J.talk=false;J.u=null;jPaint();if(done)done(true);return;}
+    const u=J.u=new SpeechSynthesisUtterance(parts[i]);u.voice=v;u.lang=v.lang;u.rate=+J.pref.rate||1;let end=false;
+    const go2=()=>{if(end||my!==J.sp)return;end=true;next(i+1);};
+    u.onend=go2;
+    u.onerror=e=>{if(end||my!==J.sp)return;end=true;clearTimeout(J.spT);J.talk=false;J.u=null;
+      /* Le navigateur attend un premier clic avant de parler : on lira le message à ce moment-là (dans la minute) */
+      if(e.error==='not-allowed')J.wait={t,at:Date.now()};jPaint();if(done)done(false);};
+    J.spT=setTimeout(()=>{if(my===J.sp&&!end){speechSynthesis.cancel();go2();}},9000+parts[i].length*140/(+J.pref.rate||1));
+    speechSynthesis.speak(u);};
+  next(0);
+}
+function jReply(t,voice){
+  J.cur={k:'ai',t,at:Date.now()};
+  if(J.pref.min&&!$('#aiPanel.on'))jPeek();
+  if(J.pref.say==='all'||(J.pref.say==='reply'&&voice))jSpeak(t,ok=>{if(ok&&J.conv&&jVisible())jListen();else if(J.conv){J.conv=false;jPaint();}});
+  else J.conv=false;
+}
+
+/* --- Micro : s'active seulement par un clic (ou Ctrl+Espace). Après une réponse lue à voix haute, il se rouvre une fois pour continuer
+   la discussion, et s'arrête tout seul si personne ne parle ou sur « merci » / « stop ». Jamais d'écoute permanente. --- */
+function jMicStop(){const r=J.rec;J.rec=null;J.conv=false;J.hear='';if(r){try{r.abort();}catch(e){}}jPaint();}
+function jMic(){
+  if(J.rec){jMicStop();return;}
+  if(J.talk){jHush();J.conv=false;jPaint();return;}
+  if(AI.busy)return;
+  if(!clLogged()){jTell('Connecte-toi à ton compte pour me parler.');return;}
+  if(!J_SR){jTell('Ce navigateur ne permet pas de me parler. Sur Windows, clique dans la case de texte puis appuie sur Windows + H pour dicter.');return;}
+  if(!J.pref.mic){window.focus();if(!confirm("Activer le micro ?\n\nPour transformer ta voix en texte, le navigateur peut envoyer l'audio à son service vocal (Microsoft pour Edge, Google pour Chrome). Le Dashboard n'enregistre jamais l'audio.\n\nLe micro s'ouvre quand tu cliques dessus ou fais Ctrl+Espace. Après une réponse lue à voix haute, il se rouvre pour continuer la discussion et s'arrête si tu ne dis rien."))return;J.pref.mic=true;jSave();}
+  J.conv=true;jListen();
+}
+function jTell(t){J.note=t;if(J.pref.min)jPeek();jPaint();}
+function jListen(){
+  if(J.rec||AI.busy||!J_SR)return;jHush();J.hear='';J.note=null;
+  const r=new J_SR();let fin='',err='';r.lang='fr-FR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onresult=e=>{if(J.rec!==r)return;fin='';let mid='';for(const x of e.results){if(x.isFinal)fin+=x[0].transcript;else mid+=x[0].transcript;}J.hear=(fin+' '+mid).trim();jPaint();};
+  r.onerror=e=>{err=e.error;};
+  r.onend=()=>{if(J.rec!==r)return;J.rec=null;const t=fin.trim();J.hear='';
+    if(t&&/^(stop|merci|merci beaucoup|c['’]est bon|c['’]est bon merci|au revoir|non merci|arr[eê]te)[ .!]*$/i.test(t)){J.conv=false;jPaint();return;}
+    if(t){jPaint();aiSend(t,{voice:true});return;}
+    J.conv=false;
+    if(err==='not-allowed'||err==='service-not-allowed')J.note='Le micro est bloqué. Autorise-le dans le navigateur (icône près de l’adresse, ou Paramètres > Autorisations du site > Microphone). Sinon, clique dans la case et appuie sur Windows + H.';
+    else if(err==='audio-capture')J.note='Aucun micro trouvé sur cet appareil.';
+    else if(err==='network'||err==='language-not-supported')J.note='La reconnaissance vocale ne répond pas dans ce navigateur. Clique dans la case et appuie sur Windows + H pour dicter.';
+    jPaint();};
+  J.rec=r;if(J.pref.min)jPeek();jPaint();
+  try{r.start();}catch(e){J.rec=null;J.conv=false;J.note='Impossible d’ouvrir le micro pour le moment.';jPaint();}
+}
+
+/* --- Alertes calculées par le Dashboard (gratuites, sans IA). La première de la liste est la plus importante --- */
+function jLocal(){
+  const h=new Date().getHours(),d=dk(),wk=dk(monday(new Date())),it=dayItems(d),left=it.filter(p=>!p.done),out=[];
+  const add=(id,t,urgent)=>{if(!jSeen(id))out.push({id,t,urgent:!!urgent});},gap=k=>Math.round((new Date(k+'T12:00')-new Date(d+'T12:00'))/864e5);
+  if(S.chrono){const k=Math.floor(chronoSec()/5400);if(k>=1)add(`pause-${S.chrono.start}-${k}`,`Tu travailles sur « ${chronoName(S.chrono)} » depuis ${fmtDur(chronoSec())}. Fais une pause de 10 minutes : lève-toi et bois un verre d'eau.`,true);}
+  if(it.length&&!left.length)add('bravo-'+d,`Bravo, tes ${it.length>1?it.length+' objectifs du jour sont faits':'objectif du jour est fait'}. Profite de ta journée !`.replace('tes objectif','ton objectif'),true);
+  S.goals.filter(g=>g.deadline&&/^\d{4}-\d\d-\d\d$/.test(g.deadline)&&(g.progress||0)<100).map(g=>[g,gap(g.deadline)]).sort((a,b)=>a[1]-b[1])
+    .forEach(([g,n])=>{if([7,3,1,0].includes(n))add(`ech-${g.id}-${g.deadline}-${n}`,`L'échéance de « ${g.title} » est ${n===0?"aujourd'hui":n===1?'demain':`dans ${n} jours`}. Tu en es à ${Math.round(g.progress||0)} %.`);});
+  if(h>=18){const r=S.habits.filter(x=>!x.log[d]).map(x=>[x,streak(x)]).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1])[0];
+    if(r)add('serie-'+d,`Ta série de ${r[1]} jours sur « ${r[0].name} » n'est pas encore validée aujourd'hui.`,true);}
+  if(h>=10&&h<17&&!it.length)add('fixe-'+d,"Tu n'as pas encore d'objectif aujourd'hui. Choisis-en un seul, même petit : c'est déjà un bon début.");
+  if(h>=17&&h<23&&it.length&&left.length)add('reste-'+d,left.length===1?`Il te reste un objectif aujourd'hui : « ${left[0].text} ».`:`Il te reste ${left.length} objectifs aujourd'hui. Commence par « ${left[0].text} ».`);
+  if(MKT&&MKT.fg&&Number.isFinite(MKT.fg.v)&&Date.now()-MKT.at<6*36e5&&(MKT.fg.v<25||MKT.fg.v>=75))
+    add('marche-'+d,`${fgZone(MKT.fg.v)[1]} sur les marchés : l'indice est à ${Math.round(MKT.fg.v)} sur 100.${plainText(finStrat().rules||'').trim()?' Avant toute décision, relis tes propres règles financières.':''}`);
+  const z=S.goals.filter(g=>g.horizon!=='long'&&(g.progress||0)<100).map(g=>{const k=Object.keys(goalDays(g)).sort().pop();return k?[g,-gap(k)]:null;}).filter(x=>x&&x[1]>=14).sort((a,b)=>b[1]-a[1])[0];
+  if(z)add('dort-'+wk,`Tu n'as pas travaillé sur « ${z[0].title} » depuis ${z[1]} jours. 15 minutes suffisent pour t'y remettre.`);
+  const old=S.tasks.filter(t=>t.at&&Date.now()-t.at>7*864e5).sort((a,b)=>a.at-b.at)[0];
+  if(old)add('tache-'+wk,`La tâche « ${old.t} » attend depuis ${Math.floor((Date.now()-old.at)/864e5)} jours. Fais-la, découpe-la ou supprime-la.`);
+  return out;
+}
+/* --- Points rédigés par l'IA : 3 par jour au maximum, seulement quand le Dashboard est ouvert --- */
+function jSlot(){const h=new Date().getHours();return h>=5&&h<12?'matin':h>=14&&h<18?'apresmidi':h>=19&&h<23?'soir':'';}
+const J_ASK={matin:"le point du matin : dis-lui bonjour, rappelle l'essentiel de sa journée, puis propose la première chose à faire",
+  apresmidi:"le point de l'après-midi : dis-lui où il en est aujourd'hui, puis propose la prochaine étape la plus utile",
+  soir:"le bilan du soir : souligne un progrès réel de la journée s'il y en a un, puis propose une seule chose simple pour demain"};
+async function jAuto(slot){
+  const sunday=slot==='soir'&&new Date().getDay()===0,hier=dk(addDays(new Date(),-1));
+  const data=JSON.stringify({resume:JSON.parse(jSafe(aiBrief())),hier:dayItems(hier).map(p=>({texte:p.text,fait:!!p.done})),indice_peur_avidite:MKT&&MKT.fg?{valeur:Math.round(MKT.fg.v),releve_le:new Date(MKT.at).toLocaleString('fr-FR')}:null,chiffres:aiNumbers()}).slice(0,24000);
+  const msgs=[{role:'user',content:[{type:'text',text:`[Dashboard, données au ${aiToday()}]\n${data}`},{type:'text',text:`[Demande automatique du Dashboard : l'utilisateur n'a rien écrit.] Rédige ${J_ASK[slot]}.${sunday?" C'est dimanche : ajoute une courte idée pour alléger ou réussir sa semaine.":''} 60 mots au maximum, 2 à 4 phrases naturelles faites pour être lues à voix haute : ni titre, ni liste, ni emoji. Appuie-toi sur un ou deux faits réels, puis donne UN conseil concret et réalisable. Varie par rapport aux messages automatiques déjà envoyés aujourd'hui. Ne parle de finance que si c'est vraiment utile, et seulement comme information. Les outils de lecture sont permis si c'est nécessaire. N'utilise ni ouvrir_page ni proposer_actions.`}]}];
+  for(let i=0;i<4;i++){
+    const r=await aiFetch({messages:msgs}),b=Array.isArray(r.content)?r.content:[],calls=b.filter(x=>x.type==='tool_use');
+    if(r.stop_reason==='end_turn')return b.filter(x=>x.type==='text').map(x=>x.text).join('').trim().slice(0,900);
+    if(r.stop_reason!=='tool_use'||!calls.length)return '';
+    msgs.push({role:'assistant',content:b},{role:'user',content:calls.map(c=>{const ok=i<2&&['lire_section','chercher','chiffres'].includes(c.name),v=ok?aiTool(c.name,c.input):'Erreur : outil non disponible pour un message automatique. Rédige le message maintenant.';
+      return {type:'tool_result',tool_use_id:c.id,content:v,...(ok?{}:{is_error:true})};})});
+  }
+  return '';
+}
+/* aiBrief est coupé à 12 000 caractères : s'il n'est plus lisible tel quel, on l'envoie comme simple texte */
+const jSafe=s=>{try{JSON.parse(s);return s;}catch(e){return JSON.stringify(s);}};
+/* Un point raté (réseau, plafond...) est retenté au plus 2 fois, à 30 minutes d'écart. Repère propre à l'appareil */
+function jTry(id,go){let o={};try{o=JSON.parse(localStorage.getItem('dash_jarvis_try')||'{}')||{};}catch(e){}
+  if(o.id!==id)o={id,n:0,at:0};if(!go)return o.n<2&&Date.now()-o.at>30*6e4;
+  try{localStorage.setItem('dash_jarvis_try',JSON.stringify({id,n:o.n+1,at:Date.now()}));return true;}catch(e){return false;}}
+function jPush(m){
+  if(jSeen(m.id))return;
+  const x={id:m.id,at:Date.now(),t:m.t,src:m.src||'dash'};S.aiLog=[...jLog(),x].slice(-90);save();
+  AI.ui.push({k:'auto',...x});AI.notes=[...AI.notes,`Message automatique affiché à l'utilisateur : ${x.t}`].slice(-8);
+  J.cur={k:'auto',...x};J.note=null;J.unread=true;
+  if(J.pref.min)jPeek();
+  const h=new Date().getHours();
+  if(!jVisible())notify('Assistant',x.t.slice(0,240),'home');
+  else if(J.pref.say==='all'&&h>=7&&h<22)jSpeak(x.t);
+  aiPaint();
+}
+async function jTick(){
+  jStrip();
+  if(J.tick||J.pref.auto==='off'||!J.pref.say||jBlocked()||(isWeb()&&!clLogged()))return;
+  J.tick=true;
+  try{
+    const vis=jVisible(),log=jLog(),last=log.reduce((a,x)=>Math.max(a,+x.at||0),0),since=Date.now()-last;
+    if(vis&&navigator.onLine!==false&&(!MKT||Date.now()-MKT.at>3*36e5)&&Date.now()-J.last>36e5){J.last=Date.now();mktFetch().catch(()=>{});}
+    /* 1) Le point de l'IA. Au-delà de 80 % du plafond, le budget restant est gardé pour les questions de l'utilisateur */
+    const slot=jSlot(),id=slot&&`${dk()}-${slot}`;
+    if(id&&vis&&J.pref.auto==='all'&&clLogged()&&navigator.onLine!==false&&!jSeen(id)&&since>10*6e4&&jTry(id)){
+      /* L'autre appareil l'a peut-être déjà reçu : on synchronise d'abord */
+      await cloudSync();
+      if(!jSeen(id)&&!jBlocked()&&jTry(id,true)){
+        let t='';try{const s=await aiFetch({op:'status'});if(s.ready!==false&&s.used<s.cap*.8)t=await jAuto(slot);}catch(e){console.warn('Point automatique',e.message);}
+        if(t&&J.pref.auto==='all'&&clLogged()){const show=()=>{if(J.pref.auto!=='all'||!clLogged()||dk()!==id.slice(0,10))return;if(jBlocked()){setTimeout(show,15000);return;}jPush({id,t,src:'ia'});};show();return;}
+      }
+    }
+    /* 2) Sinon une alerte gratuite : 6 par jour au maximum, espacées de 20 minutes (3 pour les plus utiles) */
+    if(log.filter(x=>x.src!=='ia'&&dk(new Date(x.at))===dk()).length>=6||jBlocked()||J.pref.auto==='off')return;
+    const m=jLocal().find(x=>(vis||x.urgent)&&since>(x.urgent?3:20)*6e4);
+    if(m)jPush(m);
+  }catch(e){console.warn('Assistant automatique',e);}
+  finally{J.tick=false;}
+}
+
+/* --- Affichage --- */
+function jPeek(){J.peek=Date.now()+25000;clearTimeout(J.pkT);const end=()=>{if(J.el&&(J.el.matches(':hover')||J.el.contains(J.el.ownerDocument.activeElement)||J.talk||J.rec||AI.busy)){J.peek=Date.now()+5000;J.pkT=setTimeout(end,5000);return;}J.peek=0;jPaint();};J.pkT=setTimeout(end,25000);}
+function jStrip(){
+  const el=J.q('.j-strip');if(!el)return;const it=dayItems(dk()),hb=S.habits.filter(h=>h.log[dk()]).length,n=new Date();
+  const sec=[...S.spaces,...S.goals].reduce((a,x)=>a+((x.days||{})[dk()]||0),0)+(S.chrono?chronoSec():0);
+  if(!J.sc||Date.now()-J.sc.at>3e5){let s=null;try{s=monthScore(n.getFullYear(),n.getMonth());}catch(e){}J.sc={at:Date.now(),v:s&&s.score!=null?s.score:null};}
+  const c=(go2,ic,t,title)=>`<button data-j="go" data-v="${go2}" title="${title}">${ic} ${t}</button>`;
+  el.innerHTML=c('home','🎯',`${it.filter(p=>p.done).length}/${it.length}`,'Objectifs du jour')+c('habits','✅',`${hb}/${S.habits.length}`,'Habitudes du jour')+c('goals','⏱',fmtDur(sec),"Temps de travail aujourd'hui")
+    +(J.sc.v!=null?c('calendar','📅',`${scoreTxt(J.sc.v)}/20`,'Note du mois'):'')+(MKT&&MKT.fg&&Number.isFinite(MKT.fg.v)?c('finance','📈',Math.round(MKT.fg.v),`Marché : ${esc(fgZone(MKT.fg.v)[1])} (${new Date(MKT.at).toLocaleDateString('fr-FR')})`):'');
+}
+function jSetup(){
+  const on=jBest(false),loc=jBest(true);
+  return `<p><b>Je reste avec toi pendant que tu utilises ton Dashboard.</b> Je peux t'envoyer des alertes et jusqu'à 3 points par jour. Choisis ma voix :</p><div class="j-pick">
+    ${on?`<button data-j="pick" data-v="on"><b>Voix naturelle</b><small>Plus réaliste. Le texte lu est envoyé au fournisseur de la voix (${/microsoft/i.test(on.name)?'Microsoft':/google/i.test(on.name)?'Google':'service vocal du navigateur'}).</small></button>`:''}
+    ${loc?`<button data-j="pick" data-v="loc"><b>Voix de l'appareil</b><small>Plus robotique. Le texte lu reste sur cet appareil.</small></button>`:''}
+    <button data-j="pick" data-v="off"><b>Sans voix</b><small>${on||loc?'Messages écrits seulement.':'Aucune voix française trouvée pour le moment. Les messages seront écrits.'}</small></button></div>`;
+}
+function jPaint(){
+  const el=J.el;if(!el)return;const P=J.pref,small=P.min&&!J.pip&&Date.now()>J.peek,log=clLogged();
+  el.className=`${small?'min ':''}${J.unread&&small?'new ':''}${!J.pip&&$('#aiPanel.on')?'hid ':''}${J.rec?'s-rec':AI.busy?'s-think':J.talk?'s-talk':''}`;
+  J.q('.j-st').textContent=J.rec?"Je t'écoute…":AI.busy?AI.step:J.talk?'Je parle…':P.auto==='off'?'Messages automatiques coupés':'À ton service';
+  const b=J.q('.j-body'),wait=AI.ui.filter(x=>x.k==='act'&&x.state==='wait'),m=J.cur;
+  const html=!P.say?jSetup()
+    :J.rec?`<p class="j-hear">${J.hear?esc(J.hear):'Parle, je t’écoute.'}</p>`
+    :(J.note?`<div class="j-note">${esc(J.note)}</div>`:'')+(AI.err?`<div class="j-note">${esc(AI.err)}</div>`:'')
+      +(m?`${m.k==='auto'?`<small class="j-from">${m.src==='ia'?'✨ Point automatique':'🔔 Alerte'} · ${new Date(m.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small>`:''}${aiFmt(m.t)}`:(J.note||AI.err?'':`<p>${log?"Je garde un œil sur ta journée. Pose-moi une question quand tu veux.":'Connecte-toi à ton compte pour me poser des questions.'}</p>`))
+      +wait.map(x=>`<div class="ai-act wait"><b>À valider</b><ul>${x.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><div class="ai-ab"><button class="btn primary sm" data-j="yes" data-v="${x.id}">Valider</button><button class="btn ghost sm" data-j="no" data-v="${x.id}">Annuler</button></div></div>`).join('');
+  if(b.__h!==html){const k=b.__k!==(m&&m.at);b.innerHTML=b.__h=html;b.__k=m&&m.at;if(k)b.scrollTop=0;}
+  J.q('.j-in').style.display=P.say&&log?'':'none';
+  const mic=J.q('[data-j=mic]');mic.textContent=J.rec||J.talk?'■':'🎤';mic.title=J.rec?"Arrêter l'écoute":J.talk?'Couper la parole':'Me parler (Ctrl+Espace)';mic.setAttribute('aria-label',mic.title);
+  mic.disabled=AI.busy&&!J.talk;J.q('[data-j=ask]').disabled=AI.busy;
+  const snd=J.q('[data-j=snd]');snd.style.display=P.say&&P.voice?'':'none';snd.textContent=P.say==='off'?'🔇':'🔊';snd.title=P.say==='off'?'Activer la voix':'Couper la voix';snd.setAttribute('aria-label',snd.title);
+  J.q('[data-j=pip]').style.display='documentPictureInPicture' in window&&!J.pip&&innerWidth>700?'':'none';
+  J.q('[data-j=min]').style.display=J.pip?'none':'';
+  if(!small&&jVisible()&&!$('#aiPanel.on'))J.unread=false;
+  jPlace();
+}
+/* Position mémorisée (distance au bord droit et au bas), toujours ramenée dans l'écran */
+function jPlace(){const el=J.el;if(!el)return;if(J.pip||innerWidth<=700){el.style.right=el.style.bottom='';return;}
+  el.style.right=Math.max(8,Math.min(J.pref.x,innerWidth-el.offsetWidth-8))+'px';el.style.bottom=Math.max(8,Math.min(J.pref.y,innerHeight-el.offsetHeight-8))+'px';}
+async function jPop(){
+  if(J.pip||!('documentPictureInPicture' in window))return;let w;
+  try{w=await documentPictureInPicture.requestWindow({width:380,height:470});}catch(e){console.warn('Fenêtre détachée',e);jTell("Impossible de détacher la fenêtre sur cet appareil.");return;}
+  document.querySelectorAll('style,link[rel="stylesheet"]').forEach(s=>w.document.head.appendChild(w.document.importNode(s,true)));
+  w.document.title='Assistant IA';w.document.documentElement.lang='fr';w.document.body.classList.add('j-pip');w.document.body.appendChild(J.el);J.pip=w;
+  w.addEventListener('keydown',jKey);
+  w.addEventListener('pagehide',()=>{J.pip=null;document.body.appendChild(J.el);jPaint();});
+  jPaint();
+}
+function jOptions(){
+  window.focus();const P=J.pref,vs=jVoices();
+  const ov=modal({title:'Réglages de l’assistant',fields:[
+    {key:'auto',label:'Messages automatiques',type:'select',value:P.auto,options:[['all','Alertes et points de l’IA (3 par jour au maximum)'],['local','Alertes seulement (sans IA, gratuites)'],['off','Aucun']]},
+    {key:'say',label:'Voix',type:'select',value:P.say||'off',options:[['all','Réponses et messages automatiques'],['reply','Seulement quand je lui parle au micro'],['off','Jamais']]},
+    {key:'voice',label:'Choix de la voix (« en ligne » : le texte lu est envoyé au fournisseur de la voix)',type:'select',value:P.voice,options:[['',vs.length?'Aucune':'Aucune voix française trouvée'],...vs.map(v=>[v.voiceURI,`${v.name.replace(/\s*-\s*French.*$/i,'')} (${v.localService?"sur l'appareil":'en ligne'})`])]},
+    {key:'rate',label:'Vitesse de la voix',type:'range',min:70,max:140,step:5,value:Math.round((P.rate||1)*100)},
+    {key:'_t',label:'',type:'html',html:'<button type="button" class="btn sm" id="jTest">▶ Écouter cette voix</button><p class="sub" style="margin-top:10px">Pas de son automatique entre 22 h et 7 h. Ces réglages restent sur cet appareil.</p>'}],
+    onSave:v=>{if(v.say!=='off'&&!v.voice){alert('Choisis une voix, ou règle la voix sur « Jamais ».');return false;}
+      jHush();Object.assign(P,{auto:v.auto,say:v.say,voice:v.voice,rate:v.rate/100});if(v.say==='off')J.conv=false;jSave();jPaint();}});
+  ov.querySelector('#jTest').addEventListener('click',()=>{const uri=ov.querySelector('#f_voice').value;if(!uri){toast('Choisis d’abord une voix.');return;}
+    const old={...P};Object.assign(P,{voice:uri,rate:ov.querySelector('#f_rate').value/100,say:'all'});jSpeak('Bonjour. Je suis ton assistant, prêt à t’aider.');Object.assign(P,old);});
+}
+const jKey=e=>{if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.code==='Space'&&!e.repeat&&J.pref.say&&(J.rec||!anyOverlay())){e.preventDefault();jMic();}};
+function jDo(a,v){
+  if(a==='open'){if(J.pref.min&&Date.now()>J.peek){J.pref.min=false;J.peek=0;jSave();jPaint();}else jMic();}
+  else if(a==='min'){J.pref.min=true;J.peek=0;clearTimeout(J.pkT);jHush();if(J.rec)jMicStop();J.conv=false;jSave();jPaint();}
+  else if(a==='mic')jMic();
+  else if(a==='full'){window.focus();aiOpen();}
+  else if(a==='cfg')jOptions();
+  else if(a==='pip')jPop();
+  else if(a==='snd'){if(J.pref.say==='off')J.pref.say=J.pref.say0||'all';else{J.pref.say0=J.pref.say;J.pref.say='off';jHush();J.conv=false;}jSave();jPaint();}
+  else if(a==='go'){window.focus();go(v);}
+  else if(a==='yes'||a==='no')aiDecide(v,a==='yes');
+  else if(a==='pick'){const x=v==='off'?null:jBest(v==='loc');Object.assign(J.pref,{voice:x?x.voiceURI:'',say:x?(innerWidth>700?'all':'reply'):'off'});jSave();jPaint();
+    if(x)jSpeak('Bonjour. Je suis prêt à t’aider.');setTimeout(jTick,9000);}
+}
+function jInit(){
+  if(J.el||(isWeb()&&!clLogged()))return;
+  const el=J.el=document.createElement('section');el.id='jarvis';el.setAttribute('aria-label','Assistant IA');
+  el.innerHTML=`<header class="j-head"><button class="j-orb" data-j="open" title="Assistant" aria-label="Assistant"><i></i><i></i><i></i></button><div class="j-name"><b>Assistant IA</b><span class="j-st"></span></div>
+      <button class="j-b" data-j="snd"></button><button class="j-b" data-j="cfg" title="Réglages" aria-label="Réglages">⚙</button><button class="j-b" data-j="pip" title="Détacher : garder la fenêtre au-dessus des autres applications" aria-label="Détacher la fenêtre">⧉</button><button class="j-b" data-j="min" title="Réduire" aria-label="Réduire">–</button></header>
+    <div class="j-strip"></div><div class="j-body" aria-live="polite"></div>
+    <form class="j-in"><input type="text" maxlength="2000" placeholder="Demande-moi quelque chose…" aria-label="Ta question" autocomplete="off"><button type="button" class="j-b" data-j="mic"></button><button type="submit" class="j-b gold" data-j="ask" title="Envoyer" aria-label="Envoyer">➤</button><button type="button" class="j-b" data-j="full" title="Ouvrir toute la conversation" aria-label="Ouvrir toute la conversation">⤢</button></form>`;
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j==='ask')return;if(el.__drag){el.__drag=false;return;}jDo(b.dataset.j,b.dataset.v);});
+  el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=J.q('.j-in input'),v=i.value.trim();if(!v||AI.busy||!clLogged())return;if(J.rec)jMicStop();i.value='';J.note=null;aiSend(v);});
+  /* Déplacement par l'en-tête ou la sphère (ordinateur) */
+  el.querySelector('.j-head').addEventListener('pointerdown',e=>{
+    if(J.pip||innerWidth<=700||e.button||e.target.closest('.j-b'))return;el.__drag=false;
+    const x0=e.clientX,y0=e.clientY,r=innerWidth-el.getBoundingClientRect().right,b=innerHeight-el.getBoundingClientRect().bottom;let moved=false;
+    const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;J.pref.x=r-dx;J.pref.y=b-dy;jPlace();};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+      if(moved){J.pref.x=parseFloat(el.style.right);J.pref.y=parseFloat(el.style.bottom);jSave();el.__drag=true;setTimeout(()=>{el.__drag=false;},50);}};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);});
+  addEventListener('resize',()=>jPaint());addEventListener('keydown',jKey);
+  addEventListener('pagehide',()=>{jHush();if(J.rec)jMicStop();if(J.pip)try{J.pip.close();}catch(e){}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!J.pip){jHush();if(J.rec)jMicStop();J.conv=false;}else{jPaint();jStrip();}});
+  /* Premier clic de la page : on lit le message que le navigateur avait retenu, s'il a moins d'une minute */
+  addEventListener('click',e=>{const w=J.wait;J.wait=null;if(w&&Date.now()-w.at<60000&&!jBlocked()&&J.pref.say==='all'&&!(e.target.closest&&e.target.closest('[data-j]')))jSpeak(w.t);},true);
+  if(J_TTS&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',()=>jPaint());
+  /* Les messages du jour reviennent après un rechargement */
+  const t=jLog().filter(x=>x&&x.t&&dk(new Date(x.at))===dk()).sort((a,b)=>a.at-b.at);t.forEach(x=>AI.ui.push({k:'auto',...x}));if(t.length)J.cur={k:'auto',...t[t.length-1]};
+  jPaint();jStrip();setTimeout(jTick,12000);setInterval(jTick,60000);
+}
 
 /* ================= Démarrage ================= */
 (async()=>{
@@ -6984,6 +7296,7 @@ function aiToggle(){const p=$('#aiPanel');p&&p.classList.contains('on')?aiClose(
   const hv=location.hash.slice(1);
   if(hv)try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   navFromPop=true;go(VIEWS.some(v=>v[0]===hv)||hv==='settings'||hv==='gallery'?hv:'home');setTimeout(()=>{navFromPop=false;try{history.replaceState(navState(),'');}catch(e){}},0);CL.ready=true;paintCloud();
+  try{jInit();}catch(e){console.error('Fenêtre assistant',e);}
   const d=today();
   /* Rappel « boire de l'eau » : programmé une fois sur CET ordinateur (repère local, pas synchronisé avec le téléphone) */
   let waterSched=false;try{waterSched=localStorage.getItem('dash_water_v2')==='1';}catch(e){}
