@@ -2385,6 +2385,37 @@ body.cl-locked>*:not(.cl-gate):not(#aurora){display:none!important}
   .page{max-width:1640px;padding-left:clamp(24px,3vw,48px);padding-right:clamp(24px,3vw,48px)} /* essai pleine largeur abandonné : un peu plus large qu'avant (1380px) */
   .hwrap{max-width:1640px} /* l'accueil a la même largeur que les autres onglets */
 }
+/* ===== Assistant IA : panneau à droite (plein écran sur téléphone) ===== */
+#aiPanel{position:fixed;top:0;right:0;bottom:0;z-index:45;width:min(440px,100vw);display:flex;flex-direction:column;background:rgba(14,18,28,.98);border-left:1px solid var(--line2);box-shadow:-18px 0 50px rgba(0,0,0,.45);transform:translateX(100%);visibility:hidden;transition:transform .28s var(--ease),visibility .28s}
+#aiPanel.on{transform:none;visibility:visible}
+.ai-head{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
+.ai-head b{flex:1;font-size:19px}
+.ai-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.ai-m{max-width:94%;align-self:flex-start;padding:12px 15px;border-radius:4px 16px 16px 16px;background:var(--card2);border:1px solid var(--line);font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.ai-m.me{align-self:flex-end;max-width:86%;white-space:pre-wrap;border-radius:16px 4px 16px 16px;background:rgba(214,169,74,.16);border-color:rgba(214,169,74,.4)}
+.ai-m p,.ai-m ul,.ai-m ol,.ai-m h4{margin:0 0 8px}.ai-m>:last-child{margin-bottom:0}
+.ai-m ul,.ai-m ol,.ai-act ul{padding-left:20px}.ai-m li{margin:3px 0}.ai-m h4{font-size:15.5px;color:var(--gold2)}
+.ai-act{padding:13px 15px;border-radius:14px;border:1px solid var(--gold);background:rgba(214,169,74,.08);font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.ai-act ul{margin:8px 0 0}.ai-act p{margin:8px 0 0;color:var(--muted)}
+.ai-act.ok{border-color:var(--green);background:rgba(67,185,127,.08)}.ai-act.ok>b{color:var(--green)}
+.ai-act.no,.ai-act.bad{border-color:var(--line2);background:none;color:var(--muted)}.ai-act.bad>b{color:var(--red)}
+.ai-ab{display:flex;gap:8px;margin-top:12px}
+.ai-info{font-size:13.5px;color:var(--muted)}
+.ai-err{padding:11px 14px;border-radius:12px;border:1px solid rgba(229,105,92,.5);background:rgba(229,105,92,.1);font-size:14px;line-height:1.45}
+.ai-hello{margin:auto 0;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.ai-hello>span{font-size:38px}.ai-hello h3{font-size:22px;margin:0}.ai-hello p{margin:0 0 8px;color:var(--muted);font-size:14.5px;line-height:1.5}
+.ai-idea{width:100%;text-align:left;padding:12px 15px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--text);font-size:14.5px}
+.ai-idea:hover{border-color:var(--gold)}
+.ai-wait{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:14px}
+.ai-wait i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:aiDot 1.1s infinite}.ai-wait i:nth-child(2){animation-delay:.15s}.ai-wait i:nth-child(3){animation-delay:.3s;margin-right:5px}
+@keyframes aiDot{0%,70%,100%{opacity:.25}35%{opacity:1}}
+.ai-in{display:flex;gap:8px;align-items:flex-end;padding:12px 16px 10px;border-top:1px solid var(--line)}
+.ai-in textarea{flex:1;min-width:0;resize:none;max-height:160px;font-size:16px;line-height:1.4}
+#aiGo{width:46px;height:46px;padding:0;flex:none;display:grid;place-items:center}
+.ai-use{padding:0 16px calc(12px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--muted)}
+.ai-use>i{display:block;height:4px;margin-top:6px;border-radius:4px;background:var(--line);overflow:hidden}.ai-use em{display:block;height:100%;background:var(--gold)}
+@media(max-width:700px){#aiPanel{width:100vw;border-left:0;height:100dvh;bottom:auto}}
+@media(prefers-reduced-motion:reduce){#aiPanel{transition:none}.ai-wait i{animation:none}}
 /* Site en ligne (téléphone) : les fonctions du module Windows sont masquées */
 body.web .win-only{display:none!important}
 </style>
@@ -2412,6 +2443,7 @@ body.web .win-only{display:none!important}
     <span class="focuspill" id="focuspill" onclick="openDrawer()"></span><span class="focuspill" id="chronopill" title="Mode concentration plein écran (tu pourras y arrêter la session)" onclick="openFocus()"></span>
     <span class="nclock" id="nclock"></span>
     <button class="icbtn galic" id="galbtn" title="Galerie" onclick="go('gallery')"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="galG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3d44"/><stop offset="1" stop-color="#16181d"/></linearGradient></defs><path d="M24 2C38 2 46 10 46 24S38 46 24 46 2 38 2 24 10 2 24 2Z" fill="url(#galG)"/><g fill="#f2f2f2" opacity=".92" transform="translate(24 24) scale(.8) translate(-24 -24)"><ellipse cx="24" cy="13.2" rx="5.3" ry="8.2" transform="rotate(0 24 24)"/><ellipse cx="24" cy="13.2" rx="5.3" ry="8.2" transform="rotate(60 24 24)"/><ellipse cx="24" cy="13.2" rx="5.3" ry="8.2" transform="rotate(120 24 24)"/><ellipse cx="24" cy="13.2" rx="5.3" ry="8.2" transform="rotate(180 24 24)"/><ellipse cx="24" cy="13.2" rx="5.3" ry="8.2" transform="rotate(240 24 24)"/><ellipse cx="24" cy="13.2" rx="5.3" ry="8.2" transform="rotate(300 24 24)"/></g><circle cx="24" cy="24" r="3.7" fill="#16181d"/></svg></button>
+    <button class="icbtn" id="aibtn" title="Assistant" aria-label="Assistant" onclick="aiToggle()">✨</button>
     <button class="icbtn" id="gear" title="Réglages" onclick="go('settings')">⚙<span class="cl-dot" id="clDot" style="display:none"></span></button>
   </div>
 </nav>
@@ -6690,6 +6722,256 @@ function cloudStart(){
 }
 /* Service worker : installation sur le téléphone et ouverture hors connexion (site en ligne seulement) */
 if(isWeb()&&'serviceWorker' in navigator&&location.hostname!=='localhost'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+
+/* ================= Assistant IA =================
+   La page n'appelle jamais l'IA directement : tout passe par la fonction Supabase « dashboard-assistant », qui garde la clé
+   secrète et BLOQUE les demandes avant de dépasser le plafond du mois. L'assistant lit S (tout le Dashboard) grâce aux outils
+   ci-dessous, exécutés ici. Il ne modifie rien seul : « proposer_actions » affiche une carte que Nolan valide ou annule.
+   AI.msgs = l'échange exact avec l'IA : on y AJOUTE seulement (ne jamais modifier ni retirer un ancien message, sauf le retour
+   en arrière complet d'une question qui a échoué). La conversation reste en mémoire, elle n'est pas enregistrée. */
+const AI={msgs:[],ui:[],busy:false,run:0,ctrl:null,notes:[],usage:null,err:'',step:''};
+const AI_PAGE=14000,AI_ROUNDS=8,AI_READ_MAX=110000;
+const AI_SEC={objectifs:['goals'],jours:['days','weeks'],taches:['tasks'],habitudes:['habits'],sessions:['spaces','chrono'],finance:['finance'],apprentissage:['skills'],motivation:['why','anti','values','letter','dreams','lifeGoals','wins','challenges','letters','quotes','yearNotes'],collections:['collections'],sport:['sport']};
+/* Réglages d'affichage des images : inutiles pour répondre */
+const AI_SKIP=/^(cover|cover2|covers|images|img|src|photo|autoImg|autoIdx|imgFit|imgPos|libCats|libHidden|beat)$/;
+/* DOMParser et non innerHTML : le document créé est inerte (aucune image chargée, aucun code exécuté) */
+const aiText=v=>isHtml(v)?new DOMParser().parseFromString(String(v).replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|h\d)>/gi,'\n'),'text/html').body.textContent.replace(/\n{3,}/g,'\n\n').trim():v;
+function aiClean(v){
+  if(typeof v==='string')return v.startsWith('data:')?undefined:(aiText(v)||undefined);
+  if(Array.isArray(v)){const a=v.map(aiClean).filter(x=>x!==undefined);return a.length?a:undefined;}
+  if(v&&typeof v==='object'){const o={};for(const k in v){if(AI_SKIP.test(k))continue;
+      if(k==='log'&&v.log&&typeof v.log==='object'&&!Array.isArray(v.log)){const d=Object.keys(v.log).filter(x=>v.log[x]).sort();if(d.length)o.jours_coches=d.join(' ');continue;}
+      const x=aiClean(v[k]);if(x!==undefined)o[k]=x;}
+    return Object.keys(o).length?o:undefined;}
+  return v===null?undefined:v;
+}
+function aiSection(n){
+  if(n==='marche'){let m=null;try{m=JSON.parse(localStorage.getItem(MKT_KEY)||'null');}catch(e){}
+    const cut=v=>Array.isArray(v)?v.slice(-30).map(cut):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,cut(x)])):v;
+    return m?{releve_le:m.at?new Date(m.at).toLocaleString('fr-FR'):'',...cut(m)}:{info:"Aucun état du marché enregistré sur cet appareil. Il se charge dans l'onglet Finance."};}
+  if(n==='autres'){const used=new Set(Object.values(AI_SEC).flat()),o={};for(const k in S)if(!used.has(k))o[k]=S[k];return aiClean(o)||{};}
+  const keys=AI_SEC[n];if(!keys)return null;
+  if(n==='jours'){const desc=o=>Object.keys(o||{}).sort().reverse().map(date=>({date,...(aiClean(o[date])||{})}));return {jours:desc(S.days),semaines:desc(S.weeks)};}
+  const o={};keys.forEach(k=>{const x=aiClean(S[k]);if(x!==undefined)o[k]=x;});return o;
+}
+const aiNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function aiSearch(q){
+  const words=[...new Set(aiNorm(q).split(/[^a-z0-9]+/).filter(w=>w.length>1))].slice(0,8);
+  if(!words.length)return {erreur:'Donne au moins un mot à chercher.'};
+  const hits=[];
+  const walk=(v,path,label,up)=>{
+    if(typeof v==='string'){const n=aiNorm(label+' '+v),found=words.filter(w=>n.includes(w)).length;if(!found)return;
+      const t=aiNorm(v);let at=t.length;words.forEach(w=>{const i=t.indexOf(w);if(i>=0&&i<at)at=i;});if(at===t.length)at=0;
+      const a=Math.max(0,at-150);hits.push({found,ou:path,dans:label||undefined,id:up||undefined,extrait:(a?'…':'')+v.slice(a,a+420)+(v.length>a+420?'…':'')});return;}
+    if(Array.isArray(v)){v.forEach((x,i)=>walk(x,path+'['+i+']',label,up));return;}
+    if(v&&typeof v==='object'){const nm=v.title||v.name||v.date||(typeof v.t==='string'&&v.t.length<90?v.t:'')||label,id=v.id||up;
+      for(const k in v)if(k!=='id'&&k!=='jours_coches')walk(v[k],path+'.'+k,nm,id);}
+  };
+  [...Object.keys(AI_SEC),'marche','autres'].forEach(n=>walk(aiSection(n),n,'',''));
+  hits.sort((a,b)=>b.found-a.found);
+  return {total:hits.length,resultats:hits.slice(0,18).map(({found,...h})=>h)};
+}
+function aiNumbers(mois){
+  const ok=/^\d{4}-(0[1-9]|1[0-2])$/.test(mois||'');
+  if(mois&&!ok)return {erreur:'Mois attendu au format AAAA-MM.'};
+  const mk=ok?mois:dk().slice(0,7),[y,m]=mk.split('-').map(Number),ms=monthScore(y,m-1);
+  const sum=o=>Object.keys(o||{}).filter(k=>k.startsWith(mk)).reduce((a,k)=>a+(+o[k]||0),0);
+  const days=Object.keys(S.days).filter(k=>k.startsWith(mk)&&k<=dk()).flatMap(dayItems),w=curWealth();
+  return {mois:mk,
+    note_du_mois:ms.future?'mois pas encore commencé':ms.empty?'aucune donnée ce mois-ci':{sur_20:ms.score,mois_en_cours:!!ms.current,detail:ms.parts.map(p=>({partie:p.l,points:p.pts===null?'non comptée':Math.round(p.pts*10)/10,sur:p.max,detail:p.txt}))},
+    objectifs_du_jour:{realises:days.filter(p=>p.done).length,fixes:days.length},
+    habitudes:S.habits.map(h=>({id:h.id,nom:h.name,objectif_par_semaine:h.target,cochees_ce_mois:Object.keys(h.log).filter(k=>h.log[k]&&k.startsWith(mk)).length,serie_actuelle_jours:streak(h),cochee_aujourdhui:!!h.log[dk()]})),
+    temps_de_travail:{total_du_mois:fmtDur([...S.spaces,...S.goals].reduce((a,x)=>a+sum(x.days),0)),note:"Le temps d'un objectif comprend ses sous-objectifs : ne pas additionner les objectifs entre eux. Une session en cours est comptée dans les objectifs, pas encore dans le total du mois.",
+      par_objectif:S.goals.map(g=>({id:g.id,objectif:g.title,ce_mois:fmtDur(sum(goalDays(g))),depuis_le_debut:fmtDur(goalWorkSec(g))})).filter(x=>x.depuis_le_debut!=='0 min')},
+    objectifs:S.goals.map(g=>({id:g.id,titre:g.title,horizon:g.horizon,avancement_pct:g.progress||0})),
+    matieres:S.skills.map(s=>({id:s.id,nom:s.name,avancement_pct:Math.round(skillPct(s)),niveau:skillLevel(s).name,etapes_validees:s.stages.filter(x=>x.done).length,etapes:s.stages.length})),
+    patrimoine:{valeur:w.v,devise:S.settings.currency,source:w.src},
+    collections:S.collections.map(c=>({id:c.id,nom:c.name,resume:colStats(c).map(aiText).join(' · ')}))};
+}
+/* Petit résumé joint au début de chaque conversation (le reste est lu à la demande, seulement si c'est utile) */
+function aiBrief(){
+  return JSON.stringify({prenom:S.settings.name||'',objectifs:S.goals.map(g=>({id:g.id,titre:g.title,horizon:g.horizon,pct:g.progress||0})),
+    objectifs_du_jour:dayItems(dk()).map(p=>({texte:p.text,fait:!!p.done})),taches:S.tasks.map(t=>t.t).slice(0,30),
+    habitudes_aujourdhui:S.habits.map(h=>({id:h.id,nom:h.name,faite:!!h.log[dk()]})),matieres:S.skills.map(s=>({id:s.id,nom:s.name,pct:Math.round(skillPct(s))})),
+    collections:S.collections.map(c=>({id:c.id,nom:c.name,elements:c.items.length})),session_en_cours:S.chrono?chronoName(S.chrono):''}).slice(0,12000);
+}
+const aiToday=()=>new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+/* --- Actions : vérifiées à la proposition PUIS au moment de la validation (les données ont pu changer entre les deux) --- */
+function aiCheck(a){
+  if(!a||typeof a!=='object')return {err:'action illisible'};
+  const t=String(a.texte||'').trim().replace(/\s+/g,' '),goal=id=>S.goals.find(g=>g.id===id),need=n=>t?(t.length>n?`texte trop long (${n} caractères au maximum)`:''):'texte manquant';let e='';
+  switch(a.type){
+    case 'ajouter_tache':if((e=need(200)))return {err:e};return {txt:`Ajouter la tâche « ${t} »`,run:()=>addTasks(t)};
+    case 'ajouter_objectif_du_jour':if((e=need(160)))return {err:e};if(a.objectif_id&&!goal(a.objectif_id))return {err:'objectif introuvable'};
+      if(dayItems(dk()).some(p=>p.text===t))return {err:'déjà dans les objectifs du jour'};
+      return {txt:`Ajouter aux objectifs du jour « ${t} »${a.objectif_id?` (sert : ${goal(a.objectif_id).title})`:''}`,run:()=>today().priorities.push({text:t,goal:a.objectif_id||'',done:false})};
+    case 'ajouter_objectif':if((e=need(200)))return {err:e};if(!H.some(h=>h[0]===a.horizon))return {err:'horizon manquant'};if(a.parent_id&&!goal(a.parent_id))return {err:'objectif parent introuvable'};
+      if(a.categorie&&!CATS[a.categorie])return {err:'catégorie inconnue'};
+      return {txt:`Créer l'objectif « ${t} » (${hzLabel(a.horizon).toLowerCase()}, ${a.categorie||(a.parent_id&&goal(a.parent_id).cat)||'Perso'})${a.parent_id?`, rattaché à « ${goal(a.parent_id).title} »`:''}`,
+        run:()=>S.goals.push({id:uid(),title:t,horizon:a.horizon,cat:a.categorie||(a.parent_id&&goal(a.parent_id).cat)||'Perso',parent:a.parent_id||'',progress:0,manual:0,mode:'auto',steps:[],cover:''})};
+    case 'ajouter_etape':{if((e=need(200)))return {err:e};const g=goal(a.objectif_id);if(!g)return {err:'objectif introuvable'};
+      return {txt:`Ajouter l'étape « ${t} » à « ${g.title} »`,run:()=>{const x=goal(a.objectif_id);x.steps=x.steps||[];x.steps.push({t,done:false});}};}
+    case 'ajouter_objectif_de_vie':if((e=need(160)))return {err:e};return {txt:`Ajouter l'objectif de vie « ${t} »`,run:()=>addLifeGoals(t)};
+    case 'ajouter_victoire':if((e=need(300)))return {err:e};return {txt:`Noter la victoire « ${t} »`,run:()=>S.wins.push({id:uid(),text:t,date:dk()})};
+    case 'cocher_habitude':{const h=S.habits.find(x=>x.id===a.habitude_id),d=a.date||dk();if(!h)return {err:'habitude introuvable'};
+      const p=new Date(d+'T12:00');if(!/^\d{4}-\d\d-\d\d$/.test(d)||isNaN(p)||dk(p)!==d||d>dk())return {err:'date incorrecte ou dans le futur'};if(h.log[d])return {err:'habitude déjà cochée ce jour-là'};
+      return {txt:`Cocher « ${h.name} » ${d===dk()?"pour aujourd'hui":'pour le '+fmtDate(d,{day:'numeric',month:'long',year:'numeric'})}`,run:()=>{S.habits.find(x=>x.id===a.habitude_id).log[d]=true;}};}
+    case 'demarrer_session':{const g=goal(a.objectif_id);if(!g)return {err:'objectif introuvable'};if(S.chrono&&S.chrono.gid===g.id)return {err:'cette session tourne déjà'};
+      return {txt:`Lancer une session sur « ${g.title} »${S.chrono?` (arrête et enregistre la session « ${chronoName(S.chrono)} »)`:''}`,run:()=>startGoalChrono(a.objectif_id)};}
+  }
+  return {err:"type d'action inconnu"};
+}
+function aiCheckAll(list){
+  if(!Array.isArray(list)||!list.length||list.length>10)return {errs:['Il faut entre 1 et 10 actions.']};
+  if(list.filter(a=>a&&a.type==='demarrer_session').length>1)return {errs:['Une seule session à la fois.']};
+  if(new Set(list.map(a=>clStable(a))).size!==list.length)return {errs:['La même action est présente deux fois.']};
+  const c=list.map(aiCheck);return {items:c,errs:c.map((x,i)=>x.err?`Action ${i+1} : ${x.err}`:'').filter(Boolean)};
+}
+function aiDecide(id,ok){
+  const card=AI.ui.find(x=>x.id===id);if(!card||card.state!=='wait')return;
+  if(!ok){card.state='no';AI.notes.push(`Proposition annulée : ${card.lines.join(' ; ')}`);aiPaint();return;}
+  const c=aiCheckAll(card.actions);
+  /* Rien à moitié : si une seule action n'est plus possible, ou ne correspond plus à ce qui est affiché, rien n'est modifié */
+  const bad=c.errs.length?c.errs:c.items.some((x,i)=>x.txt!==card.lines[i])?['Le Dashboard a changé depuis cette proposition. Redemande-la à l’assistant.']:[];
+  if(bad.length){card.state='bad';card.why=bad.join(' ');AI.notes.push(`Proposition non appliquée (${card.why}) : ${card.lines.join(' ; ')}`);aiPaint();return;}
+  /* Une session démarre en dernier ; copie de secours en mémoire au cas où une action échouerait en route */
+  const before=JSON.stringify(S);
+  try{c.items.map((x,i)=>[x,card.actions[i].type==='demarrer_session']).sort((a,b)=>a[1]-b[1]).forEach(([x])=>x.run());save();}
+  catch(e){S=JSON.parse(before);save();card.state='bad';card.why='Une erreur est survenue : rien n’a été modifié.';AI.notes.push(card.why);aiPaint();return;}
+  card.state='ok';AI.notes.push(`Proposition validée et appliquée : ${card.lines.join(' ; ')}`);
+  try{refreshCur();}catch(e){}
+  aiPaint();
+}
+function aiOpenPage(p,id){
+  if(p==='objectif'){if(!S.goals.some(g=>g.id===id))return 'Erreur : objectif introuvable.';openGoal(id);}
+  else if(p==='matiere'){if(!S.skills.some(s=>s.id===id))return 'Erreur : matière introuvable.';openSkill(id);}
+  else if(p==='une_collection'){if(!colById(id))return 'Erreur : collection introuvable.';go('collection');openCol(id);}
+  else if(VIEWS.some(v=>v[0]===p)||p==='gallery'||p==='settings'){if(p==='collection'){colOpen=null;colItem=null;}go(p);}
+  else return 'Erreur : page inconnue.';
+  return 'Page ouverte.';
+}
+/* Exécute un outil demandé par l'IA. Renvoie toujours un texte (le résultat, ou une erreur claire qu'elle peut corriger) */
+const AI_STEP={lire_section:'Je lis ton Dashboard…',chercher:'Je cherche dans ton Dashboard…',chiffres:'Je regarde tes chiffres…',ouvrir_page:"J'ouvre la page…",proposer_actions:'Je prépare une proposition…'};
+function aiTool(name,inp){
+  inp=inp&&typeof inp==='object'?inp:{};
+  try{
+    if(name==='lire_section'){const o=aiSection(inp.section);if(!o)return 'Erreur : partie inconnue.';
+      const s=JSON.stringify(o),a=Math.max(0,Math.floor(+inp.debut)||0);if(a&&a>=s.length)return 'Fin de la partie : rien de plus à lire.';
+      const b=Math.min(s.length,a+AI_PAGE);return JSON.stringify({section:inp.section,caracteres:`${a} à ${b} sur ${s.length}`,suite:b<s.length?b:null})+'\n'+s.slice(a,b);}
+    if(name==='chercher')return JSON.stringify(aiSearch(inp.texte));
+    if(name==='chiffres')return JSON.stringify(aiNumbers(inp.mois));
+    if(name==='ouvrir_page'){const r=aiOpenPage(inp.page,inp.id);if(!/^Erreur/.test(r)&&innerWidth<=700)setTimeout(()=>{if(!AI.busy)aiClose();},900);return r;}
+    if(name==='proposer_actions'){const c=aiCheckAll(inp.actions);if(c.errs.length)return 'Erreur, rien n’est affiché : '+c.errs.join(' ');
+      AI.ui.push({id:'p'+uid(),k:'act',state:'wait',actions:inp.actions,lines:c.items.map(x=>x.txt)});
+      return 'Proposition affichée. Rien n’est modifié pour le moment : elle attend la validation de l’utilisateur.';}
+    return 'Erreur : outil inconnu.';
+  }catch(e){console.warn('Assistant, outil',name,e);return 'Erreur pendant la lecture : '+(e.message||e);}
+}
+const AI_ERR={auth:'Ta connexion a expiré. Reconnecte-toi dans les Réglages.',budget:'Le plafond du mois est atteint : aucune nouvelle demande ne part. L’assistant revient le mois prochain.',
+  too_long:'Cette conversation est trop longue. Commence une nouvelle conversation, ou pose une question plus précise.',no_key:'La clé de l’IA n’est pas encore ajoutée dans Supabase (étape 3 du guide).',
+  bad_key:'La clé de l’IA est refusée. Vérifie-la dans Supabase (étape 3 du guide).',credit:'Il n’y a plus de crédit sur ton compte Anthropic.',setup:'Le compteur de dépenses n’est pas encore installé (étape 1 du guide).',
+  busy:'L’IA est très demandée en ce moment. Réessaie dans un instant.',refused:'L’IA n’a pas accepté cette demande. Commence une nouvelle conversation.',missing:'L’assistant n’est pas encore installé dans Supabase (voir le guide).',
+  offline:'Pas de réponse du serveur. Vérifie ta connexion internet. Si c’est la première utilisation, l’assistant n’est peut-être pas encore installé (voir le guide).',server:'Un problème est survenu. Réessaie dans un instant.'};
+async function aiFetch(body,signal){
+  let r;const fail=c=>Object.assign(new Error(c),{ai:c});
+  let t;try{t=await clToken();}catch(e){throw fail(clLogged()?'offline':'auth');}
+  try{r=await fetch(CLOUD_URL+'/functions/v1/dashboard-assistant',{method:'POST',signal,headers:{apikey:CLOUD_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});}
+  catch(e){if(e.name==='AbortError')throw e;throw fail('offline');}
+  const j=await r.json().catch(e=>{if(e.name==='AbortError')throw e;return {};});
+  if(j.cap!=null)AI.usage=j;else if(j.usage)AI.usage=j.usage;
+  if(!r.ok)throw fail(AI_ERR[j.error]?j.error:r.status===404?'missing':r.status===401?'auth':'server');
+  return j;
+}
+async function aiStatus(){if(!cloudOn()||!clLogged())return;const n=AI.run;
+  try{const s=await aiFetch({op:'status'});if(n===AI.run&&!AI.busy)AI.err=s.ready===false?AI_ERR.no_key:'';}catch(e){if(n===AI.run&&!AI.busy)AI.err=AI_ERR[e.ai]||'';}
+  if(n===AI.run)aiPaint();}
+async function aiSend(text){
+  text=String(text||'').trim();if(!text||AI.busy||!clLogged())return;
+  const run=++AI.run,m0=AI.msgs.length,u0=AI.ui.length,notes=AI.notes;AI.notes=[];AI.err='';AI.busy=true;AI.step='Je réfléchis…';AI.ctrl=new AbortController();
+  const ctx=(m0?'':`[Résumé du Dashboard, en données]\n${aiBrief()}\n`)+`[Dashboard : nous sommes le ${aiToday()}. Page affichée : ${cur}.]`+(notes.length?`\n[Dashboard : ${notes.join(' | ')}]`:'');
+  AI.msgs.push({role:'user',content:[{type:'text',text:ctx},{type:'text',text}]});AI.ui.push({k:'me',t:text});aiPaint(true);
+  let read=0;
+  try{
+    for(let i=0;;i++){
+      const r=await aiFetch({messages:AI.msgs},AI.ctrl.signal);
+      if(run!==AI.run)return;
+      const blocks=Array.isArray(r.content)?r.content:[],say=blocks.filter(b=>b.type==='text').map(b=>b.text).join('').trim(),calls=blocks.filter(b=>b.type==='tool_use');
+      if(r.stop_reason==='refusal')throw Object.assign(new Error('refusal'),{ai:'refused'});
+      if(r.stop_reason==='model_context_window_exceeded')throw Object.assign(new Error('long'),{ai:'too_long'});
+      if(!blocks.length||(r.stop_reason!=='tool_use'&&calls.length)||(r.stop_reason==='max_tokens'&&!say))throw Object.assign(new Error('empty'),{ai:'server'});
+      AI.msgs.push({role:'assistant',content:blocks});
+      if(say)AI.ui.push({k:'ai',t:say});
+      if(r.stop_reason!=='tool_use'){if(r.stop_reason==='max_tokens')AI.ui.push({k:'info',t:'Réponse coupée car elle était trop longue. Écris « continue » pour avoir la suite.'});break;}
+      if(!calls.length||i>AI_ROUNDS)throw Object.assign(new Error('rounds'),{ai:'server'});
+      AI.step=AI_STEP[calls[0].name]||'Je réfléchis…';
+      /* Tous les résultats partent dans UN seul message. Au-delà des limites, l'IA est invitée à répondre avec ce qu'elle a déjà lu */
+      const out=calls.map(c=>{
+        const full=i>=AI_ROUNDS||read>=AI_READ_MAX,v=full?'Limite de lecture atteinte pour cette question. Réponds maintenant avec ce que tu as déjà lu, et précise ce que tu n’as pas pu lire.':aiTool(c.name,c.input);
+        read+=v.length;return {type:'tool_result',tool_use_id:c.id,content:v,...(full||/^Erreur/.test(v)?{is_error:true}:{})};});
+      AI.msgs.push({role:'user',content:out});aiPaint(true);
+    }
+  }catch(e){
+    if(run!==AI.run)return;
+    /* Échec : on revient à l'état d'avant la question (l'échange avec l'IA reste cohérent) et le texte est remis dans la case.
+       Une proposition déjà validée ou annulée pendant ce temps reste affichée, et l'IA en sera informée. */
+    AI.msgs.length=m0;AI.ui=AI.ui.filter((x,i)=>i<u0||(x.k==='act'&&x.state!=='wait'));AI.notes=notes.concat(AI.notes);
+    AI.err=e.name==='AbortError'?'':AI_ERR[e.ai]||AI_ERR.server;
+    if(e.name!=='AbortError'&&!e.ai)console.warn('Assistant',e);
+    const b=$('#aiIn');if(b&&!b.value)b.value=text;
+  }finally{if(run===AI.run){AI.busy=false;AI.ctrl=null;aiPaint(true);const b=$('#aiIn');if(b&&innerWidth>700&&$('#aiPanel').classList.contains('on')&&!anyOverlay()&&(!clEditing()||document.activeElement===b))b.focus();}}
+}
+function aiStop(){if(AI.ctrl)AI.ctrl.abort();}
+function aiReset(){AI.run++;if(AI.ctrl)AI.ctrl.abort();Object.assign(AI,{msgs:[],ui:[],busy:false,ctrl:null,notes:[],err:'',step:''});}
+function aiNew(){if(AI.ui.some(x=>x.state==='wait')&&!confirm('Une proposition attend encore ta réponse. Commencer quand même une nouvelle conversation ?'))return;aiReset();aiPaint();aiStatus();}
+
+/* --- Affichage : le texte de l'IA est toujours échappé, puis seuls le gras, les titres et les listes sont mis en forme (jamais de lien ni d'image) --- */
+function aiFmt(t){
+  const inl=s=>esc(s).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');let h='',list='';
+  const end=()=>{if(list){h+=`</${list}>`;list='';}};
+  String(t).split('\n').forEach(l=>{let m;
+    if((m=l.match(/^\s*[-*•]\s+(.*)/))){if(list!=='ul'){end();h+='<ul>';list='ul';}h+=`<li>${inl(m[1])}</li>`;}
+    else if((m=l.match(/^\s*(\d+)[.)]\s+(.*)/))){if(list!=='ol'){end();h+=`<ol start="${+m[1]}">`;list='ol';}h+=`<li>${inl(m[2])}</li>`;}
+    else if((m=l.match(/^#{1,4}\s+(.*)/))){end();h+=`<h4>${inl(m[1])}</h4>`;}
+    else if(l.trim()){end();h+=`<p>${inl(l)}</p>`;}});
+  end();return h;
+}
+const AI_IDEAS=["Qu'est-ce que je fais en priorité aujourd'hui ?",'Fais le bilan de mon mois','Interroge-moi sur un de mes résumés','Quels objectifs n’avancent plus ?'];
+function aiItem(x){
+  if(x.k==='me')return `<div class="ai-m me">${esc(x.t)}</div>`;
+  if(x.k==='info')return `<div class="ai-info">${esc(x.t)}</div>`;
+  if(x.k==='act')return `<div class="ai-act ${x.state}"><b>${x.state==='wait'?'À valider':x.state==='ok'?'✓ Fait':x.state==='no'?'Annulé':'Non appliqué'}</b><ul>${x.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${x.state==='bad'?`<p>${esc(x.why)}</p>`:''}${x.state==='wait'?`<div class="ai-ab"><button class="btn primary sm" onclick="aiDecide('${x.id}',true)">Valider</button><button class="btn ghost sm" onclick="aiDecide('${x.id}',false)">Annuler</button></div>`:''}</div>`;
+  return `<div class="ai-m">${aiFmt(x.t)}</div>`;
+}
+function aiPaint(down){
+  const p=$('#aiPanel');if(!p)return;const L=p.querySelector('.ai-log'),near=down||L.scrollHeight-L.scrollTop-L.clientHeight<80,log=clLogged();
+  if(!log&&(AI.msgs.length||AI.ui.length||AI.busy))aiReset(); // déconnecté : la conversation disparaît
+  L.innerHTML=!log?`<div class="ai-hello"><span>✨</span><p>Connecte-toi à ton compte pour utiliser l'assistant.</p><button class="btn primary" onclick="openCloudLogin()">Se connecter</button></div>`
+    :(AI.ui.length?AI.ui.map(aiItem).join(''):`<div class="ai-hello"><span>✨</span><h3 class="display">Comment je peux t'aider ?</h3><p>Je peux lire tout ton Dashboard. Je ne modifie rien sans ta validation.</p>${AI_IDEAS.map((t,i)=>`<button class="ai-idea" onclick="aiSend(AI_IDEAS[${i}])">${esc(t)}</button>`).join('')}</div>`)
+      +(AI.busy?`<div class="ai-wait"><i></i><i></i><i></i> ${esc(AI.step)}</div>`:'')+(AI.err?`<div class="ai-err">${esc(AI.err)}</div>`:'');
+  p.querySelector('.ai-in').style.display=log?'':'none';
+  const b=p.querySelector('#aiGo');b.textContent=AI.busy?'■':'➤';b.title=AI.busy?'Arrêter':'Envoyer';b.setAttribute('aria-label',b.title);
+  const u=AI.usage,f=p.querySelector('.ai-use'),n=v=>(+v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});f.style.display=u&&log?'':'none';
+  if(u)f.innerHTML=`<span>Ce mois-ci : ${u.used>0&&u.used<.01?'moins de 0,01':n(u.used)} $ sur ${n(u.cap)} $</span><i><em style="width:${u.cap>0?Math.min(100,u.used/u.cap*100):100}%"></em></i>`;
+  if(near)L.scrollTop=L.scrollHeight;
+}
+function aiOpen(){
+  let p=$('#aiPanel');
+  if(!p){p=document.createElement('aside');p.id='aiPanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Assistant');
+    p.innerHTML=`<div class="ai-head"><b class="display">✨ Assistant</b><button class="btn ghost sm" onclick="aiNew()">Nouvelle conversation</button><button class="icbtn" title="Fermer" aria-label="Fermer" onclick="aiClose()">✕</button></div>
+      <div class="ai-log" aria-live="polite"></div>
+      <form class="ai-in"><textarea id="aiIn" rows="2" maxlength="6000" placeholder="Pose ta question…"></textarea><button type="submit" id="aiGo" class="btn primary"></button></form>
+      <div class="ai-use"></div>`;
+    document.body.appendChild(p);
+    const go2=()=>{const t=$('#aiIn'),v=t.value.trim();if(!v||AI.busy)return;t.value='';aiSend(v);};
+    p.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(AI.busy)aiStop();else go2();});
+    p.querySelector('#aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go2();}});
+    p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();aiClose();}});}
+  closeDrawer();aiPaint();void p.offsetWidth;p.classList.add('on');p.inert=false;$('#aibtn').classList.add('on');aiStatus();
+  if(innerWidth>700)setTimeout(()=>{const i=$('#aiIn');if(i&&clLogged()&&p.classList.contains('on'))i.focus({preventScroll:true});},60);
+}
+function aiClose(){const p=$('#aiPanel');if(!p)return;p.classList.remove('on');p.inert=true;$('#aibtn').classList.remove('on');}
+function aiToggle(){const p=$('#aiPanel');p&&p.classList.contains('on')?aiClose():aiOpen();}
 
 /* ================= Démarrage ================= */
 (async()=>{
