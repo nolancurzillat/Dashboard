@@ -2094,7 +2094,11 @@ button.vc-time{font:inherit;color:var(--gold2);font-weight:600;background:none;b
 @media(max-width:700px){.hmosaic .hframe{min-height:260px!important}.hsm{height:130px}}
 /* Titre au-dessus des 3 raccourcis de l'accueil */
 .sp-title{flex:none;display:flex;align-items:center;gap:14px;margin-bottom:calc(-1 * clamp(4px,1vh,12px));font-size:12.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold2);text-shadow:0 1px 6px rgba(0,0,0,.6)}
-.sp-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(242,205,120,.45),transparent)}
+.sp-free{order:2;flex:none;margin:-8px 0;position:relative;top:-3px;padding:3px 13px;line-height:1.35;border-radius:99px;border:1px solid rgba(242,205,120,.5);background:rgba(10,14,26,.5);color:var(--gold2);font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;text-shadow:none;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .2s,color .2s}
+.sp-free:hover{background:rgba(242,205,120,.18)}.sp-free:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+@media(max-width:1000px){.sp-free{margin:0;top:0;padding:9px 15px;font-size:14px}}
+.sp-free.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#16120a}
+.sp-title::after{order:1;content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(242,205,120,.45),transparent)}
 /* Fenêtre « Temps de travail » */
 .modal.ti{background:#0d1119;max-width:860px;width:min(860px,94vw)}
 .modal.ti .ti-row{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 64px 38px 30px}
@@ -2528,7 +2532,7 @@ body.web:not(.pc) .win-only{display:none!important}
           <figure class="hsm" id="hsm2" onclick="hsmPick(2)" title="Afficher en grand"><div class="hf-mat"><img alt=""></div><figcaption></figcaption></figure>
         </div>
       </div>
-      <div class="sp-title"><span>Sessions de travail</span></div>
+      <div class="sp-title"><span>Sessions de travail</span><button type="button" class="sp-free" id="spFree" onclick="startFree()"></button></div>
       <div class="spaces" id="spaces"></div>
     </div>
   </div>
@@ -3471,8 +3475,13 @@ function addSpaceTime(s,from,to){ // répartit le temps jour par jour (une sessi
   while(t<to){const d=new Date(t);const next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();const end=Math.min(to,next);s.days[dk(d)]=(s.days[dk(d)]||0)+(end-t)/1000;t=end;}
   s.totalSec=(s.totalSec||0)+(to-from)/1000;
 }
-/* Le chrono tourne soit sur un espace de l'accueil (sid), soit directement sur un objectif (gid) */
-const chronoTarget=c=>!c?null:c.gid?S.goals.find(x=>x.id===c.gid):S.spaces.find(x=>x.id===c.sid);
+/* Session libre : du temps de travail sans lien avec un espace ni un objectif (S.free). Elle compte dans tous les totaux de temps
+   (calendrier, note du mois, bilans, assistant) mais dans aucun objectif. Passer par workItems() pour tout total de temps. */
+const FREE_NAME='Session libre';
+function freeS(){if(!S.free||typeof S.free!=='object'||Array.isArray(S.free))S.free={};const f=S.free;f.name=FREE_NAME;f.totalSec=+f.totalSec||0;if(!f.days||typeof f.days!=='object'||Array.isArray(f.days))f.days={};return f;}
+const workItems=()=>[...S.spaces,...S.goals,...(S.free?[freeS()]:[])];
+/* Le chrono tourne sur un espace de l'accueil (sid), directement sur un objectif (gid), ou en session libre (free) */
+const chronoTarget=c=>!c?null:c.free?freeS():c.gid?S.goals.find(x=>x.id===c.gid):S.spaces.find(x=>x.id===c.sid);
 const chronoName=c=>{const t=chronoTarget(c);return t?(t.name||t.title):'';};
 function stopChrono(at,silent){
   if(!S.chrono)return;const s=chronoTarget(S.chrono),nm=chronoName(S.chrono),end=Math.max(S.chrono.start,at||Date.now()),sec=(end-S.chrono.start)/1000;
@@ -3488,6 +3497,18 @@ function startSpace(id){
   if(S.chrono)stopChrono();
   S.chrono={sid:id,start:Date.now(),beat:Date.now()};save();
   toast(`${s.name} : chrono lancé.`);paintChrono(true);
+}
+/* Bouton « Session libre » : lance, ou arrête si elle tourne déjà */
+function startFree(){
+  if(S.chrono&&S.chrono.free){stopChrono();return;}
+  if(S.chrono)stopChrono();
+  freeS();S.chrono={free:1,start:Date.now(),beat:Date.now()};save();
+  toast(`${FREE_NAME} : chrono lancé.`);paintChrono(true);
+}
+function paintFree(){
+  const b=$('#spFree');if(!b)return;const run=!!(S.chrono&&S.chrono.free),f=S.free?freeS():{totalSec:0,days:{}};
+  b.classList.toggle('on',run);b.innerHTML=run?`■ Arrêter · <span data-live>${hms(chronoSec())}</span>`:'▶ Session libre';
+  b.title=run?'Arrêter et enregistrer la session libre':`Lancer une session sans lien avec un espace ou un objectif${f.totalSec>=30?` (${fmtDur(spaceToday(f))} aujourd'hui, ${fmtDur(f.totalSec)} au total)`:''}`;
 }
 function startGoalChrono(gid){
   const g=S.goals.find(x=>x.id===gid);if(!g)return;
@@ -3512,6 +3533,7 @@ const imgFmtFields=o=>[
   {key:'imgFit',label:"Format de l'image",type:'select',value:(o&&o.imgFit)||'cover',options:IMG_FITS},
   {key:'imgPos',label:"Partie de l'image à garder quand elle est recadrée",type:'select',value:(o&&o.imgPos)||'center',options:IMG_POS}];
 function renderSpaces(){
+  paintFree();
   $('#spaces').innerHTML=S.spaces.map(s=>{const run=S.chrono&&S.chrono.sid===s.id;return `<div class="space ${run?'running':''}" role="button" tabindex="0" onclick="startSpace('${s.id}')" onkeydown="if(event.key==='Enter')startSpace('${s.id}')">
     <div class="sp-img ${imgFmtClass(s)}" style="${bgStyle(photoSrc(s.cover,1200))}"></div>
     <div class="sp-ov"><h3 class="display">${esc(s.name)}</h3><div class="sp-sub">${s.totalSec||run?`⏱ ${fmtDur(s.totalSec||0)} au total · ${fmtDur(spaceToday(s))} aujourd'hui`:esc(s.sub||'')}</div>${spaceGoalHtml(s)}</div>
@@ -3537,9 +3559,10 @@ function seedSpaceGoals(St){
 }
 /* Widget du tiroir : les sessions */
 function renderSessions(){
-  const tot=S.spaces.reduce((a,s)=>a+(s.totalSec||0),0);
+  const f=S.free?freeS():{totalSec:0,days:{}},fr=!!(S.chrono&&S.chrono.free),tot=S.spaces.reduce((a,s)=>a+(s.totalSec||0),0)+f.totalSec;
   $('#sessions').innerHTML=S.spaces.map(s=>{const run=S.chrono&&S.chrono.sid===s.id;return `<div class="gmini"><div class="gthumb" style="${bgStyle(photoSrc(s.cover,300))};background-size:cover;background-position:center"></div><div class="mid"><div class="t">${esc(s.name)}</div><div class="sub">${fmtDur(s.totalSec||0)} au total · ${fmtDur(spaceToday(s))} aujourd'hui</div></div>${run?`<button class="btn sm primary" onclick="stopChrono()">■ <span data-live>${hms(chronoSec())}</span></button>`:`<button class="btn sm" onclick="startSpace('${s.id}')">▶ Lancer</button>`}</div>`;}).join('')
-    +`<p class="sub" style="margin-top:10px">Temps total, toutes sessions : ${fmtDur(tot)}</p>`;
+    +`<div class="gmini"><div class="gthumb" style="display:grid;place-items:center;font-size:20px">⏱</div><div class="mid"><div class="t">${FREE_NAME}</div><div class="sub">${fmtDur(f.totalSec)} au total · ${fmtDur(spaceToday(f))} aujourd'hui</div></div><button class="btn sm ${fr?'primary':''}" onclick="startFree()">${fr?`■ <span data-live>${hms(chronoSec())}</span>`:'▶ Lancer'}</button></div>`
+    +`<p class="sub" style="margin-top:10px">Temps total, toutes sessions :${fmtDur(tot)}</p>`;
 }
 const itemsToText=items=>items.map(i=>i.target).join('\n');
 const appsList=()=>Array.isArray(window.INSTALLED_APPS)?window.INSTALLED_APPS:[];
@@ -4420,7 +4443,7 @@ function dayActivity(k){
   a.prio=(d.priorities||[]).filter(p=>p.text);
   a.habit=S.habits.filter(h=>h.log[k]);
   a.sport=S.sport.sessions.filter(s=>s.date===k);
-  a.space=S.spaces.concat(S.goals.filter(g=>g.days)).map(s=>[{name:s.name||s.title},(s.days||{})[k]||0]).filter(x=>x[1]>=60);
+  a.space=workItems().map(s=>[{name:s.name||s.title},(s.days||{})[k]||0]).filter(x=>x[1]>=60);
   a.skill=[];S.skills.forEach(s=>s.stages.forEach(x=>{if(x.done&&x.doneAt===k)a.skill.push([s,x]);}));
   a.goal=[];S.goals.forEach(g=>(g.steps||[]).forEach(x=>{if(x.done&&x.doneAt===k)a.goal.push([g,x]);}));
   a.chal=S.challenges.filter(c=>c.log[k]);
@@ -6745,7 +6768,7 @@ function paintCloud(){
 }
 /* Avant de passer l'ordinateur à la version en ligne : synchronise, puis compare VRAIMENT les données et les photos d'ici avec celles du compte.
    Le chrono en cours est ignoré (il appartient à chaque appareil), d'où la demande de l'arrêter d'abord. */
-const CL_PART={goals:'objectifs',days:'jours',habits:'habitudes',finance:'finance',skills:'apprentissage',collections:'collections',tasks:'tâches',wins:'victoires',letters:'lettres',lifeGoals:'objectifs de vie',dreams:'rêves',spaces:'sessions de travail',settings:'réglages',reminders:'rappels',aiLog:"messages de l'assistant"};
+const CL_PART={goals:'objectifs',days:'jours',habits:'habitudes',finance:'finance',skills:'apprentissage',collections:'collections',tasks:'tâches',wins:'victoires',letters:'lettres',lifeGoals:'objectifs de vie',dreams:'rêves',spaces:'sessions de travail',free:'session libre',settings:'réglages',reminders:'rappels',aiLog:"messages de l'assistant"};
 async function cloudCompare(again){
   if(S.chrono)return {ok:false,msg:'Une session de travail est en cours. Arrête-la, puis relance la vérification.'};
   await cloudSync();
@@ -6836,7 +6859,7 @@ if(isWeb()&&'serviceWorker' in navigator&&location.hostname!=='localhost'){addEv
    en arrière complet d'une question qui a échoué). La conversation reste en mémoire, elle n'est pas enregistrée. */
 const AI={msgs:[],ui:[],busy:false,run:0,ctrl:null,notes:[],usage:null,err:'',step:''};
 const AI_PAGE=14000,AI_ROUNDS=8,AI_READ_MAX=110000;
-const AI_SEC={objectifs:['goals'],jours:['days','weeks'],taches:['tasks'],habitudes:['habits'],sessions:['spaces','chrono'],finance:['finance'],apprentissage:['skills'],motivation:['why','anti','values','letter','dreams','lifeGoals','wins','challenges','letters','quotes','yearNotes'],collections:['collections'],sport:['sport']};
+const AI_SEC={objectifs:['goals'],jours:['days','weeks'],taches:['tasks'],habitudes:['habits'],sessions:['spaces','free','chrono'],finance:['finance'],apprentissage:['skills'],motivation:['why','anti','values','letter','dreams','lifeGoals','wins','challenges','letters','quotes','yearNotes'],collections:['collections'],sport:['sport']};
 /* Réglages d'affichage des images : inutiles pour répondre */
 const AI_SKIP=/^(cover|cover2|covers|images|img|src|photo|autoImg|autoIdx|imgFit|imgPos|libCats|libHidden|beat)$/;
 /* DOMParser et non innerHTML : le document créé est inerte (aucune image chargée, aucun code exécuté) */
@@ -6886,7 +6909,7 @@ function aiNumbers(mois){
     note_du_mois:ms.future?'mois pas encore commencé':ms.empty?'aucune donnée ce mois-ci':{sur_20:ms.score,mois_en_cours:!!ms.current,detail:ms.parts.map(p=>({partie:p.l,points:p.pts===null?'non comptée':Math.round(p.pts*10)/10,sur:p.max,detail:p.txt}))},
     objectifs_du_jour:{realises:days.filter(p=>p.done).length,fixes:days.length},
     habitudes:S.habits.map(h=>({id:h.id,nom:h.name,objectif_par_semaine:h.target,cochees_ce_mois:Object.keys(h.log).filter(k=>h.log[k]&&k.startsWith(mk)).length,serie_actuelle_jours:streak(h),cochee_aujourdhui:!!h.log[dk()]})),
-    temps_de_travail:{total_du_mois:fmtDur([...S.spaces,...S.goals].reduce((a,x)=>a+sum(x.days),0)),note:"Le temps d'un objectif comprend ses sous-objectifs : ne pas additionner les objectifs entre eux. Une session en cours est comptée dans les objectifs, pas encore dans le total du mois.",
+    temps_de_travail:{total_du_mois:fmtDur(workItems().reduce((a,x)=>a+sum(x.days),0)),session_libre_ce_mois:fmtDur(S.free?sum(S.free.days):0),note:"Le temps d'un objectif comprend ses sous-objectifs : ne pas additionner les objectifs entre eux. Une session en cours est comptée dans les objectifs, pas encore dans le total du mois.",
       par_objectif:S.goals.map(g=>({id:g.id,objectif:g.title,ce_mois:fmtDur(sum(goalDays(g))),depuis_le_debut:fmtDur(goalWorkSec(g))})).filter(x=>x.depuis_le_debut!=='0 min')},
     objectifs:S.goals.map(g=>({id:g.id,titre:g.title,horizon:g.horizon,avancement_pct:g.progress||0})),
     matieres:S.skills.map(s=>({id:s.id,nom:s.name,avancement_pct:Math.round(skillPct(s)),niveau:skillLevel(s).name,etapes_validees:s.stages.filter(x=>x.done).length,etapes:s.stages.length})),
@@ -7263,7 +7286,7 @@ async function jTick(){
 function jPeek(){J.peek=Date.now()+25000;clearTimeout(J.pkT);const end=()=>{if(J.el&&(J.el.matches(':hover')||J.el.contains(J.el.ownerDocument.activeElement)||J.talk||J.rec||AI.busy)){J.peek=Date.now()+5000;J.pkT=setTimeout(end,5000);return;}J.peek=0;jPaint();};J.pkT=setTimeout(end,25000);}
 function jStrip(){
   const el=J.q('.j-strip');if(!el)return;const it=dayItems(dk()),hb=S.habits.filter(h=>h.log[dk()]).length,n=new Date();
-  const sec=[...S.spaces,...S.goals].reduce((a,x)=>a+((x.days||{})[dk()]||0),0)+(S.chrono?chronoSec():0);
+  const sec=workItems().reduce((a,x)=>a+((x.days||{})[dk()]||0),0)+(S.chrono?chronoSec():0);
   if(!J.sc||Date.now()-J.sc.at>3e5){let s=null;try{s=monthScore(n.getFullYear(),n.getMonth());}catch(e){}J.sc={at:Date.now(),v:s&&s.score!=null?s.score:null};}
   const c=(go2,ic,t,title)=>`<button data-j="go" data-v="${go2}" title="${title}">${ic} ${t}</button>`;
   el.innerHTML=c('home','🎯',`${it.filter(p=>p.done).length}/${it.length}`,'Objectifs du jour')+c('habits','✅',`${hb}/${S.habits.length}`,'Habitudes du jour')+c('goals','⏱',fmtDur(sec),"Temps de travail aujourd'hui")
