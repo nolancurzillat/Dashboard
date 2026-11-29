@@ -2991,7 +2991,7 @@ function load(){
       /* La collection Pays devient « Voyage » : carnet de voyages + pays visités (la carte reste) */
       if(c.type==='countries'){if(!Array.isArray(c.trips))c.trips=[];c.trips=c.trips.filter(t=>t&&t.id);if(c.name==='Pays'){c.name='Voyage';if(c.icon==='🌍')c.icon='✈️';}}
       /* Les dates deviennent une simple année */
-      c.items.forEach(i=>{if(i.date&&String(i.date).length>4)i.date=String(i.date).slice(0,4);if(i.passages&&!Array.isArray(i.passages))i.passages=[];});});
+      c.items.forEach(i=>{if(c.type==='manga'&&i.status==='todo')i.status='done';if(i.date&&String(i.date).length>4)i.date=String(i.date).slice(0,4);if(i.passages&&!Array.isArray(i.passages))i.passages=[];});});
     S.tasks=S.tasks.filter(t=>t&&t.id&&typeof t.t==='string');
     if(!S.settings.quotesV2){const have=new Set(S.quotes.map(q=>q.text));QUOTES_MORE.forEach(q=>{if(!have.has(q.text))S.quotes.push({...q});});S.settings.quotesV2=1;}
     S.game={...d.game,...(o.game||{})};
@@ -5160,6 +5160,8 @@ function editTrip(cid,tid){
 
 /* --- Page d'une collection --- */
 function renderColDetail(c){
+  /* Manga : pas de partie « À lire », toutes les séries sont dans la collection */
+  if(c.type==='manga')colTab='done';
   const T=COL_TYPES[c.type],nd=c.items.filter(i=>i.status!=='todo').length,nt=c.items.length-nd;
   const sorts=[['date','Date'],...(c.type==='books'?[['theme','Thème']]:[]),['name','Nom'],['added','Ajout récent']];
   if(!sorts.some(s=>s[0]===colSort))colSort='date';
@@ -5171,8 +5173,8 @@ function renderColDetail(c){
     ${isV?`<div class="vy-parts"><button class="${trips?'on':''}" onclick="colPart='voyages';renderCollection()">✈️ Mes voyages <small>${nTrips}</small></button><button class="${trips?'':'on'}" onclick="colPart='pays';renderCollection()">🗺 Pays visités <small>${nPays}</small></button></div>`:''}
     ${trips?`<div id="vyList">${tripsHtml(c)}</div>`:''}
     ${isV&&!trips?colMapBlock(c):''}
-    ${trips?'':`<div class="col-bar"><div class="seg"><button class="${colTab==='done'?'on':''}" onclick="colTab='done';renderCollection()">${esc(T.done)} <small>${nd}</small></button><button class="${colTab==='todo'?'on':''}" onclick="colTab='todo';renderCollection()">${esc(T.todo)} <small>${nt}</small></button></div>
-      ${c.type==='manga'&&colTab==='done'?(()=>{const dl=c.items.filter(i=>i.status!=='todo'),nf=dl.filter(i=>i.fini==='oui').length;return `<div class="seg mg-fin" title="Filtrer les séries"><button class="${colMgF?'':'on'}" onclick="colMgF='';renderColItems(colById('${c.id}'));this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Toutes <small>${dl.length}</small></button><button class="${colMgF==='fin'?'on':''}" onclick="colMgF='fin';renderColItems(colById('${c.id}'));this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Terminées <small>${nf}</small></button><button class="${colMgF==='cours'?'on':''}" onclick="colMgF='cours';renderColItems(colById('${c.id}'));this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Pas finies <small>${dl.length-nf}</small></button></div>`;})():''}
+    ${trips?'':`<div class="col-bar"><div class="seg" ${c.type==='manga'?'style="display:none"':''}><button class="${colTab==='done'?'on':''}" onclick="colTab='done';renderCollection()">${esc(T.done)} <small>${nd}</small></button><button class="${colTab==='todo'?'on':''}" onclick="colTab='todo';renderCollection()">${esc(T.todo)} <small>${nt}</small></button></div>
+      ${c.type==='manga'?(()=>{const dl=c.items.filter(i=>i.status!=='todo'),nf=dl.filter(i=>i.fini==='oui').length;return `<div class="seg mg-fin" title="Filtrer les séries"><button class="${colMgF?'':'on'}" onclick="colMgF='';renderColItems(colById('${c.id}'));this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Toutes <small>${dl.length}</small></button><button class="${colMgF==='fin'?'on':''}" onclick="colMgF='fin';renderColItems(colById('${c.id}'));this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Terminées <small>${nf}</small></button><button class="${colMgF==='cours'?'on':''}" onclick="colMgF='cours';renderColItems(colById('${c.id}'));this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">Pas finies <small>${dl.length-nf}</small></button></div>`;})():''}
       ${c.type==='manga'?`<div class="seg mg-cov" title="Couverture affichée pour toute la collection"><button class="${c.coverView==='last'?'':'on'}" onclick="setMangaCover('${c.id}','first')">Tome 1</button><button class="${c.coverView==='last'?'on':''}" onclick="setMangaCover('${c.id}','last')">Dernier tome</button></div>`:''}
       <input type="search" class="col-q" id="colQ" placeholder="Rechercher…" value="${esc(colQ)}"><select id="colSort">${sorts.map(([k,l])=>`<option value="${k}"${k===colSort?' selected':''}>Trier : ${l}</option>`).join('')}</select></div>
     <div id="colItems"></div>`}`;
@@ -5198,7 +5200,7 @@ function colSorted(c,list){
 function renderColItems(c){
   const T=COL_TYPES[c.type],box=$('#colItems');if(!box)return;
   setTimeout(()=>sharpenThumbs(box),0);
-  const list=colSorted(c,c.items.filter(i=>colTab==='todo'?i.status==='todo':i.status!=='todo'));
+  const list=colSorted(c,c.type==='manga'?c.items.slice():c.items.filter(i=>colTab==='todo'?i.status==='todo':i.status!=='todo'));
   if(!list.length){box.innerHTML=`<div class="card empty">${colQ?'Aucun résultat.':colTab==='todo'?`Rien dans « ${esc(T.todo)} » pour le moment.`:`Ta collection commence ici.`}<br>${colQ?'':`<button class="btn primary" onclick="editColItem('${c.id}',null,'${colTab}')">+ ${esc(T.add)}</button>`}</div>`;return;}
   if(colTab==='todo'){box.innerHTML=`<div class="lg-table">${list.map(it=>`<div class="lg-row col-todo" data-id="${it.id}"><div class="lg-c1" onclick="openColItem('${c.id}','${it.id}')">${c.type==='countries'?`<img class="ctflag" src="${flagUrl(it.code)}" alt="">`:''}<span class="lg-txt">${esc(itemTitle(c,it))}</span>${itemSub(c,it)?`<span class="lg-date">${esc(itemSub(c,it))}</span>`:''}</div><div class="lg-c2"><button class="check" title="${esc(T.doneOne)}" onclick="doneColItem('${c.id}','${it.id}')"></button><button class="lg-del" title="Supprimer" onclick="delColItem('${c.id}','${it.id}')">✕</button></div></div>`).join('')}</div>`;return;}
   if(c.type==='countries'){box.innerHTML=`<div class="flags">${list.map(it=>`<button class="flagcard" onclick="openColItem('${c.id}','${it.id}')"><img src="${flagUrl(it.code)}" alt="" loading="lazy"><div><b>${esc(countryName(it.code))}</b><span>${esc([isSovereign(it.code)?'':'Outre-mer',it.date?colDate(it.date):''].filter(Boolean).join(' · '))}</span></div></button>`).join('')}</div>`;return;}
@@ -5312,7 +5314,7 @@ function editColItem(cid,iid,status,preset){
     if(k==='tomes')return {key:k,label:l,type:'number',value:it[k]||'',placeholder:'Ex : 12'};
     if(t==='check')return {key:k,label:'',type:'html',html:`<label class="ck nosum-ck"><input type="checkbox" id="f_${k}" ${it[k]?'checked':''}> ${esc(l)}</label>`};
     return {key:k,label:l,type:t==='number'?'number':'text',value:it[k]||'',placeholder:k==='title'?(T.ph||''):''};});
-  fields.splice(1,0,{key:'status',label:'Statut',type:'select',value:it.status==='todo'?'todo':'done',options:[['done',T.doneOne],['todo',T.todo]]});
+  if(c.type!=='manga')fields.splice(1,0,{key:'status',label:'Statut',type:'select',value:it.status==='todo'?'todo':'done',options:[['done',T.doneOne],['todo',T.todo]]});
   /* Image trouvée automatiquement : aperçu + « Autre image » / « Retirer » */
   if(iid&&c.type!=='countries'&&c.autoImg!==false&&!it.cover){const a=it.autoImg&&it.autoImg!=='none'?it.autoImg:'';
     fields.push({key:'_auto',label:"Image trouvée à partir du titre",type:'html',html:`<div class="aimg" id="aimgBox">${a?`<img src="${esc(a)}" alt="">`:'<span class="aimg-none">Aucune image</span>'}<div class="aimg-b"><button type="button" class="btn sm" onclick="nextAutoImg('${cid}','${iid}')">${a?'Autre image':'Chercher une image'}</button>${a?`<button type="button" class="btn ghost sm" onclick="removeAutoImg('${cid}','${iid}')">Retirer</button>`:''}</div></div>`});}
@@ -5323,7 +5325,7 @@ function editColItem(cid,iid,status,preset){
       if(c.type==='countries'?!o.code:!String(o.title||'').trim()){alert(c.type==='countries'?'Choisis un pays.':'Donne-lui un nom.');return false;}
       if(c.type==='manga'){o.tomes=o.tomes?String(Math.max(0,Math.round(+o.tomes))):'';if(o.fini==='oui')o.ajour='';o.dernier=o.dernier&&o.ajour==='non'?String(Math.max(0,Math.round(+o.dernier))):'';
         if(o.dernier&&o.tomes&&+o.dernier<+o.tomes){alert("Le dernier tome sorti ne peut pas être plus petit que le nombre de tomes lus.");return false;}}
-      const was=it.status;o.status=v.status;o.doneAt=o.status==='done'?(it.doneAt||dk()):'';
+      const was=it.status;o.status=c.type==='manga'?'done':v.status;o.doneAt=o.status==='done'?(it.doneAt||dk()):'';
       /* Titre changé : on recherche une nouvelle image */
       if(iid&&(itemTitle(c,o)!==oldTitle||(o.author||'')!==oldAuthor)){o.autoImg=undefined;o.autoIdx=0;AUTO_TRIED.delete(iid);}
       /* On n'efface l'image auto QUE si le titre a changé (avant : effacée à chaque enregistrement, d'où l'image « Autre image » perdue).
