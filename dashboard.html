@@ -2682,7 +2682,7 @@ body.web:not(.pc) .win-only{display:none!important}
 /* ================= Données ================= */
 const KEY='centre_controle_v1'; // nom conservé : c'est là que vivent les données existantes
 let HELPER_TOKEN='__DASHBOARD_TOKEN__'; // remplacé par l'installeur (version installée sur l'ordinateur)
-/* Version en ligne ouverte sur l'ordinateur par son raccourci : …/dashboard.html#pc=<jeton>&apps=<liste>&v=<page>.
+/* Version en ligne, ou version locale (http://localhost:…, petit serveur server.ps1), ouverte sur l'ordinateur par son raccourci : …/dashboard.html#pc=<jeton>&apps=<liste>&v=<page>.
    Cette partie de l'adresse (après #) n'est jamais envoyée au serveur. On la garde sur cet ordinateur (jamais synchronisée)
    puis on la retire de l'adresse. Sans jeton valable (téléphone, Edge normal), rien ne change : pas de module Windows. */
 const PC_KEY='dash_pc';
@@ -3561,7 +3561,7 @@ function pickApp(cb){
     if(b.dataset.n){ov.remove();cb(b.dataset.n);}
     else if(b.dataset.a==='cancel')ov.remove();
     /* Version en ligne : la page ne peut pas lire les fichiers de l'ordinateur, la liste arrive à chaque lancement d'Installer.bat */
-    else if(b.dataset.a==='refresh'&&isWeb())toast('Pour mettre la liste à jour, lance Installer.bat sur ton ordinateur.');
+    else if(b.dataset.a==='refresh'&&isWeb()&&location.hostname!=='localhost')toast('Pour mettre la liste à jour, lance Installer.bat sur ton ordinateur.');
     else if(b.dataset.a==='refresh'){callHelper('apps',{confirm:'Liste des applications mise à jour.'});b.textContent='Mise à jour...';setTimeout(()=>reloadApps(()=>{b.textContent='Actualiser la liste';paint(q.value);}),4000);}});
 }
 function addLine(taId,line){const ta=document.getElementById(taId);const v=ta.value.trim();ta.value=(v?v+'\n':'')+line;}
@@ -6741,7 +6741,7 @@ function paintCloud(){
   const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const t={ok:['ok',`Synchronisé${CL.last?' à '+hm(CL.last):''}.`],busy:['warn','Synchronisation…'],offline:['warn','Hors ligne : les changements partiront au retour du réseau.'],err:['bad','Synchronisation impossible : '+CL.err],empty:['warn',"Rien en ligne pour l'instant."],off:['warn','Connecté.']}[CL.state]||['warn','Connecté.'];
   el.className='status '+t[0];el.innerHTML=`<i></i><span>${esc(t[1])}<br><span class="sub">${esc(clSession.user.email||'')}</span></span>`;
-  bt.innerHTML='<button class="btn" onclick="cloudSync()">Synchroniser maintenant</button>'+(isWeb()?'':'<button class="btn" id="clVerif" onclick="cloudVerify()">Vérifier que tout est en ligne</button>')+'<button class="btn ghost" onclick="cloudLogout()">Se déconnecter</button>';
+  bt.innerHTML='<button class="btn" onclick="cloudSync()">Synchroniser maintenant</button>'+(isWeb()&&!helperOn()?'':'<button class="btn" id="clVerif" onclick="cloudVerify()">Vérifier que tout est en ligne</button>')+'<button class="btn ghost" onclick="cloudLogout()">Se déconnecter</button>';
 }
 /* Avant de passer l'ordinateur à la version en ligne : synchronise, puis compare VRAIMENT les données et les photos d'ici avec celles du compte.
    Le chrono en cours est ignoré (il appartient à chaque appareil), d'où la demande de l'arrêter d'abord. */
@@ -6771,7 +6771,7 @@ async function cloudVerify(){
   let r;try{r=await cloudCompare();}catch(e){r={ok:false,msg:'Vérification impossible : '+(e.message||e)};}
   paintCloud();
   const ov=document.createElement('div');ov.className='overlay';
-  ov.innerHTML=`<div class="modal"><h3>${r.ok?'✓ Tout est en ligne':'Pas encore prêt'}</h3><div class="status ${r.ok?'ok':'warn'}"><i></i><span>${esc(r.msg)}</span></div>${r.ok?`<p class="sub" style="margin-top:12px">Tu peux fermer le Dashboard sans rien modifier, puis lancer <b>Passer-en-ligne.bat</b>. Garde bien ton mot de passe : il faudra te connecter.</p>`:`<p class="sub" style="margin-top:12px">Ne lance pas encore Passer-en-ligne.bat. Rien n'a été modifié.</p>`}<div class="mact"><span style="flex:1"></span><button class="btn primary">OK</button></div></div>`;
+  ov.innerHTML=`<div class="modal"><h3>${r.ok?'✓ Tout est en ligne':'Pas encore prêt'}</h3><div class="status ${r.ok?'ok':'warn'}"><i></i><span>${esc(r.msg)}</span></div>${r.ok?`<p class="sub" style="margin-top:12px">Tu peux fermer le Dashboard sans rien modifier, puis lancer le fichier de la version voulue (<b>Passer-en-local.bat</b> ou <b>Passer-en-ligne.bat</b>). Garde bien ton mot de passe : il faudra te connecter.</p>`:`<p class="sub" style="margin-top:12px">Ne change pas encore de version.</p>`}<div class="mact"><span style="flex:1"></span><button class="btn primary">OK</button></div></div>`;
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('button'))ov.remove();});document.body.appendChild(ov);ov.querySelector('button').focus();
 }
 function cloudCard(){
@@ -7386,8 +7386,9 @@ function jInit(){
   try{jInit();}catch(e){console.error('Fenêtre assistant',e);}
   const d=today();
   /* Rappel « boire de l'eau » : programmé une fois sur CET ordinateur (repère local, pas synchronisé avec le téléphone) */
-  let waterSched=false;try{waterSched=localStorage.getItem('dash_water_v2')==='1';}catch(e){}
-  if(helperOn()&&!waterSched){window.__reschedule=true;try{localStorage.setItem('dash_water_v2','1');}catch(e){}}
+  /* Le repère contient le début du jeton du module Windows : s'il change (changement de version), les rappels sont reprogrammés avec le nouveau */
+  const wMark=HELPER_TOKEN.slice(0,8);let waterSched=false;try{waterSched=localStorage.getItem('dash_water_v2')===wMark;}catch(e){}
+  if(helperOn()&&!waterSched){window.__reschedule=true;try{localStorage.setItem('dash_water_v2',wMark);}catch(e){}}
   if(window.__reschedule&&helperOn()){window.__reschedule=false;save();try{scheduleReminders();}catch(e){}}
   if(!d.morningDone&&!d.skipped&&(!d.priorities.length||d.planned))openMorning();
   // Chrono resté ouvert : si le Dashboard a été fermé (ou l'ordinateur mis en veille), on compte jusqu'au dernier signe de vie
