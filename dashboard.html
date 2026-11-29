@@ -2923,7 +2923,7 @@ const COL_TYPES={
     fields:[['title','Titre','text'],['author','Auteur','text'],['theme','Thème','theme'],['date','Année de lecture','year'],['cover','Couverture','photo'],['nosum','Pas de résumé : une petite fiche avec l’image au lieu de la page de résumé','check']]},
   /* Manga : une fiche par série, tomes lus (le total de la collection se calcule seul), série terminée, à jour ; deux couvertures (tome 1 et dernier tome sorti) */
   manga:{label:'Manga',icon:'🍥',color:'#e5695c',unit:['série','séries'],todo:'À lire',done:'Lus',doneOne:'Lu',add:'Ajouter un manga',ph:'Ex : One Piece',
-    fields:[['title','Titre','text'],['author','Auteur','text'],['tomes','Nombre de tomes lus','number'],['fini','Œuvre terminée','yesno'],['ajour','À jour (j\'ai lu le dernier tome sorti)','yesno'],['date','Année de lecture','year'],['cover','Couverture du tome 1','photo'],['cover2','Couverture du dernier tome sorti','photo']]},
+    fields:[['title','Titre','text'],['author','Auteur','text'],['tomes','Nombre de tomes lus','number'],['fini','Œuvre terminée','yesno'],['ajour','À jour (j\'ai lu le dernier tome sorti)','yesno'],['dernier','Numéro du dernier tome sorti','number'],['date','Année de lecture','year'],['cover','Couverture du tome 1','photo'],['cover2','Couverture du dernier tome sorti','photo']]},
   mountains:{label:'Montagnes',icon:'⛰️',color:'#5aa2e6',unit:['sommet','sommets'],todo:'À gravir',done:'Gravis',doneOne:'Gravi',add:'Ajouter un sommet',ph:'Ex : Mont Blanc',
     fields:[['title','Sommet','text'],['alt','Altitude (m)','number'],['place','Pays ou massif','text'],['date','Année','year']]},
   countries:{label:'Voyage',icon:'✈️',color:'#43b97f',unit:['pays','pays'],todo:'À visiter',done:'Visités',doneOne:'Visité',add:'Ajouter un pays',
@@ -5030,17 +5030,20 @@ const byDateDesc=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b
 const colCount=(n,c)=>`${n} ${COL_TYPES[c.type].unit[n>1?1:0]}`;
 /* Manga : total des tomes lus (calculé), état de la série en pastilles */
 const mangaTomes=c=>c.items.reduce((s,i)=>s+(Math.max(0,Math.round(+i.tomes||0))),0);
+/* Tomes qui restent à lire pour rattraper la série (œuvre en cours, pas à jour, dernier tome renseigné) */
+const mangaMissing=it=>it.fini==='oui'||it.ajour!=='non'?0:Math.max(0,Math.round(+it.dernier||0)-Math.round(+it.tomes||0));
 function mangaChips(it){const n=Math.max(0,Math.round(+it.tomes||0)),out=[];
   if(n)out.push(`<span class="th-tag" style="--tc:#e5695c">${n} tome${n>1?'s':''}</span>`);
   if(it.fini==='oui')out.push(`<span class="th-tag" style="--tc:#43b97f">Terminée</span>`);
   else if(it.ajour==='oui')out.push(`<span class="th-tag" style="--tc:#5aa2e6">En cours · à jour</span>`);
-  else if(it.ajour==='non')out.push(`<span class="th-tag" style="--tc:#f2994a">En cours · pas à jour</span>`);
+  else if(it.ajour==='non'){const m=mangaMissing(it);out.push(m?`<span class="th-tag" style="--tc:#f2994a">${m} tome${m>1?'s':''} à lire</span>`:`<span class="th-tag" style="--tc:#f2994a">En cours · pas à jour</span>`);}
   else if(it.fini==='non')out.push(`<span class="th-tag" style="--tc:#5aa2e6">En cours</span>`);
   return out.join('');}
 function colStats(c){
   const d=c.items.filter(i=>i.status!=='todo'),t=c.items.length-d.length,y=String(new Date().getFullYear()),out=[];
   if(c.type==='manga'){const tot=mangaTomes(c),fin=d.filter(i=>i.fini==='oui').length,aj=d.filter(i=>i.fini!=='oui'&&i.ajour==='oui').length;
-    out.push(`<b>${tot}</b> tome${tot>1?'s':''} lu${tot>1?'s':''} au total`,`${d.length} série${d.length>1?'s':''}`);if(fin)out.push(`${fin} terminée${fin>1?'s':''}`);if(aj)out.push(`${aj} à jour`);}
+    out.push(`<b>${tot}</b> tome${tot>1?'s':''} lu${tot>1?'s':''} au total`,`${d.length} série${d.length>1?'s':''}`);if(fin)out.push(`${fin} terminée${fin>1?'s':''}`);if(aj)out.push(`${aj} à jour`);
+    const miss=d.reduce((s,i)=>s+mangaMissing(i),0);if(miss)out.push(`${miss} tome${miss>1?'s':''} à rattraper`);}
   else if(c.type==='countries'){const v=new Set(d.map(i=>i.code)),un=WORLD.un.filter(x=>v.has(x)).length,np=[...v].filter(isSovereign).length,nt=v.size-np;out.push(`<b>${np}</b> pays visité${np>1?'s':''}`,`${Math.round(un/WORLD.un.length*100)} % du monde`);if(nt)out.push(`+ ${nt} territoire${nt>1?'s':''} d'outre-mer`);const k=new Set([...v].map(x=>WORLD.k[x]).filter(Boolean));if(k.size)out.push(`${k.size} continent${k.size>1?'s':''} sur 6`);}
   else{out.push(`<b>${d.length}</b> ${(COL_TYPES[c.type].done).toLowerCase()}`);const yr=d.filter(i=>(i.date||i.doneAt||'').startsWith(y)).length;if(yr)out.push(`${yr} cette année`);
     if(c.type==='mountains'){const h=d.filter(i=>+i.alt).sort((a,b)=>b.alt-a.alt)[0];if(h)out.push(`Plus haut : ${esc(h.title)}, ${(+h.alt).toLocaleString('fr-FR')} m`);}}
@@ -5244,7 +5247,7 @@ function showColItem(cid,iid){
   const c=colById(cid),it=c&&c.items.find(i=>i.id===iid);if(!it)return;
   /* Image choisie OU trouvée automatiquement (avant, seule l'image importée s'affichait) */
   const fs=colFields(c),T=COL_TYPES[c.type],src=itemImg(c,it,1400);
-  const inSub={books:['author'],manga:['author','tomes'],mountains:['alt','place'],countries:['city']}[c.type]||fs.filter(f=>f[0].startsWith('x_')).map(f=>f[0]);
+  const inSub={books:['author'],manga:['author','tomes','dernier'],mountains:['alt','place'],countries:['city']}[c.type]||fs.filter(f=>f[0].startsWith('x_')).map(f=>f[0]);
   const meta=fs.filter(([k,,t])=>['text','number','date','year'].includes(t)&&k!=='title'&&!inSub.includes(k)&&it[k]).map(([k,l,t])=>`<div class="cs-m"><span>${esc(l)}</span><b>${esc(t==='date'?colDate(it[k]):t==='number'&&k==='alt'?(+it[k]).toLocaleString('fr-FR')+' m':it[k])}</b></div>`).join('');
   /* Manga avec ses deux couvertures : tome 1 et dernier tome côte à côte */
   const mgA=c.type==='manga'?(it.cover?photoSrc(it.cover,900):(it.autoImg&&it.autoImg!=='none'?it.autoImg:'')):'',mgB=c.type==='manga'&&it.cover2?photoSrc(it.cover2,900):'';
@@ -5287,7 +5290,8 @@ function editColItem(cid,iid,status,preset){
     onSave:(v,ov)=>{const o={};fs.forEach(([k,,t])=>{o[k]=t==='check'?ov.querySelector('#f_'+k).checked:t==='theme'?normTheme(ov.querySelector('#f_'+k).value):t==='stars'?+ov.querySelector('#f_'+k).dataset.v||0:t==='number'?(v[k]||''):t==='year'?(v[k]?String(Math.round(v[k])):''):v[k];});
       if(o.date&&!/^\d{4}$/.test(o.date)){alert("Écris l'année avec 4 chiffres, par exemple 2024.");return false;}
       if(c.type==='countries'?!o.code:!String(o.title||'').trim()){alert(c.type==='countries'?'Choisis un pays.':'Donne-lui un nom.');return false;}
-      if(c.type==='manga'){o.tomes=o.tomes?String(Math.max(0,Math.round(+o.tomes))):'';if(o.fini==='oui')o.ajour='';}
+      if(c.type==='manga'){o.tomes=o.tomes?String(Math.max(0,Math.round(+o.tomes))):'';if(o.fini==='oui')o.ajour='';o.dernier=o.dernier&&o.ajour==='non'?String(Math.max(0,Math.round(+o.dernier))):'';
+        if(o.dernier&&o.tomes&&+o.dernier<+o.tomes){alert("Le dernier tome sorti ne peut pas être plus petit que le nombre de tomes lus.");return false;}}
       const was=it.status;o.status=v.status;o.doneAt=o.status==='done'?(it.doneAt||dk()):'';
       /* Titre changé : on recherche une nouvelle image */
       if(iid&&(itemTitle(c,o)!==oldTitle||(o.author||'')!==oldAuthor)){o.autoImg=undefined;o.autoIdx=0;AUTO_TRIED.delete(iid);}
@@ -5299,7 +5303,9 @@ function editColItem(cid,iid,status,preset){
     onDelete:iid?()=>{c.items=c.items.filter(i=>i.id!==iid);if(colItem===iid)colItem=null;save();renderCollection();}:null});
   /* Manga : la case « À jour » n'apparaît que si l'œuvre n'est pas terminée */
   const fin=mov.querySelector('#f_fini'),aj=mov.querySelector('#f_ajour');
-  if(fin&&aj){const row=aj.closest('label'),up=()=>{row.style.display=fin.value==='oui'?'none':'';};fin.addEventListener('change',up);up();}
+  /* … et « Numéro du dernier tome sorti » seulement si elle n'est pas terminée ET pas à jour */
+  const der=mov.querySelector('#f_dernier');
+  if(fin&&aj){const row=aj.closest('label'),drow=der&&der.closest('label'),up=()=>{row.style.display=fin.value==='oui'?'none':'';if(drow)drow.style.display=fin.value!=='oui'&&aj.value==='non'?'':'none';};fin.addEventListener('change',up);aj.addEventListener('change',up);up();}
 }
 const preloadImg=u=>new Promise(r=>{if(!u)return r(false);const im=new Image();const t=setTimeout(()=>r(false),15000);im.onload=()=>{clearTimeout(t);r(true);};im.onerror=()=>{clearTimeout(t);r(false);};im.src=u;});
 async function nextAutoImg(cid,iid){const c=colById(cid),it=c&&c.items.find(i=>i.id===iid);if(!it)return;const box=$('#aimgBox');
