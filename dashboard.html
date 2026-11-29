@@ -5181,7 +5181,7 @@ function renderColItems(c){
   const card=it=>{const src=itemImg(c,it,700);if(c.type==='custom'&&!src)return tile(it);
     /* Petit livre ouvert : ce livre a une page de résumé */
     const sumIc=c.type==='books'&&!it.nosum?`<span class="ci-sum" title="Livre avec résumé"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.2 4.5 4 4.8v13.4c3.2-.3 6 .2 8 1.8 2-1.6 4.8-2.1 8-1.8V4.8c-3.2-.3-6 .2-8 1.7Z"/><path d="M12 6.5V20"/></svg></span>`:'';
-    const phId=it.cover&&!String(it.cover).startsWith('lib:')?it.cover:'';
+    const pid=itemPhotoId(c,it),phId=pid&&!String(pid).startsWith('lib:')?pid:'';
     return `<button class="citem" style="--ac:${esc(c.color)}" onclick="openColItem('${c.id}','${it.id}')"><div class="ci-img">${sumIc}${src?`<img src="${esc(src)}" alt="" ${phId?`data-ph="${esc(phId)}"`:''} onerror="this.remove()">`:''}<div class="ci-ph"><span>${esc(itemTitle(c,it))}</span></div></div>
       <div class="ci-cap"><h3>${esc(itemTitle(c,it))}</h3>${itemSub(c,it)?`<p>${esc(itemSub(c,it))}</p>`:''}<div class="ci-meta">${c.type==='manga'?mangaChips(it):themeChip(it.theme)}${it.date?`<span>${esc(colDate(it.date))}</span>`:''}</div></div></button>`;};
   if(c.type==='books'&&colSort==='theme'){
@@ -5195,6 +5195,8 @@ function renderColItems(c){
 /* ---- Image trouvée automatiquement à partir du titre ----
    Livres : couverture Open Library ; le reste : image principale de l'article Wikipedia (affiche, jaquette, photo du sommet).
    it.autoImg = adresse, ou 'none' (rien trouvé / retirée) ; it.autoIdx = rang du résultat choisi (« Autre image »). Seul le titre est envoyé. */
+/* Photo réellement affichée (sert à la version plus nette de la vignette) : pour un manga en vue « Dernier tome », c'est cover2 */
+function itemPhotoId(c,it){if(c.type==='manga'&&c.coverView==='last'&&it.cover2&&photoSrc(it.cover2,300))return it.cover2;return it.cover||'';}
 function itemImg(c,it,size){if(c.type==='manga'&&c.coverView==='last'&&it.cover2){const s2=photoSrc(it.cover2,size);if(s2)return s2;}if(it.cover)return photoSrc(it.cover,size);if(c.type==='countries'||c.autoImg===false)return '';return it.autoImg&&it.autoImg!=='none'?it.autoImg:'';}
 async function autoImgCandidates(c,it){
   const title=itemTitle(c,it).trim();if(!title)return [];const out=[];
@@ -5250,7 +5252,7 @@ function showColItem(cid,iid){
   const texts=fs.filter(([k,,t])=>t==='textarea'&&it[k]).map(([k,l])=>`<div class="cs-t"><h4>${esc(l)}</h4><p>${esc(it[k])}</p></div>`).join('');
   const ov=document.createElement('div');ov.className='overlay';
   ov.innerHTML=`<div class="modal wide col-sheet ${src&&c.type==='custom'?'big-img':''}" style="--ac:${esc(c.color)}">
-    ${c.type==='countries'?`<div class="cs-flag"><img src="${flagUrl(it.code)}" alt=""></div>`:''}${mg2?mg2:src?`<div class="cs-img ${c.type==='books'||c.type==='manga'?'port':''}" data-a="zoom" title="Afficher en grand"><img src="${esc(src)}" alt="" ${it.cover&&!String(it.cover).startsWith('lib:')?`data-ph="${esc(it.cover)}"`:''} onerror="this.parentNode.remove()"><span class="cs-zoom">⤢</span></div>`:''}
+    ${c.type==='countries'?`<div class="cs-flag"><img src="${flagUrl(it.code)}" alt=""></div>`:''}${mg2?mg2:src?`<div class="cs-img ${c.type==='books'||c.type==='manga'?'port':''}" data-a="zoom" title="Afficher en grand"><img src="${esc(src)}" alt="" ${itemPhotoId(c,it)&&!String(itemPhotoId(c,it)).startsWith('lib:')?`data-ph="${esc(itemPhotoId(c,it))}"`:''} onerror="this.parentNode.remove()"><span class="cs-zoom">⤢</span></div>`:''}
     <div class="cs-body"><div class="cs-st ${it.status==='todo'?'t':''}">${it.status==='todo'?esc(T.todo):'✓ '+esc(T.doneOne)}</div><h2 class="display">${esc(itemTitle(c,it))}</h2>${itemSub(c,it)?`<div class="cs-sub">${esc(itemSub(c,it))}</div>`:''}${starsHtml(it.rating,'big')}
       ${c.type==='books'&&normTheme(it.theme)?`<div class="cs-theme">${themeChip(it.theme)}</div>`:''}${c.type==='manga'&&mangaChips(it)?`<div class="cs-theme">${mangaChips(it)}</div>`:''}${meta?`<div class="cs-meta">${meta}</div>`:''}${texts||(c.type==='books'||c.type==='manga'?'':`<p class="cs-empty">Ajoute un récit ou un souvenir en cliquant sur Modifier.</p>`)}</div>
     <div class="mact"><span style="flex:1"></span><button class="btn ghost" data-a="cancel">Fermer</button><button class="btn primary" data-a="edit">Modifier</button></div></div>`;
