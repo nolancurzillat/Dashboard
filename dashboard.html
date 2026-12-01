@@ -1752,7 +1752,7 @@ body.web:not(.pc) .paste-or{display:none}
 .pos-cmp{display:grid;gap:8px;margin-bottom:14px}.pos-cmp>div{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:13.5px}.pos-cmp span{color:var(--muted)}
 .pos-cmp i{display:block;height:12px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.07)}.pos-cmp em{display:block;height:100%;border-radius:12px}.pos-cmp b{min-width:84px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .pos-nt{margin-bottom:12px;line-height:1.5}
-.pinv{display:inline-flex;align-items:center;gap:6px}.ptable .pinv input.pc{width:104px}.ptable .pinv select{width:auto;min-width:54px;padding:5px 6px;font-size:14px}
+.pinv{display:inline-flex;align-items:center;gap:6px}.ptable .pinv input.pc{width:104px}.pinv>span{width:12px;text-align:left}.ptable .p-cu select{width:auto;min-width:54px;padding:5px 6px;font-size:14px}
 .p-eq,.p-res small{display:block;margin-top:2px;font-size:12px}.p-eq{color:var(--muted)}.p-res b{font-weight:600}
 /* Estimation 60 ans */
 .sx-in{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.2fr);gap:34px;align-items:end}
@@ -1770,10 +1770,10 @@ body.web:not(.pc) .paste-or{display:none}
   .pos-sum3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pos-sum3>div{padding:12px 13px}.pos-sum3 b{font-size:20px}.pos-sum3>div:last-child{grid-column:1/-1}
   .ptable,.ptable tbody{display:block}.ptable thead,.ptable .p-ac,.ptable .p-wt{display:none}
   .ptable tr.pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
-  .ptable tr.pr td{padding:0;border:0;text-align:left;white-space:normal}.ptable tr.pr .pn{grid-column:1/-1}
+  .ptable tr.pr td{padding:0;border:0;text-align:left;white-space:normal}.ptable tr.pr{position:relative}.ptable tr.pr .pn{grid-column:1/-1;padding-right:72px}.ptable tr.pr .p-cu{position:absolute;top:12px;right:0}
   .ptable tr.pr td[data-l]::before{content:attr(data-l);display:block;margin-bottom:5px;font-size:12px;color:var(--muted)}
   .ptable tr.pr .p-res{grid-column:1/-1;display:flex;align-items:baseline;gap:10px}.ptable tr.pr .p-res::before{margin:0}.p-res small{margin:0;font-size:13px}
-  .pinv{display:flex}.ptable .pinv input.pc{flex:1;width:0;min-width:0}.ptable input.pc{font-size:16px}.ptable .pinv select{font-size:16px}
+  .pinv{display:flex}.ptable .pinv input.pc{flex:1;width:0;min-width:0}.ptable input.pc,.ptable .p-cu select{font-size:16px}
   #finPos .pos-right{grid-template-columns:minmax(0,1fr);justify-items:center}#finPos .pos-right .eyebrow{justify-self:start}
 }
 /* Une rangée qui défile : 3 objets visibles à la fois */
@@ -4983,7 +4983,26 @@ function editChal(id){
 /* ================= Finance ================= */
 /* Patrimoine actuel : dernier relevé, mis à jour avec tes positions si elles sont plus récentes */
 /* Valeur d'une position : la valeur saisie ; pour les anciennes lignes, quantité × cours (conservé tel quel) */
-const posValue=p=>p.value!=null&&p.value!==''?(+p.value||0):(+p.qty||0)*(+p.price||0);
+const posRaw=p=>p.value!=null&&p.value!==''?(+p.value||0):(+p.qty||0)*(+p.price||0);
+/* Chaque position a UNE devise (p.cur : 'EUR' ou 'USD') pour sa valeur ET son montant investi. posRaw = montant saisi, posValue = toujours en euros.
+   Taux (dollars pour 1 €) : le plus récent entre celui de cet appareil (MKT.fx) et le dernier gardé avec les données (S.finance.fx),
+   pour que le total reste juste hors connexion et sur les autres appareils. */
+const fxOk=f=>f&&+f.v>.2&&+f.v<5&&/^\d{4}-\d\d-\d\d$/.test(f.d)?{v:+f.v,d:f.d}:null;
+const fxInfo=()=>{const a=fxOk(MKT&&MKT.fx),b=fxOk(S.finance.fx);return a&&b?(b.d>a.d?b:a):a||b;};
+const fxUsd=()=>{const f=fxInfo();return f?f.v:null;};
+const posCur=p=>p.cur==='USD'?'USD':'EUR';
+const toEur=(v,c)=>{if(c!=='USD')return v;const fx=fxUsd();return fx?v/fx:null;};
+const posValue=p=>toEur(posRaw(p),posCur(p))||0;
+const posNoFx=()=>!fxUsd()&&S.finance.positions.some(p=>posCur(p)==='USD');
+/* Garde le taux avec les données dès qu'une position est en dollars (au plus une fois par nouveau taux publié) */
+function fxKeep(){const f=fxInfo(),o=fxOk(S.finance.fx);if(f&&S.finance.positions.some(p=>posCur(p)==='USD')&&(!o||o.d!==f.d)){S.finance.fx=f;return true;}return false;}
+/* Version précédente : seul le montant investi pouvait être en dollars (p.invCur), la valeur étant en euros. La valeur est convertie une fois, quand le taux est connu */
+function posMigrate(){
+  let ch=false;S.finance.positions.forEach(p=>{if(p.cur||!p.invCur)return;
+    if(p.invCur!=='USD'||!(+p.inv>0)){p.cur='EUR';delete p.invCur;ch=true;return;}
+    const fx=fxUsd();if(!fx)return;p.value=Math.round(posRaw(p)*fx*100)/100;p.cur='USD';delete p.invCur;ch=true;});
+  if(fxKeep())ch=true;if(ch)save();
+}
 const posByAcct=()=>{const o={};S.finance.positions.forEach(p=>{o[p.acct]=(o[p.acct]||0)+posValue(p);});return o;};
 function curWealth(){
   /* Le patrimoine = la valeur du dernier relevé, la plus précise. Les positions ne servent qu'en l'absence de tout relevé. */
@@ -4995,6 +5014,7 @@ function curWealth(){
 function finStats(){const f=S.finance,target=f.targetAmount>0?f.targetAmount:f.monthly*12/((f.rate||4)/100),cur=curWealth().v;return {target,cur,pct:Math.min(100,target?cur/target*100:0)};}
 function project(cur,target,save_,ret,maxM=600){const r=ret/100/12;let v=cur,m=0,pts=[v];while(v<target&&m<maxM){v=v*(1+r)+save_;m++;if(m%12===0)pts.push(v);}return {months:v>=target?m:null,pts};}
 function renderFinance(){
+  posMigrate();
   const f=S.finance,{target,cur,pct}=finStats();
   $('#finHero').innerHTML=`<div class="fhero">${revealHtml(f.cover,pct)}<div class="fh-ov"><div class="eyebrow">Ma liberté financière</div><h2 class="display">${pct>=100?'Tu es libre.':`Tu as parcouru ${pctTxt(pct)} % du chemin`}</h2><div style="font-size:17px;color:rgba(255,255,255,.85)">${eur(cur)} sur <b class="gold">${eur(target)}</b> de patrimoine cible <button class="btn sm" style="margin-left:8px" onclick="finSettings()">Modifier ma cible</button></div><div class="thin"><i style="width:${pct}%"></i></div>${f.cover?'':"<p>Choisis l'image de la vie que tu construis.</p>"}<div class="acts"><button class="btn" onclick="pickPhoto(S.finance.cover,id=>{S.finance.cover=id;save();renderFinance();})">${f.cover?"Changer l'image":'Choisir mon image'}</button><button class="btn primary" onclick="updateWealth()">${statementThisMonth()?'Mettre à jour mon relevé':'Faire mon relevé du mois'}</button></div></div></div>`;
   $('#finMain').innerHTML=`<div style="display:flex;justify-content:center;margin-bottom:12px">${ringSVG(pct,200,14,'de liberté')}</div>
@@ -5104,7 +5124,7 @@ async function mktFetch(force){
   MKT=o;try{localStorage.setItem(MKT_KEY,JSON.stringify(o));}catch(e){}
   mktBusy=false;paintMarket();
   /* Nouveau taux euro / dollar : les montants investis en dollars sont recalculés (jamais pendant une saisie) */
-  if(cur==='finance'&&(old.fx||{}).v!==(o.fx||{}).v){const a=document.activeElement,box=$('#finPos');if(box&&!(a&&box.contains(a)))renderPositions();}
+  if(cur==='finance'&&!anyOverlay()&&(old.fx||{}).v!==(o.fx||{}).v){const a=document.activeElement,box=$('#finPos');if(box&&!(a&&box.contains(a))){posMigrate();renderPositions();}}
 }
 /* Jauge en demi-cercle : 5 zones colorées et une aiguille */
 function fgGauge(v){
@@ -5221,20 +5241,22 @@ function renderAfford(){
 }
 
 /* ================= Mes positions ================= */
-/* Une position = un nom, un compte, sa valeur actuelle (€) et, si on veut, le montant investi : p.inv (nombre ou null) et p.invCur ('EUR' ou 'USD').
-   Un montant en dollars est converti au taux du jour (MKT.fx : dollars pour 1 €). Sans taux : pas de conversion, jamais de chiffre inventé. */
+/* Une position = un nom, un compte, une devise (p.cur), sa valeur actuelle (p.value) et, si on veut, le montant investi (p.inv, nombre ou null).
+   Le résultat d'une ligne est calculé dans SA devise ; les totaux et les poids sont en euros. */
 const usd=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(n||0);
-const fxUsd=()=>{const v=MKT&&MKT.fx?+MKT.fx.v:0;return v>0?v:null;};
+const money=(n,c)=>c==='USD'?usd(n):eur(n),curSym=p=>posCur(p)==='USD'?'$':'€';
+/* Ancien montant en dollars pas encore converti (taux inconnu) : ignoré dans les calculs en attendant */
+const posOld=p=>!p.cur&&p.invCur==='USD'&&+p.inv>0;
 const posInv=p=>{const v=+p.inv;return p.inv!=null&&p.inv!==''&&v>0?v:null;};
-const posInvEur=p=>{const v=posInv(p);if(v===null)return null;if(p.invCur!=='USD')return v;const fx=fxUsd();return fx?v/fx:null;};
+const posInvEur=p=>{const v=posInv(p);return v===null||posOld(p)?null:toEur(v,posCur(p));};
 /* Montant tapé : null si la case est vide, NaN si ce n'est pas un montant */
 const amountIn=s=>{const t=String(s==null?'':s).replace(/[\s€$]/g,'').replace(',','.');return t===''?null:/^\d+(\.\d+)?$/.test(t)?+t:NaN;};
 const amountTxt=v=>v?String(Math.round(v*100)/100).replace('.',','):'';
-const posRes=(v,i)=>{const g=v-i,c=Math.round(g)>0?'up':Math.round(g)<0?'down':'';return {g,c,t:(Math.round(g)>0?'+':'')+eur(Math.round(g)===0?0:g),p:(g/i*100>=.05?'+':'')+(Math.round(g/i*1000)/10||0).toLocaleString('fr-FR')+' %'};};
+const posRes=(v,i,cu)=>{const g=v-i,c=Math.round(g)>0?'up':Math.round(g)<0?'down':'';return {g,c,t:(Math.round(g)>0?'+':'')+money(Math.round(g)===0?0:g,cu),p:(g/i*100>=.05?'+':'')+(Math.round(g/i*1000)/10||0).toLocaleString('fr-FR')+' %'};};
 /* Total investi et comparaison : seulement les positions qui ont un montant investi ET une valeur (sinon le résultat serait faux) */
 function posSummary(){
   const ps=S.finance.positions,known=ps.filter(p=>posInvEur(p)!==null),ok=known.filter(p=>posValue(p)>0),sum=(a,f)=>a.reduce((x,p)=>x+f(p),0);
-  return {n:ps.length,known:known.length,ok:ok.length,inv:sum(known,posInvEur),cInv:sum(ok,posInvEur),cVal:sum(ok,posValue),noFx:ps.filter(p=>posInv(p)!==null&&posInvEur(p)===null).length,hasUsd:ps.some(p=>posInv(p)!==null&&p.invCur==='USD')};
+  return {n:ps.length,known:known.length,ok:ok.length,inv:sum(known,posInvEur),cInv:sum(ok,posInvEur),cVal:sum(ok,posValue),noFx:fxUsd()?0:ps.filter(p=>posCur(p)==='USD'||posOld(p)).length,hasUsd:ps.some(p=>posCur(p)==='USD')};
 }
 function posSumHtml(tv){
   const s=posSummary(),fx=fxUsd(),r=s.ok?posRes(s.cVal,s.cInv):null,mx=Math.max(s.cInv,s.cVal,1),part=s.ok<s.n;
@@ -5243,7 +5265,7 @@ function posSumHtml(tv){
     <div><span>Résultat</span><b class="${r?r.c:''}">${r?r.t:'—'}</b><small class="${r?r.c:''}">${r?r.p:''}</small></div></div>
     ${r?`<div class="pos-cmp"><div><span>Investi</span><i><em style="width:${s.cInv/mx*100}%;background:#8d97a6"></em></i><b>${eur(s.cInv)}</b></div><div><span>Valeur</span><i><em style="width:${s.cVal/mx*100}%;background:${r.c==='down'?'var(--red)':'var(--green)'}"></em></i><b>${eur(s.cVal)}</b></div></div>`:''}
     ${r&&part?`<p class="sub pos-nt">Résultat calculé sur ${s.ok} position${s.ok>1?'s':''} sur ${s.n}, celles qui ont un montant investi et une valeur : le total de toutes tes positions n'est pas comparable tant qu'il en manque.</p>`:''}
-    ${s.noFx?`<p class="sub pos-nt">⚠ Taux euro / dollar indisponible : ${s.noFx} montant${s.noFx>1?'s':''} en dollars pas encore compté${s.noFx>1?'s':''}. <button class="btn sm" onclick="mktFetch(true)">Réessayer</button></p>`:''}`;
+    ${s.noFx?`<p class="sub pos-nt">⚠ Taux euro / dollar indisponible : ${s.noFx} position${s.noFx>1?'s':''} en dollars pas encore comptée${s.noFx>1?'s':''} correctement. <button class="btn sm" onclick="mktFetch(true)">Réessayer</button></p>`:''}`;
 }
 const POS_COLORS=['#d6a94a','#5aa2e6','#a77be0','#43b97f','#e58a5c','#4fc3c7','#e07bb5','#c8d0dc','#8fd1a5','#f2cd78','#7b8cff','#ff9f80'];
 function renderPositions(){
@@ -5252,33 +5274,55 @@ function renderPositions(){
   const parts=ps.filter(p=>posValue(p)>0).map((p,i)=>({l:p.name,v:posValue(p),c:POS_COLORS[i%POS_COLORS.length]}));
   $('#finPos').innerHTML=`<div class="ch"><h2>Mes positions</h2><div class="acts">${S.finance.posUpdated?`<span class="sub">valeurs mises à jour le ${fmtDate(S.finance.posUpdated,{day:'numeric',month:'long'})}</span>`:''}<button class="btn sm primary" onclick="editPosition()">+ Position</button></div></div>`
    +(ps.length?`<div class="pos-wrap"><div class="pos-left">${posSumHtml(tv)}
-    <div class="ptable-wrap"><table class="ptable"><thead><tr><th>Position</th><th>Compte</th><th>Valeur actuelle</th><th>Montant investi</th><th>Résultat</th><th>Poids</th></tr></thead><tbody>
-    ${ps.map(p=>{const v=posValue(p),i=parts.findIndex(x=>x.l===p.name&&x.v===v);return `<tr class="pr" onclick="if(!event.target.closest('input,select'))editPosition('${p.id}')"><td class="pn"><b><i class="pdot" style="background:${i>=0?parts[i].c:'#555'}"></i>${esc(p.name)}</b><small class="pacct">${catOf(p.acct).l?esc(catOf(p.acct).l)+' · ':''}${tv?Math.round(v/tv*100):0} %</small></td><td class="p-ac"><span class="chip" style="--c:${catOf(p.acct).c}">${esc(catOf(p.acct).l)}</span></td><td class="p-val" data-l="Valeur actuelle"><input class="pc pv" data-pf="v${p.id}" aria-label="Valeur actuelle de ${esc(p.name)} en euros" inputmode="decimal" value="${amountTxt(v)}" onchange="setPosValue('${p.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()" title="Modifie la valeur ici"> €</td><td class="p-inv" data-l="Montant investi"><div class="pinv"><input class="pc" data-pf="i${p.id}" aria-label="Montant investi dans ${esc(p.name)}" inputmode="decimal" placeholder="0" value="${amountTxt(posInv(p))}" onchange="setPosInv('${p.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()" title="Montant que tu as investi"><select data-pf="c${p.id}" aria-label="Devise du montant investi dans ${esc(p.name)}" title="Devise du montant investi" onchange="setPosCur('${p.id}',this.value)"><option value="EUR">€</option><option value="USD" ${p.invCur==='USD'?'selected':''}>$</option></select></div>${p.invCur==='USD'&&posInvEur(p)!==null?`<small class="p-eq">≈ ${eur(posInvEur(p))}</small>`:''}</td><td class="p-res" data-l="Résultat">${(()=>{const i=posInvEur(p);if(i===null||!(v>0))return '<span class="muted">—</span>';const r=posRes(v,i);return `<b class="${r.c}">${r.t}</b><small class="${r.c}">${r.p}</small>`;})()}</td><td class="p-wt"><div class="pw"><div class="bar"><i style="width:${tv?v/tv*100:0}%;background:${i>=0?parts[i].c:'#555'}"></i></div><span>${tv?Math.round(v/tv*100):0} %</span></div></td></tr>`;}).join('')}
+    <div class="ptable-wrap"><table class="ptable"><thead><tr><th>Position</th><th>Compte</th><th>Devise</th><th>Valeur actuelle</th><th>Montant investi</th><th>Résultat</th><th>Poids</th></tr></thead><tbody>
+    ${ps.map(p=>{const v=posValue(p),i=parts.findIndex(x=>x.l===p.name&&x.v===v);return `<tr class="pr" onclick="if(!event.target.closest('input,select'))editPosition('${p.id}')"><td class="pn"><b><i class="pdot" style="background:${i>=0?parts[i].c:'#555'}"></i>${esc(p.name)}</b><small class="pacct">${catOf(p.acct).l?esc(catOf(p.acct).l)+' · ':''}${tv?Math.round(v/tv*100):0} %</small></td><td class="p-ac"><span class="chip" style="--c:${catOf(p.acct).c}">${esc(catOf(p.acct).l)}</span></td><td class="p-cu"><select data-pf="c${p.id}" aria-label="Devise de ${esc(p.name)} (valeur et montant investi)" title="Devise de la valeur actuelle et du montant investi" onchange="setPosCur('${p.id}',this.value)"><option value="EUR">€</option><option value="USD" ${posCur(p)==='USD'?'selected':''}>$</option></select></td><td class="p-val" data-l="Valeur actuelle"><div class="pinv"><input class="pc" data-pf="v${p.id}" aria-label="Valeur actuelle de ${esc(p.name)} (${curSym(p)})" inputmode="decimal" placeholder="0" value="${amountTxt(posRaw(p))}" onchange="setPosValue('${p.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()" title="Modifie la valeur ici"><span>${curSym(p)}</span></div>${posCur(p)==='USD'&&v>0?`<small class="p-eq">≈ ${eur(v)}</small>`:''}</td><td class="p-inv" data-l="Montant investi"><div class="pinv"><input class="pc" data-pf="i${p.id}" aria-label="Montant investi dans ${esc(p.name)} (${posOld(p)?'$':curSym(p)})" inputmode="decimal" placeholder="0" value="${amountTxt(posInv(p))}" onchange="setPosInv('${p.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()" title="Montant que tu as investi" ${posOld(p)?'disabled':''}><span>${posOld(p)?'$':curSym(p)}</span></div>${posCur(p)==='USD'&&posInvEur(p)!==null?`<small class="p-eq">≈ ${eur(posInvEur(p))}</small>`:''}</td><td class="p-res" data-l="Résultat">${(()=>{const i=posInv(p);if(i===null||posOld(p)||!(posRaw(p)>0))return '<span class="muted">—</span>';const r=posRes(posRaw(p),i,posCur(p));return `<b class="${r.c}">${r.t}</b><small class="${r.c}">${r.p}</small>`;})()}</td><td class="p-wt"><div class="pw"><div class="bar"><i style="width:${tv?v/tv*100:0}%;background:${i>=0?parts[i].c:'#555'}"></i></div><span>${tv?Math.round(v/tv*100):0} %</span></div></td></tr>`;}).join('')}
     </tbody></table></div>
-    <p class="sub" style="margin-top:10px">Mets à jour la valeur directement dans le tableau. Ton patrimoine, lui, vient de ton dernier relevé : au relevé du mois, « Reprendre les montants de mes positions » remplit les cases pour toi.${posSummary().hasUsd&&fxUsd()?` Les montants en dollars sont convertis au taux du ${fmtDate(MKT.fx.d,{day:'numeric',month:'long',year:'numeric'})} (1 € = ${fxUsd().toLocaleString('fr-FR',{maximumFractionDigits:4})} $), pas au taux du jour de ton achat : le résultat en euros est donc approximatif.`:''}</p></div>
+    <p class="sub" style="margin-top:10px">Mets à jour la valeur directement dans le tableau. Ton patrimoine, lui, vient de ton dernier relevé : au relevé du mois, « Reprendre les montants de mes positions » remplit les cases pour toi.${posSummary().hasUsd&&fxUsd()?` Le résultat d'une position en dollars est calculé en dollars. Pour les totaux, les dollars sont convertis en euros au taux du ${fmtDate(fxInfo().d,{day:'numeric',month:'long',year:'numeric'})} (1 € = ${fxUsd().toLocaleString('fr-FR',{maximumFractionDigits:4})} $) : le gain ou la perte lié au changement de l'euro et du dollar depuis ton achat n'est pas compté.`:''}</p></div>
     <div class="pos-right"><div class="eyebrow">Répartition par position</div><div class="pos-donut">${donutSvg(parts,210)}<div class="pos-center"><b>${ps.length}</b><span>position${ps.length>1?'s':''}</span></div></div>
     <div class="pos-leg">${parts.map(x=>`<div><i style="background:${x.c}"></i><span>${esc(x.l)}</span><b>${Math.round(x.v/tv*100)} %</b></div>`).join('')}</div></div></div>`
    :`<div class="empty">Ajoute tes lignes (actions, ETF, crypto…) avec simplement leur valeur actuelle : tu vois le poids de chaque ligne, et ton patrimoine se met à jour.<br><button class="btn primary" onclick="editPosition()">Ajouter ma première position</button></div>`);
 }
-function setPosValue(id,v){const p=S.finance.positions.find(x=>x.id===id);p.value=numIn(v);S.finance.posUpdated=dk();S.finance.posTs=Date.now();save();posKeep(renderFinance);}
+function setPosValue(id,t){const p=S.finance.positions.find(x=>x.id===id);if(!p)return;const v=amountIn(t);
+  if(Number.isNaN(v))toast('Montant non compris. Exemple : 1 250,50');else{p.value=v||0;S.finance.posUpdated=dk();S.finance.posTs=Date.now();save();}
+  posKeep(renderFinance);}
 /* Redessine sans perdre la case où l'on vient d'aller (touche Tab) */
 function posKeep(draw){setTimeout(()=>{const a=document.activeElement,k=a&&a.dataset?a.dataset.pf:'';draw();if(k){const e=$(`#finPos [data-pf="${k}"]`);if(e){e.focus({preventScroll:true});if(e.select)e.select();}}},0);}
 function setPosInv(id,t){const p=S.finance.positions.find(x=>x.id===id);if(!p)return;const v=amountIn(t);
-  if(Number.isNaN(v))toast('Montant non compris. Exemple : 1 250,50');else{p.inv=v||null;if(!p.invCur)p.invCur='EUR';save();}
+  if(Number.isNaN(v))toast('Montant non compris. Exemple : 1 250,50');else{p.inv=v||null;save();}
   posKeep(renderPositions);}
-function setPosCur(id,c){const p=S.finance.positions.find(x=>x.id===id);if(!p)return;p.invCur=c==='USD'?'USD':'EUR';save();if(c==='USD'&&!fxUsd())mktFetch(true);posKeep(renderPositions);}
+/* Changer de devise convertit la valeur et le montant investi au taux du jour : le patrimoine ne change pas */
+const FX_MISS="Taux euro / dollar indisponible : vérifie ta connexion et réessaie dans quelques secondes.";
+const fxConv=(v,c)=>Math.round((c==='USD'?v*fxUsd():v/fxUsd())*100)/100;
+function setPosCur(id,c){
+  const p=S.finance.positions.find(x=>x.id===id);if(!p)return;c=c==='USD'?'USD':'EUR';posMigrate();
+  if(c!==posCur(p)){const raw=posRaw(p),inv=posInv(p);
+    if(!fxUsd()||posOld(p)){toast(FX_MISS);mktFetch(true);}
+    else{if(raw)p.value=fxConv(raw,c);if(inv)p.inv=fxConv(inv,c);p.cur=c;delete p.invCur;fxKeep();save();
+      if(raw||inv)toast(`Montants convertis en ${c==='USD'?'dollars':'euros'} au taux du jour. Corrige-les si besoin.`);}}
+  posKeep(renderFinance);}
 function editPosition(id){
-  const p=id?S.finance.positions.find(x=>x.id===id):{name:'',acct:'pea'};
+  posMigrate();const p=id?S.finance.positions.find(x=>x.id===id):{name:'',acct:'pea'};
+  /* Ancienne position pas encore convertie (taux inconnu) : ses deux montants n'ont pas la même devise, on attend le taux */
+  if(posOld(p)){toast(FX_MISS);mktFetch(true);return;}
   modal({title:id?'Modifier la position':'Nouvelle position',fields:[
       {key:'name',label:'Nom',value:p.name,placeholder:'Ex : MSCI World, ASML, Bitcoin'},
       {key:'acct',label:'Compte',type:'select',value:p.acct,options:S.finance.cats.map(c=>[c.k,c.l])},
-      {key:'value',label:'Valeur actuelle (€)',value:id?String(Math.round(posValue(p)*100)/100).replace('.',','):'',placeholder:'Ex : 4 250'},
-      {key:'inv',label:'Montant investi (facultatif)',value:amountTxt(posInv(p)),placeholder:'Ex : 3 800'},
-      {key:'cur',label:'Devise du montant investi',type:'select',value:p.invCur==='USD'?'USD':'EUR',options:[['EUR','Euro (€)'],['USD','Dollar ($)']]}],
-    onSave:v=>{if(!v.name)return false;const inv=amountIn(v.inv);if(Number.isNaN(inv)){toast('Montant investi non compris. Exemple : 1 250,50');return false;}
-      const o={name:v.name,acct:v.acct,value:numIn(v.value),inv:inv||null,invCur:v.cur==='USD'?'USD':'EUR'};
-      if(id)Object.assign(p,o);else S.finance.positions.push({id:uid(),...o});S.finance.posUpdated=dk();S.finance.posTs=Date.now();save();renderFinance();},
+      {key:'cur',label:'Devise (valeur actuelle et montant investi)',type:'select',value:posCur(p),options:[['EUR','Euro (€)'],['USD','Dollar ($)']]},
+      {key:'value',label:'Valeur actuelle',value:id?amountTxt(posRaw(p)):'',placeholder:'Ex : 4 250'},
+      {key:'inv',label:'Montant investi (facultatif)',value:amountTxt(posInv(p)),placeholder:'Ex : 3 800'}],
+    onSave:v=>{if(!v.name)return false;const val=amountIn(v.value),inv=amountIn(v.inv),c=v.cur==='USD'?'USD':'EUR';
+      if(Number.isNaN(val)||Number.isNaN(inv)){toast('Montant non compris. Exemple : 1 250,50');return false;}
+      if(c==='USD'&&!fxUsd()&&!(id&&posCur(p)==='USD')){toast(FX_MISS);mktFetch(true);return false;}
+      const o={name:v.name,acct:v.acct,value:val||0,inv:inv||null,cur:c};
+      if(id){Object.assign(p,o);delete p.invCur;}else S.finance.positions.push({id:uid(),...o});fxKeep();S.finance.posUpdated=dk();S.finance.posTs=Date.now();save();renderFinance();},
     onDelete:id?()=>{S.finance.positions=S.finance.positions.filter(x=>x.id!==id);save();renderFinance();}:null});
+  /* Position existante : changer la devise convertit les montants affichés. Nouvelle position : ils sont simplement dans la devise choisie */
+  if(!id)return;const ov=[...document.querySelectorAll('.overlay')].pop(),s=ov.querySelector('#f_cur');let c0=s.value;
+  s.addEventListener('change',()=>{
+    const f=['value','inv'].map(k=>ov.querySelector('#f_'+k)),a=f.map(x=>amountIn(x.value));
+    if(a.some(Number.isNaN)){s.value=c0;toast('Montant non compris. Exemple : 1 250,50');return;}
+    if(!fxUsd()){s.value=c0;toast(FX_MISS);mktFetch(true);return;}
+    f.forEach((x,i)=>{if(a[i])x.value=amountTxt(fxConv(a[i],s.value));});c0=s.value;});
 }
 function projChart(cur,target,sv,ret,months){
   const f=S.finance,hist=f.history,years=Math.min(40,Math.max(10,months!=null?Math.ceil(months/12)+2:30));
@@ -5329,7 +5373,7 @@ function updateWealth(date){
   ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.remove();});
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();ov.remove();}if(e.key==='Enter'&&e.target.tagName==='INPUT')doSave();});
   ov.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='cancel')ov.remove();if(a==='save')doSave();
-    if(a==='pos'){const by=posByAcct();ov.querySelectorAll('.fin-in').forEach(i=>{if(by[i.dataset.k]!=null)i.value=Math.round(by[i.dataset.k]);});paintTot();}
+    if(a==='pos'){if(posNoFx()){toast(FX_MISS);mktFetch(true);return;}const by=posByAcct();ov.querySelectorAll('.fin-in').forEach(i=>{if(by[i.dataset.k]!=null)i.value=Math.round(by[i.dataset.k]);});paintTot();}
     if(a==='del'&&confirm('Supprimer ce relevé ?')){f.history=f.history.filter(h=>h.date!==date);ov.remove();save();refreshCur();}});
   setTimeout(()=>{const i=ov.querySelector('.fin-in');if(i)i.focus();},30);
 }
