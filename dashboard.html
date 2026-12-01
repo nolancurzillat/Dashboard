@@ -1781,7 +1781,9 @@ body.web:not(.pc) .paste-or{display:none}
 .ptable .pg-add{text-align:right}
 /* Titres vendus */
 .sl-y{margin:-2px 0 14px;font-size:15px}.sl-y .up,.sl-pl .up{color:#6fd6a2}.sl-y .down,.sl-pl .down{color:#ff9c8f}
-.sl-pl{margin-top:4px;font-size:15px;color:var(--text)}.sl-pl b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.sl-pl small{color:var(--muted)}
+.sl-pl{margin-top:4px;font-size:15px;color:var(--text)}.sl-pl b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.sl-pl small{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--muted)}
+@media(max-width:480px){.pos-ov .mact{flex-wrap:wrap}.pos-ov .mact .primary{flex:1 0 100%}}
+.sl-part{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:99px;border:1px solid var(--line2);font-size:11.5px;font-weight:400;color:var(--muted);white-space:nowrap}
 /* Estimation 60 ans */
 .sx-in{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.2fr);gap:34px;align-items:end}
 .sx-big{display:block;margin:4px 0 8px;font-size:clamp(36px,4.4vw,56px);line-height:1.1;font-weight:600;letter-spacing:-1px;color:var(--gold2);font-variant-numeric:tabular-nums}
@@ -5321,7 +5323,9 @@ const FX_MISS="Taux euro / dollar indisponible : vérifie ta connexion et réess
 /* ===== Titres vendus =====
    Une position vendue reste dans S.finance.positions (fusion sûre entre appareils) avec sold:true, sale (montant reçu), soldAt (date)
    et soldFx ({v,d,at}) : taux euro / dollar du jour de la vente, gardé pour que le résultat en euros ne bouge plus.
-   Elle ne compte plus dans les positions, les totaux ni le relevé (livePos). Décocher « Titre vendu » la remet dans les positions. */
+   Elle ne compte plus dans les positions, les totaux ni le relevé (livePos). Décocher « Titre vendu » la remet dans les positions.
+   Vente d'une partie : la position garde le reste et la partie vendue devient une ligne à part avec from (identifiant de la position),
+   part (% vendu) et back ({v,i,cur} : montants retirés, rendus à la position si la vente est annulée). */
 const soldPos=()=>S.finance.positions.filter(p=>p.sold);
 const soldDate=p=>/^\d{4}-\d\d-\d\d$/.test(p.soldAt||'')?p.soldAt:'';
 const soldRate=p=>{const f=fxOk(p.soldFx)||fxInfo();return f?f.v:null;};
@@ -5340,20 +5344,20 @@ async function soldFxFetch(){
 function renderSold(){
   const el=$('#finSold');if(!el)return;
   const ps=soldPos().sort((a,b)=>soldDate(b).localeCompare(soldDate(a))),head=`<div class="ch"><h2>Titres vendus</h2><div class="acts"><button class="btn sm" onclick="editPosition(null,'',true)">+ Vente passée</button></div></div>`;
-  if(!ps.length){el.innerHTML=head+`<div class="empty">Aucun titre vendu pour le moment. Quand tu vends une position, clique sur son nom puis coche « Titre vendu » : elle arrive ici avec ton Profit and Loss réalisé.</div>`;return;}
+  if(!ps.length){el.innerHTML=head+`<div class="empty">Aucun titre vendu pour le moment. Quand tu vends une position, clique sur son nom puis coche « Titre vendu » et choisis si tu as tout vendu ou seulement une partie : la vente arrive ici avec ton Profit and Loss réalisé.</div>`;return;}
   const ok=ps.filter(p=>posInv(p)!==null&&soldEur(p,1)!==null),sum=f=>ok.reduce((a,p)=>a+soldEur(p,f(p)),0),inv=sum(posInv),sale=sum(p=>+p.sale||0),r=ok.length?posRes(sale,inv):null;
   const y=dk().slice(0,4),oy=ok.filter(p=>soldDate(p).startsWith(y)),yr=oy.reduce((a,p)=>a+soldEur(p,(+p.sale||0)-posInv(p)),0),yc=Math.round(yr)>0?'up':Math.round(yr)<0?'down':'';
   const win=ps.filter(p=>(+p.sale||0)>posInv(p)).length,lose=ps.filter(p=>(+p.sale||0)<posInv(p)).length,usdN=ps.some(p=>posCur(p)==='USD');
   el.innerHTML=head+`<div class="pos-sum3"><div><span>Profit and Loss réalisé</span><b class="${r?r.c:''}">${r?r.t:'—'}</b><small class="${r?r.c:''}">${r?r.p:''}</small></div>
-    <div><span>Montant investi</span><b>${r?eur(inv):'—'}</b><small>${ps.length} titre${ps.length>1?'s':''} vendu${ps.length>1?'s':''}</small></div>
+    <div><span>Montant investi</span><b>${r?eur(inv):'—'}</b><small>${ps.length} vente${ps.length>1?'s':''}</small></div>
     <div><span>Montant des ventes</span><b>${r?eur(sale):'—'}</b><small>${win} en gain · ${lose} en perte</small></div></div>
     ${oy.length?`<p class="sl-y">En ${y} : <b class="${yc}">${Math.round(yr)>0?'+':''}${eur(Math.round(yr)===0?0:yr)}</b> réalisés sur ${oy.length} vente${oy.length>1?'s':''}</p>`:''}
     ${ok.length<ps.length?`<p class="sub pos-nt">⚠ ${ps.length-ok.length} vente${ps.length-ok.length>1?'s':''} pas encore comptée${ps.length-ok.length>1?'s':''} dans les totaux : taux euro / dollar indisponible. <button class="btn sm" onclick="soldAsked.clear();soldFxFetch()">Réessayer</button></p>`:''}
     <div class="ptable-wrap"><table class="ptable"><thead><tr><th>Titre</th><th>Compte</th><th>Date de vente</th><th>Montant investi</th><th>Montant de la vente</th><th>Profit and Loss</th></tr></thead><tbody>
     ${ps.map(p=>{const c=posCur(p),i=posInv(p),v=+p.sale||0,x=i!==null?posRes(v,i,c):null,e=c==='USD'&&i!==null?soldEur(p,v-i):null,d=soldDate(p)?fmtDate(p.soldAt,{day:'numeric',month:'short',year:'numeric'}):'—';
-      return `<tr class="pr"><td class="pn"><button class="pn-b" title="Modifier la vente" onclick="editPosition('${p.id}')">${esc(p.name)}</button><small class="pacct">${esc(catOf(p.acct).l)} · vendu le ${d}</small></td><td class="p-ac"><span class="chip" style="--c:${catOf(p.acct).c}">${esc(catOf(p.acct).l)}</span></td><td class="p-ac">${d}</td><td data-l="Montant investi">${i!==null?money(i,c):'—'}</td><td data-l="Montant de la vente">${money(v,c)}</td><td class="p-res" data-l="Profit and Loss">${x?`<b class="${x.c}">${x.t}</b><small class="${x.c}">${x.p}</small>${e!==null?`<small class="muted">≈ ${e>=.5?'+':''}${eur(Math.abs(e)<.5?0:e)}</small>`:''}`:'<span class="muted">—</span>'}</td></tr>`;}).join('')}
+      return `<tr class="pr"><td class="pn"><button class="pn-b" title="Modifier la vente" onclick="editPosition('${p.id}')">${esc(p.name)}</button>${p.from?`<span class="sl-part">Partie vendue${+p.part>0&&+p.part<100?' : '+(+p.part).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %':''}</span>`:''}<small class="pacct">${esc(catOf(p.acct).l)} · vendu le ${d}</small></td><td class="p-ac"><span class="chip" style="--c:${catOf(p.acct).c}">${esc(catOf(p.acct).l)}</span></td><td class="p-ac">${d}</td><td data-l="Montant investi">${i!==null?money(i,c):'—'}</td><td data-l="Montant de la vente">${money(v,c)}</td><td class="p-res" data-l="Profit and Loss">${x?`<b class="${x.c}">${x.t}</b><small class="${x.c}">${x.p}</small>${e!==null?`<small class="muted">≈ ${e>=.5?'+':''}${eur(Math.abs(e)<.5?0:e)}</small>`:''}`:'<span class="muted">—</span>'}</td></tr>`;}).join('')}
     </tbody></table></div>
-    <p class="sub" style="margin-top:10px">Profit and Loss = montant de la vente − montant investi. Les dividendes et les impôts ne sont pas comptés, et les frais seulement s'ils sont dans tes montants. Clique sur un titre pour le modifier, ou décoche « Titre vendu » pour le remettre dans tes positions.${usdN?" Le résultat d'un titre en dollars est calculé en dollars, puis converti en euros au taux du jour de la vente (ou au dernier taux connu s'il n'a pas pu être chargé) : l'effet du changement de l'euro et du dollar depuis l'achat n'est pas compté.":''}</p>`;
+    <p class="sub" style="margin-top:10px">Profit and Loss = montant de la vente − montant investi. Les dividendes et les impôts ne sont pas comptés, et les frais seulement s'ils sont dans tes montants. Clique sur un titre pour le modifier, ou décoche « Titre vendu » pour le remettre dans tes positions (une partie vendue est rendue à sa position).${usdN?" Le résultat d'un titre en dollars est calculé en dollars, puis converti en euros au taux du jour de la vente (ou au dernier taux connu s'il n'a pas pu être chargé) : l'effet du changement de l'euro et du dollar depuis l'achat n'est pas compté.":''}</p>`;
   soldFxFetch();
 }
 /* Fenêtre d'une position (ou d'un titre vendu). sell = ouvrir directement sur une vente passée à ajouter */
@@ -5361,15 +5365,17 @@ function editPosition(id,acct,sell){
   posMigrate();const p=id?S.finance.positions.find(x=>x.id===id):{name:'',acct:acct||(sell?'cto':'pea'),sold:!!sell};if(!p)return;
   /* Ancienne position pas encore convertie (taux inconnu) : ses deux montants n'ont pas la même devise, on attend le taux */
   if(posOld(p)){toast(FX_MISS);mktFetch(true);return;}
-  const was=!!(id&&p.sold),rate=()=>was&&fxOk(p.soldFx)?p.soldFx.v:fxUsd();
+  const was=!!(id&&p.sold),can=!!(id&&!was),rate=()=>was&&fxOk(p.soldFx)?p.soldFx.v:fxUsd();
   modal({title:was?'Modifier le titre vendu':id?'Modifier la position':sell?'Ajouter une vente passée':'Nouvelle position',fields:[
       {key:'name',label:'Nom',value:p.name,placeholder:'Ex : MSCI World, ASML, Bitcoin'},
       {key:'acct',label:'Compte',type:'select',value:p.acct,options:S.finance.cats.map(c=>[c.k,c.l])},
       {key:'cur',label:'Devise de tous les montants',type:'select',value:posCur(p),options:[['EUR','Euro (€)'],['USD','Dollar ($)']]},
       {key:'value',label:'Valeur actuelle',value:id?amountTxt(posRaw(p)):'',placeholder:'Ex : 4 250'},
       {key:'inv',label:'Montant investi',value:amountTxt(posInv(p)),placeholder:'Ex : 3 800'},
-      {key:'sold',label:'',type:'checks',value:p.sold?['1']:[],options:[['1',"Titre vendu (j'ai tout vendu)"]]},
-      {key:'sale',label:'Montant total reçu de la vente',value:was?amountTxt(+p.sale)||'0':'',placeholder:'Ex : 4 250'},
+      {key:'sold',label:'',type:'checks',value:p.sold?['1']:[],options:[['1','Titre vendu']]},
+      {key:'how',label:'Combien as-tu vendu ?',type:'select',value:'all',options:[['all','Toute la position'],['part','Une partie seulement']]},
+      {key:'sale',label:'Montant reçu de la vente',value:was?amountTxt(+p.sale)||'0':'',placeholder:'Ex : 4 250'},
+      {key:'pinv',label:'Montant investi dans la partie vendue (calculé, modifiable)',value:''},
       {key:'soldAt',label:'Date de la vente',type:'date',value:soldDate(p)||dk()},
       {key:'pl',label:'Profit and Loss réalisé',type:'html',html:'<div id="f_pl" class="sl-pl" aria-live="polite"></div>'}],
     onSave:v=>{if(!v.name){toast('Indique un nom.');return false;}
@@ -5379,28 +5385,54 @@ function editPosition(id,acct,sell){
       if(sold&&sale===null){toast("Indique le montant reçu de la vente (0 si le titre ne valait plus rien).");return false;}
       if(sold&&(!/^\d{4}-\d\d-\d\d$/.test(v.soldAt)||v.soldAt>dk())){toast("Choisis la date d'aujourd'hui ou une date passée.");return false;}
       if(c==='USD'&&!rate()&&!(id&&posCur(p)==='USD')){toast(FX_MISS);mktFetch(true);return false;}
-      const o={name:v.name,acct:v.acct,value:val||0,inv:inv||null,cur:c};
+      const o={name:v.name,acct:v.acct,value:val||0,inv:inv||null,cur:c},r2=x=>Math.round(x*100)/100;
+      const done=m=>{fxKeep();S.finance.posUpdated=dk();S.finance.posTs=Date.now();save();renderFinance();toast(m);};
+      /* Vente d'une partie : la partie vendue part dans « Titres vendus », la position garde le reste */
+      if(sold&&can&&v.how==='part'){
+        const pi=amountIn(v.pinv);
+        if(Number.isNaN(pi)){toast('Montant non compris. Exemple : 1 250,50');return false;}
+        if(!val){toast('Indique la valeur actuelle de la position, juste avant la vente.');return false;}
+        if(!sale||sale>=val){toast(sale?'Le montant reçu doit être plus petit que la valeur avant la vente. Mets cette valeur à jour ou choisis « Toute la position ».':'Indique le montant reçu pour la partie vendue.');return false;}
+        if(!pi||pi>=inv){toast('Le montant investi de la partie vendue doit être plus petit que le montant investi total.');return false;}
+        const n={id:uid(),...o,value:sale,inv:pi,sold:true,sale,soldAt:v.soldAt,from:p.id,part:Math.round(sale/val*1000)/10,back:{v:sale,i:pi,cur:c}};
+        if(c==='USD'&&fxInfo())n.soldFx=fxInfo();
+        Object.assign(p,o,{value:r2(val-sale),inv:r2(inv-pi)});delete p.invCur;S.finance.positions.push(n);
+        done(`Vente enregistrée : ${posRes(sale,pi,c).t} de Profit and Loss. Il te reste ${money(p.value,c)}.`);return;}
+      /* Annulation d'une vente partielle : les montants retirés sont rendus à la position, si elle existe encore */
+      if(was&&!sold&&p.from){
+        const b=p.back||{},m=livePos().find(x=>x.id===p.from),fx=fxUsd(),conv=x=>posCur(m)===b.cur?x:posCur(m)==='USD'?x*fx:x/fx;
+        if(m&&+b.v>0&&(posCur(m)===b.cur||fx)){m.value=r2(posRaw(m)+conv(+b.v));m.inv=r2((posInv(m)||0)+conv(+b.i||0));
+          S.finance.positions=S.finance.positions.filter(x=>x.id!==p.id);done(`Vente annulée : les montants sont revenus dans « ${m.name} ». Vérifie sa valeur actuelle.`);return;}}
       if(sold){Object.assign(o,{sold:true,sale,soldAt:v.soldAt});
         /* Le taux déjà gardé reste valable si la date n'a pas changé ; sinon dernier taux connu, en attendant celui du jour de la vente */
         if(c==='USD'&&!(was&&fxOk(p.soldFx)&&p.soldAt===v.soldAt)){const f=fxInfo();if(f)o.soldFx=f;}}
       const t=id?Object.assign(p,o):{id:uid(),...o};delete t.invCur;
-      if(!sold)['sold','sale','soldAt','soldFx'].forEach(k=>delete t[k]);else if(c!=='USD')delete t.soldFx;
+      if(!sold)['sold','sale','soldAt','soldFx','from','part','back'].forEach(k=>delete t[k]);else if(c!=='USD')delete t.soldFx;
       if(!id)S.finance.positions.push(t);
       fxKeep();S.finance.posUpdated=dk();S.finance.posTs=Date.now();save();renderFinance();
       if(sold&&!was)toast(`Vente enregistrée : ${posRes(sale,inv,c).t} de Profit and Loss`);else if(was&&!sold)toast('Titre remis dans tes positions. Vérifie sa valeur actuelle.');},
     onDelete:id?()=>{S.finance.positions=S.finance.positions.filter(x=>x.id!==id);save();renderFinance();}:null});
   const ov=[...document.querySelectorAll('.overlay')].pop(),$f=k=>ov.querySelector('#f_'+k),s=$f('cur'),ck=ov.querySelector('#f_sold input'),box=k=>$f(k).closest('label,.flabel');let c0=s.value;
   /* Champs de vente affichés seulement si « Titre vendu » est coché, avec le résultat calculé en direct */
-  const paint=()=>{const on=ck.checked;box('value').style.display=on?'none':'';['sale','soldAt','pl'].forEach(k=>box(k).style.display=on?'':'none');
+  ov.classList.add('pos-ov');let own=false; // montant investi de la partie vendue corrigé à la main
+  const name=(k,t)=>{box(k).firstChild.nodeValue=t;},num=k=>{const x=amountIn($f(k).value);return Number.isNaN(x)?null:x;};
+  const paint=()=>{const on=ck.checked,part=on&&can&&$f('how').value==='part',show=(k,b)=>{box(k).style.display=b?'':'none';};
+    show('value',!on||part);['sale','soldAt','pl'].forEach(k=>show(k,on));show('how',on&&can);show('pinv',part);
+    name('value',part?'Valeur totale, juste avant la vente':'Valeur actuelle');name('inv',part?'Montant investi total, avant la vente':'Montant investi');name('sale',part?'Montant reçu pour la partie vendue':'Montant reçu de la vente');
     ov.querySelector('[data-a=save]').textContent=on&&!was?'Enregistrer la vente':'Enregistrer';
-    const i=amountIn($f('inv').value),v=amountIn($f('sale').value),bad=Number.isNaN(i)||Number.isNaN(v)||!i||v===null,r=bad?null:posRes(v,i,s.value);
-    $f('pl').innerHTML=r?`<b class="${r.c}">${r.t}</b> <span class="${r.c}">${r.p}</span>`:'<small>Indique le montant investi et le montant reçu de la vente.</small>';};
-  ck.addEventListener('change',()=>{if(ck.checked&&!$f('sale').value)$f('sale').value=$f('value').value;paint();});
-  ov.addEventListener('input',paint);paint();
+    const val=num('value'),inv=num('inv'),v=num('sale'),fits=val>0&&v>0&&v<val;
+    if(part&&!own)$f('pinv').value=fits&&inv?amountTxt(inv*v/val):'';
+    const i=part?num('pinv'):inv,ok=i&&v!==null&&(!part||(fits&&i<inv)),r=ok?posRes(v,i,s.value):null;
+    $f('pl').innerHTML=r?`<b class="${r.c}">${r.t}</b> <span class="${r.c}">${r.p}</span>${part?`<small>Vendu : ${(v/val*100).toLocaleString('fr-FR',{maximumFractionDigits:1})} % de la position. Il te restera ${money(val-v,s.value)} de valeur et ${money(inv-i,s.value)} investis.</small>`:''}`
+      :`<small>${part&&v>0&&val>0&&v>=val?'Le montant reçu doit être plus petit que la valeur avant la vente.':part&&fits&&inv&&i>=inv?'Le montant investi de la partie vendue doit être plus petit que le total.':part?'Indique la valeur et le montant investi avant la vente, puis le montant reçu.':'Indique le montant investi et le montant reçu de la vente.'}</small>`;};
+  ck.addEventListener('change',()=>{if(ck.checked&&!$f('sale').value&&$f('how').value==='all')$f('sale').value=$f('value').value;paint();});
+  /* Le montant prérempli (vente totale) est vidé quand on choisit une partie, et inversement */
+  $f('how').addEventListener('change',()=>{const a=$f('sale'),w=$f('value').value;if($f('how').value==='part'){if(a.value===w)a.value='';}else if(!a.value)a.value=w;paint();});
+  ov.addEventListener('input',e=>{if(e.target===$f('pinv'))own=$f('pinv').value.trim()!=='';paint();});paint();
   s.addEventListener('change',()=>{
     /* Nouvelle position : les montants sont simplement dans la devise choisie. Existante : ils sont convertis */
     if(!id){c0=s.value;paint();return;}
-    const f=['value','inv','sale'].map($f),a=f.map(x=>amountIn(x.value)),back=m=>{s.value=c0;toast(m);paint();};
+    const f=['value','inv','sale','pinv'].map($f),a=f.map(x=>amountIn(x.value)),back=m=>{s.value=c0;toast(m);paint();};
     if(a.some(Number.isNaN))return back('Montant non compris. Exemple : 1 250,50');
     const r=rate();if(!r){mktFetch(true);return back(FX_MISS);}
     f.forEach((x,i)=>{if(a[i])x.value=amountTxt(s.value==='USD'?a[i]*r:a[i]/r);});c0=s.value;paint();
