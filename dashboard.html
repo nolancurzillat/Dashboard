@@ -5215,18 +5215,19 @@ function editAlloc(){
   ov.addEventListener('input',sum);sum();
 }
 /* ================= Mes jours de liberté =================
-   Jours par an que le patrimoine pourrait payer = 365 × patrimoine ÷ patrimoine cible (la cible paie l'année entière).
-   Un jour de dépenses = cible × taux de retrait ÷ 365. Tout vient des réglages et du dernier relevé, rien n'est enregistré ici */
+   Jours par an que le patrimoine pourrait payer = (patrimoine × taux de retrait) ÷ (dépenses mensuelles visées × 12 ÷ 365).
+   Le patrimoine cible choisi dans les réglages (targetAmount) n'entre PAS dans ce calcul (demande de Nolan) : ici, target est le
+   patrimoine qui paierait 365 jours de dépenses. Tout vient des réglages et du dernier relevé, rien n'est enregistré ici */
 const FREE_STEPS=[[7,'1 semaine','🌱'],[30,'1 mois','☕'],[90,'3 mois','🏖️'],[182,'6 mois','⛰️'],[365,"Toute l'année",'🏝️']];
 const FREE_MONTHS=[['Janvier',31],['Février',28],['Mars',31],['Avril',30],['Mai',31],['Juin',30],['Juillet',31],['Août',31],['Septembre',30],['Octobre',31],['Novembre',30],['Décembre',31]];
 const freeDays=(v,target)=>Math.max(0,Math.min(365,v/target*365));
 const freeDate=n=>{let i=0;while(i<11&&n>FREE_MONTHS[i][1]){n-=FREE_MONTHS[i][1];i++;}return `${n===1?'1er':n} ${FREE_MONTHS[i][0].toLowerCase()}`;};
 function renderFree(){
-  const el=$('#finFree');if(!el)return;const f=S.finance,{target,cur}=finStats(),head=`<div class="ch"><h2>Mes jours de liberté</h2><div class="acts"><button class="btn sm" onclick="finSettings()">Réglages</button></div></div>`;
-  if(!(target>0)||!Number.isFinite(target)){el.innerHTML=head+`<div class="empty">Choisis d'abord tes dépenses mensuelles ou ton patrimoine cible dans les réglages.</div>`;return;}
-  const exact=freeDays(cur,target),n=Math.floor(exact+1e-9),part=n<365?exact-n:0,one=target/365,miss=Math.max(0,one*(n+1)-cur),cost=target*(+f.rate||4)/100/365;
+  const el=$('#finFree');if(!el)return;const f=S.finance,cur=curWealth().v,month=+f.monthly||0,rt=+f.rate||4,target=month*12/(rt/100),head=`<div class="ch"><h2>Mes jours de liberté</h2><div class="acts"><button class="btn sm" onclick="finSettings()">Réglages</button></div></div>`;
+  if(!(target>0)||!Number.isFinite(target)){el.innerHTML=head+`<div class="empty">Indique d'abord tes dépenses mensuelles visées dans les réglages.</div>`;return;}
+  const exact=freeDays(cur,target),n=Math.floor(exact+1e-9),part=n<365?exact-n:0,one=target/365,miss=Math.max(0,one*(n+1)-cur),cost=month*12/365;
   const eu=x=>x<100?x.toLocaleString('fr-FR',{style:'currency',currency:S.settings.currency||'EUR'}):eur(x),pl=k=>`${k} jour${k>1?'s':''}`;
-  /* Comparaison avec le relevé d'avant, calculée avec la cible d'aujourd'hui */
+  /* Comparaison avec le relevé d'avant, calculée avec les dépenses et le taux d'aujourd'hui */
   const h=f.history,prev=h.length>1?h[h.length-2]:null,diff=prev?exact-freeDays(prev.value,target):0,d1=Math.round(Math.abs(diff)*10)/10;
   const when=d=>{const r=project(cur,target*d/365,f.sim.save,f.sim.ret);return r.months==null?'dans plus de 50 ans':'vers '+addDays(new Date(),r.months*30.44).toLocaleDateString('fr-FR',{month:'short',year:'numeric'});};
   let k=0;const cal=FREE_MONTHS.map(([m,len])=>{const a=k;k+=len;const on=Math.max(0,Math.min(len,n-a));
@@ -5240,7 +5241,7 @@ function renderFree(){
     <div class="fr-cal" role="img" aria-label="${pl(n)} sur 365 payés par ton patrimoine">${cal}</div>
     <h3 class="fr-h">Mes paliers</h3><div class="fr-steps">${steps}</div>
     ${bars.length?`<h3 class="fr-h">Mes jours de liberté, relevé après relevé</h3><div class="fr-bars">${bars.map((b,i)=>`<div class="${i===bars.length-1?'end':''}" title="${fmtDate(b.d)} : ${b.v.toLocaleString('fr-FR',{maximumFractionDigits:1})}"><b>${Math.floor(b.v+1e-9)}</b><span><i style="height:${Math.max(2,b.v/mx*100)}%"></i></span><small>${new Date(b.d+'T12:00').toLocaleDateString('fr-FR',{month:'2-digit',year:'2-digit'})}</small></div>`).join('')}</div>`:''}
-    <p class="sub fr-n">Calcul : 365 × ton patrimoine (${eur(cur)}) ÷ ton patrimoine cible (${eur(target)}), avec un taux de retrait de ${(+f.rate||4).toLocaleString('fr-FR')} % par an. Les dates suivent l'épargne et le rendement de ton simulateur (dans « Plus de chiffres »). Impôts et inflation non comptés : c'est un repère, pas une garantie.</p>`;
+    <p class="sub fr-n">Calcul : tes dépenses visées sont de ${eur(month)} par mois, soit ${eu(cost)} par jour. Retirer ${rt.toLocaleString('fr-FR')} % de ton patrimoine (${eur(cur)}) donnerait ${eur(cur*rt/100)} par an, soit ${exact>=365?'au moins 365':exact.toLocaleString('fr-FR',{maximumFractionDigits:1})} jours de dépenses. Pour payer toute l'année, il faudrait ${eur(target)}.${f.targetAmount>0?` Le patrimoine cible que tu as choisi (${eur(f.targetAmount)}) n'est pas utilisé ici.`:''} Les dates suivent l'épargne et le rendement de ton simulateur (dans « Plus de chiffres »). Impôts et inflation non comptés : c'est un repère, pas une garantie.</p>`;
 }
 
 /* ================= Ce que tu peux t'offrir ================= */
