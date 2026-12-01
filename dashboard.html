@@ -1249,6 +1249,9 @@ details.nums[open]>summary .ar{transform:rotate(180deg)}
 .ms-parts{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;color:rgba(255,255,255,.85)}.ms-parts small{color:var(--muted)}
 /* Détail de la note du mois */
 .cal-sum .ms-det{grid-column:1/-1;overflow-wrap:anywhere}.cal-sum .ms-det,.cal-sum .ms-card{scroll-margin-top:120px}
+.cal-sum .ms-card{cursor:pointer;transition:border-color .2s}.cal-sum .ms-card:hover{border-color:var(--c)}.cal-sum .ms-card:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.ms-more{flex:none;margin-left:auto;padding:7px 14px;border-radius:99px;border:1px solid var(--line2);font-size:13px;color:rgba(255,255,255,.85)}
+@media(max-width:700px){.cal-sum .ms-card{flex-wrap:wrap}.cal-sum .ms-card .ms-r{flex:1 1 150px}.ms-more{width:100%;margin:0;text-align:center}}
 .ms-dh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}.ms-det h3{font-size:21px;font-weight:600}
 .ms-diff{font-size:13px;padding:4px 11px;border-radius:99px;border:1px solid var(--line2);color:var(--muted)}.ms-diff.up{color:#7fdcab;border-color:rgba(67,185,127,.45)}.ms-diff.dn{color:#ffab9f;border-color:rgba(229,105,92,.45)}
 .ms-lead{margin:8px 0 16px;font-size:16px;line-height:1.55;color:rgba(255,255,255,.85)}
@@ -3449,6 +3452,7 @@ function paintBackup(){
 /* ================= Navigation ================= */
 let cur='home';
 function go(v){
+  if(v!=='calendar')msOpen=false;
   cur=v;closeDrawer();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   const tabOf={goal:'goals',skill:'skills'}[v]||v;
@@ -4684,7 +4688,10 @@ function noteStudy(){
       s.manualMin=(s.manualMin||0)+min;logSkillMinutes(s,v.date,min);xpPop(min,s.name);save();if(cur==='calendar')renderCalendar();}});
 }
 /* Ouvre le détail de la note du mois en cours (bouton de l'accueil, bouton de l'assistant) */
-function openNote(){calView='month';calMonth=0;calDay=dk();go('calendar');setTimeout(()=>{const e=$('#calSum .ms-card, #calSum .ms-det');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},60);}
+/* Le détail reste fermé : il ne s'ouvre qu'en appuyant sur la note, et se referme en quittant le calendrier (go) */
+let msOpen=false;
+function toggleNoteDetail(){msOpen=!msOpen;renderCalendar();const e=$('#calSum .ms-card');if(e)e.focus({preventScroll:true});}
+function openNote(){msOpen=true;calView='month';calMonth=0;calDay=dk();go('calendar');setTimeout(()=>{const e=$('#calSum .ms-card, #calSum .ms-det');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},60);}
 /* Pastille de l'accueil : note du mois et ce qui coûte le plus de points */
 function paintNotePill(){
   const b=$('#hnote');if(!b)return;const n=new Date();let ms;try{ms=monthScore(n.getFullYear(),n.getMonth());}catch(e){b.style.display='none';return;}
@@ -4738,8 +4745,9 @@ function renderCalendar(){
   const hab=days.reduce((s,x)=>s+x.a.habit.length,0),sec=days.reduce((s,x)=>s+x.a.space.reduce((a,[,v])=>a+v,0),0),stg=days.reduce((s,x)=>s+x.a.skill.length+x.a.goal.length,0);
   const pastDays=days.filter(x=>x.dt<=todayD).length||nd;
   const MS=monthScore(y,m);
-  const scoreCard=MS.score!==undefined?`<div class="cs ms-card" style="--c:${scoreColor(MS.score)}" title="${esc(MS.parts.filter(p=>p.pts!==null).map(p=>`${p.l} : ${n1(p.pts)}/${n1(p.max)} (${p.txt})`).join('\n'))}">${scoreRing(MS.score,96,9)}<div class="ms-r"><div class="ms-w">${scoreWord(MS.score)}${MS.current?' <small>(mois en cours)</small>':''}</div><div class="ms-parts">${MS.parts.filter(p=>p.pts!==null).map(p=>`<span title="${esc(p.txt)}">${p.ic} ${n1(p.pts)}<small>/${n1(p.max)}</small></span>`).join('')}</div></div></div>`:'';
-  $('#calSum').innerHTML=scoreCard+msDetail(y,m,MS)+[['🔥',`${active} jour${active>1?'s':''} actif${active>1?'s':''}`,active/pastDays,'#f2cd78'],['🎯',pt?`${Math.round(pd/pt*100)} % d'objectifs du jour`:'Aucun objectif du jour',pt?pd/pt:0,'#f2cd78'],['⏱',`${fmtDur(sec)} en sessions`,Math.min(1,sec/(40*3600)),'#5aa2e6'],['📘',`${stg} étape${stg>1?'s':''} franchie${stg>1?'s':''}`,Math.min(1,stg/8),'#a77be0']]
+  const msBtn=`role="button" tabindex="0" aria-expanded="${msOpen}" onclick="toggleNoteDetail()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleNoteDetail();}"`,msMore=`<div class="ms-more">${msOpen?'Masquer le détail ▴':'Voir le détail ▾'}</div>`;
+  const scoreCard=MS.score===undefined?(MS.empty&&MS.current?`<div class="cs ms-card" style="--c:#8d97a6" ${msBtn}><div class="sring empty" style="width:72px;height:72px"><div class="sring-v"><b>—</b></div></div><div class="ms-r"><div class="ms-w">Note du mois</div><div class="ms-parts">Pas encore commencée</div></div>${msMore}</div>`:''):MS.score!==undefined?`<div class="cs ms-card" ${msBtn} style="--c:${scoreColor(MS.score)}" title="${esc(MS.parts.filter(p=>p.pts!==null).map(p=>`${p.l} : ${n1(p.pts)}/${n1(p.max)} (${p.txt})`).join('\n'))}">${scoreRing(MS.score,96,9)}<div class="ms-r"><div class="ms-w">${scoreWord(MS.score)}${MS.current?' <small>(mois en cours)</small>':''}</div><div class="ms-parts">${MS.parts.filter(p=>p.pts!==null).map(p=>`<span title="${esc(p.txt)}">${p.ic} ${n1(p.pts)}<small>/${n1(p.max)}</small></span>`).join('')}</div></div>${msMore}</div>`:'';
+  $('#calSum').innerHTML=scoreCard+(msOpen?msDetail(y,m,MS):'')+[['🔥',`${active} jour${active>1?'s':''} actif${active>1?'s':''}`,active/pastDays,'#f2cd78'],['🎯',pt?`${Math.round(pd/pt*100)} % d'objectifs du jour`:'Aucun objectif du jour',pt?pd/pt:0,'#f2cd78'],['⏱',`${fmtDur(sec)} en sessions`,Math.min(1,sec/(40*3600)),'#5aa2e6'],['📘',`${stg} étape${stg>1?'s':''} franchie${stg>1?'s':''}`,Math.min(1,stg/8),'#a77be0']]
     .map(([ic,l,p,c])=>`<div class="cs" style="--c:${c}"><span>${ic}</span><b>${l}</b><div class="thin"><i style="width:${Math.round(p*100)}%"></i></div></div>`).join('');
   $('#calFilters').innerHTML=CAL_KINDS.map(([k,ic,l,c])=>`<button class="fchip ${calOff.has(k)?'':'on'}" style="--c:${c}" onclick="calOff.has('${k}')?calOff.delete('${k}'):calOff.add('${k}');renderCalendar()">${ic} ${l}</button>`).join('');
   const show=k=>!calOff.has(k);
