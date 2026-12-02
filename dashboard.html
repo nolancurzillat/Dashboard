@@ -187,6 +187,11 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .hprio.alldone .prow{padding:6px 0}
 .hprio.alldone .prow .check{width:24px;height:24px}
 .hprio .pnum{line-height:1}
+/* Fenêtre « va dormir » */
+.sleep-box{max-width:420px;text-align:center;background:linear-gradient(180deg,#141b3d,#0b1027);border-color:rgba(242,205,120,.25)}
+.sleep-box .sleep-moon{font-size:46px;line-height:1;margin:4px 0 10px;filter:drop-shadow(0 0 18px rgba(242,205,120,.45))}
+.sleep-box h3{font-size:26px;margin:6px 0 10px}
+.sleep-box .mact{justify-content:center;flex-wrap:wrap}
 .hero .hmain .hleft{justify-content:safe center}
 /* Écran peu haut : la carte se réduit à la place disponible et sa liste défile, au lieu d'être coupée en bas */
 @media(min-width:1001px){
@@ -3236,7 +3241,7 @@ function defaults(){
       {id:uid(),name:'Apprentissage',icon:'💻',items:[],focus:50,target:''},
       {id:uid(),name:'Investissement',icon:'📈',items:[la],focus:25,target:''}
     ],
-    reminders:{habits:{on:false,time:'20:00'},evening:{on:false,time:'21:00'},weekly:{on:false,day:0,time:'18:00'},focus:{on:true},monthly:{on:false,day:1,time:'19:00'},water:{on:true,from:'08:00',to:'22:00'},phone:{morning:{on:true,time:'08:00'},habits:{on:true,time:'20:00'},monthly:{on:true,day:1,time:'19:00'}}},
+    reminders:{habits:{on:false,time:'20:00'},evening:{on:false,time:'21:00'},weekly:{on:false,day:0,time:'18:00'},focus:{on:true},monthly:{on:false,day:1,time:'19:00'},water:{on:true,from:'08:00',to:'22:00'},sleep:{on:true,time:'00:00'},phone:{morning:{on:true,time:'08:00'},habits:{on:true,time:'20:00'},monthly:{on:true,day:1,time:'19:00'}}},
     spaces:[
       {id:'sp-fin',name:'Finance',sub:'Analyser, investir, suivre',cover:'lib:chart',items:[{kind:'site',target:'https://the-analytics.fr'}],focus:0,target:''},
       {id:'sp-tech',name:'Étude Tech',sub:'Apprendre et construire',cover:'lib:falcon',items:[],focus:50,target:''},
@@ -3249,7 +3254,7 @@ function load(){
   const d=defaults();
   try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);
     const S={...d,...o,settings:{...d.settings,...(o.settings||{})},finance:{...d.finance,...(o.finance||{}),sim:{...d.finance.sim,...((o.finance||{}).sim||{})}}};
-    const rm=o.reminders||{};S.reminders={habits:{...d.reminders.habits,...(rm.habits||{})},evening:{...d.reminders.evening,...(rm.evening||{})},weekly:{...d.reminders.weekly,...(rm.weekly||{})},focus:{...d.reminders.focus,...(rm.focus||{})},water:{...d.reminders.water,...(rm.water||{})},phone:{...d.reminders.phone,...(rm.phone||{})}};
+    const rm=o.reminders||{};S.reminders={habits:{...d.reminders.habits,...(rm.habits||{})},evening:{...d.reminders.evening,...(rm.evening||{})},weekly:{...d.reminders.weekly,...(rm.weekly||{})},focus:{...d.reminders.focus,...(rm.focus||{})},water:{...d.reminders.water,...(rm.water||{})},sleep:{...d.reminders.sleep,...(rm.sleep||{})},phone:{...d.reminders.phone,...(rm.phone||{})}};
     for(const k of ['goals','habits','wins','skills','challenges','letters','launcher','modes','quotes','dreams','tasks','lifeGoals'])if(!Array.isArray(S[k]))S[k]=d[k];
     S.lifeGoals=S.lifeGoals.filter(g=>g&&g.id&&typeof g.t==='string');
     if(!Array.isArray(S.collections))S.collections=seedCollections();
@@ -3568,15 +3573,41 @@ function renderHome(){
   renderBanners();renderPriorities();renderTasks();renderBg(false);renderSpaces();
   if(drawerOpen())renderDrawer();
 }
+/* ===== Rappel pour aller dormir =====
+   À l'heure choisie (minuit par défaut) : notification Windows programmée (module Windows, même appli fermée),
+   et, si le Dashboard est ouvert, une petite fenêtre une seule fois par nuit + un bandeau sur l'accueil jusqu'à 5 h du matin. */
+const SLEEP_END=5*60;  // la « nuit » s'arrête à 5 h
+function sleepMin(){const t=String((S.reminders.sleep||{}).time||'00:00').split(':');return (+t[0]||0)*60+(+t[1]||0);}
+function sleepLabel(){const m=sleepMin();return m===0?'minuit':`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`.replace(' h 00',' h');}
+function sleepNow(){const s=S.reminders.sleep;if(!s||!s.on)return false;const n=new Date(),m=n.getHours()*60+n.getMinutes(),t=sleepMin();
+  return t>=SLEEP_END?(m>=t||m<SLEEP_END):(m>=t&&m<SLEEP_END);}
+/* Une seule fenêtre par nuit : la nuit porte la date de la veille quand on est après minuit */
+function sleepNight(){const n=new Date();if(n.getHours()*60+n.getMinutes()<SLEEP_END)n.setDate(n.getDate()-1);return dk(n);}
+function sleepNudge(force){
+  if(!sleepNow()&&!force)return;
+  let seen='';try{seen=localStorage.getItem('dash_sleep_seen')||'';}catch(e){}
+  if(!force&&(seen===sleepNight()||document.querySelector('.sleep-ov')||anyOverlay()))return;
+  try{localStorage.setItem('dash_sleep_seen',sleepNight());}catch(e){}
+  const ov=document.createElement('div');ov.className='overlay sleep-ov';
+  ov.innerHTML=`<div class="modal sleep-box"><div class="sleep-moon">🌙</div><div class="eyebrow">Il est ${sleepLabel()} passé</div><h3>Va dormir, ${esc(S.settings.name||'')}</h3>
+    <p class="muted">Tes objectifs de demain ont besoin d'un esprit reposé. Ferme l'écran, le reste attendra demain.</p>
+    <div class="mact"><button class="btn ghost" data-a="later">Encore 10 minutes</button><button class="btn primary" data-a="ok">J'y vais</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.remove();});
+  ov.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;ov.remove();
+    if(a==='ok')toast('Bonne nuit 🌙');
+    else{toast('D\'accord, je te le redis dans 10 minutes.');setTimeout(()=>{if(sleepNow())sleepNudge(true);},10*60*1000);}});
+}
 function renderBanners(){
   const d=today(),h=new Date().getHours(),b=[],lr=lettersReady();
   if(lr.length)b.push(`<button class="banner gold" onclick="openLetter('${lr[0].id}')">✉ Une lettre de toi t'attend</button>`);
   else if(yearLetterDue())b.push(`<button class="banner" onclick="editLetter(true)">✍ Écrire ma lettre de l'année ${new Date().getFullYear()}</button>`);
-  if(!d.morningDone)b.push(`<button class="banner" onclick="openMorning()">☀ Démarrer ma journée</button>`);
+  if(!d.morningDone&&!sleepNow())b.push(`<button class="banner" onclick="openMorning()">☀ Démarrer ma journée</button>`);
   /* Récap de la semaine : dimanche et lundi, tant qu'il n'a pas été vu ; bilan de l'année : du 20 décembre au 15 janvier */
   {const n=new Date(),wd=n.getDay(),wk=dk(weekRange(0)[0]);if((wd===0||wd===1)&&S.settings.weekRecapSeen!==wk)b.push(`<button class="banner gold" onclick="openWeekRecap()">✨ Ton récap de la semaine</button>`);
    const ry=n.getMonth()===11?n.getFullYear():n.getFullYear()-1;if(((n.getMonth()===11&&n.getDate()>=20)||(n.getMonth()===0&&n.getDate()<=15))&&S.settings.yearRecapSeen!==String(ry))b.push(`<button class="banner gold" onclick="openYearRecap(${ry})">🎆 Ton année ${ry}</button>`);}
   if(new Date().getDate()>=(S.reminders.monthly.day||1)&&!statementThisMonth())b.push(`<button class="banner" onclick="updateWealth()">📊 Relevé de patrimoine du mois</button>`);
+  if(sleepNow())b.unshift(`<button class="banner gold" onclick="sleepNudge(true)">🌙 Il est ${sleepLabel()} passé : va dormir</button>`);
   if(BK.state==='perm')b.push(`<button class="banner warn" onclick="bkReauth()">⚠ Réactiver la sauvegarde automatique</button>`);
   else if(!helperOn()&&!(cloudOn()&&clLogged())&&(BK.state==='off'||BK.state==='err'))b.push(`<button class="banner warn" onclick="go('settings')">💾 Protéger mes données</button>`);
   $('#hbanners').innerHTML=b.join('');
@@ -6998,6 +7029,7 @@ function renderSettings(){
     <div class="rem"><label><input type="checkbox" id="r_h" ${r.habits.on?'checked':''}> Rappel des habitudes, chaque jour à</label><input type="time" id="r_ht" value="${r.habits.time}"></div>
     <div class="rem w"><label><input type="checkbox" id="r_m" ${S.reminders.monthly.on?'checked':''}> Relevé de patrimoine, chaque mois le</label><select id="r_md">${[...Array(28)].map((_,i)=>`<option value="${i+1}"${+S.reminders.monthly.day===i+1?' selected':''}>${i+1}</option>`).join('')}</select><input type="time" id="r_mt" value="${S.reminders.monthly.time}"></div>
     <div class="rem"><label><input type="checkbox" id="r_f" ${r.focus.on?'checked':''}> Notification à la fin d'une session de focus</label><span></span></div>
+    <div class="rem"><label><input type="checkbox" id="r_sl" ${r.sleep.on?'checked':''}> 🌙 Rappel pour aller dormir, chaque nuit à</label><input type="time" id="r_slt" value="${r.sleep.time}"></div>
     <div class="rem"><label><input type="checkbox" id="r_wa" ${r.water.on?'checked':''}> 💧 Boire de l'eau : un rappel toutes les 15 min, tant que l'ordinateur est allumé</label><span></span></div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" onclick="saveReminders()">Enregistrer les rappels</button><button class="btn ghost" onclick="notify('Dashboard','Les notifications fonctionnent.','')" ${hOn?'':'disabled'}>Tester une notification</button></div>
     <p class="sub" style="margin-top:10px">Les rappels arrivent même quand le Dashboard est fermé. Un clic sur la notification ouvre le Dashboard.</p></section>
@@ -7021,7 +7053,7 @@ function saveReminders(){
   /* Revues du soir et de la semaine retirées (Nolan ne les fait pas) : leurs rappels restent toujours coupés */
   r.habits={on:$('#r_h').checked,time:$('#r_ht').value||'20:00'};r.evening={on:false,time:r.evening.time||'21:00'};
   r.weekly={on:false,day:+r.weekly.day||0,time:r.weekly.time||'18:00'};r.focus={on:$('#r_f').checked};r.monthly={on:$('#r_m').checked,day:+$('#r_md').value,time:$('#r_mt').value||'19:00'};
-  r.water={on:$('#r_wa').checked};save();
+  r.water={on:$('#r_wa').checked};r.sleep={on:$('#r_sl').checked,time:$('#r_slt').value||'00:00'};save();try{localStorage.removeItem('dash_sleep_seen');}catch(e){}
   if(!helperOn()){toast("Rappels enregistrés. Ils fonctionneront une fois le Dashboard installé avec Installer.bat.");return;}
   scheduleReminders('Rappels enregistrés.');
 }
@@ -7033,6 +7065,7 @@ function scheduleReminders(confirm){
     weekly:{on:r.weekly.on,day:r.weekly.day,time:r.weekly.time,title:'Revue de la semaine',text:'Fais le bilan de ta semaine et fixe ton cap pour la prochaine.',view:'weekly'},
     monthly:{on:r.monthly.on,day:r.monthly.day,time:r.monthly.time,title:'Relevé de patrimoine',text:'Une minute pour recopier tes montants Finary et voir ton patrimoine grandir.',view:'finance'},
     water:{on:!!r.water.on},
+    sleep:{on:!!r.sleep.on,time:r.sleep.time||'00:00',title:'🌙 Il est temps de dormir',text:`Il est ${sleepLabel()}. Pose l'écran et va te coucher : ta journée de demain commence maintenant.`,view:''},
     ...(confirm?{confirm}:{})});
 }
 function editLauncher(id){
@@ -8286,6 +8319,8 @@ function jInit(){
   /* Le repère contient le début du jeton du module Windows : s'il change (changement de version), les rappels sont reprogrammés avec le nouveau */
   const wMark=HELPER_TOKEN.slice(0,8);let waterSched=false;try{waterSched=localStorage.getItem('dash_water_v2')===wMark;}catch(e){}
   if(helperOn()&&!waterSched){window.__reschedule=true;try{localStorage.setItem('dash_water_v2',wMark);}catch(e){}}
+  /* Nouveau rappel « aller dormir » : on reprogramme une fois les tâches Windows pour l'ajouter */
+  {let sl=false;try{sl=localStorage.getItem('dash_sleep_v1')===wMark;}catch(e){}if(helperOn()&&!sl){window.__reschedule=true;try{localStorage.setItem('dash_sleep_v1',wMark);}catch(e){}}}
   if(window.__reschedule&&helperOn()){window.__reschedule=false;save();try{scheduleReminders();}catch(e){}}
   if(!d.morningDone&&!d.skipped&&(!d.priorities.length||d.planned))openMorning();
   // Chrono resté ouvert : si le Dashboard a été fermé (ou l'ordinateur mis en veille), on compte jusqu'au dernier signe de vie
@@ -8296,6 +8331,8 @@ function jInit(){
     if(now-(S.chrono.beat||0)>=30000){S.chrono.beat=now;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
     paintChrono(false);},1000);
   let lastDay=dk();
+  setTimeout(()=>sleepNudge(false),4000);
+  setInterval(()=>{if(!document.hidden)sleepNudge(false);if(cur==='home'&&!anyOverlay()&&sleepNow()!==!!document.querySelector('#hbanners [onclick^="sleepNudge"]'))renderBanners();},30000);
   setInterval(()=>{homeClock();if(dk()!==lastDay){lastDay=dk();if(!anyOverlay())go(cur);}else if(cur==='home'&&momentNow()!==lastMoment)renderBg(false);},15000);
   setInterval(()=>{if(cur==='home'&&!anyOverlay()&&!drawerOpen())renderBg(true);},10*60*1000); // nouvelle image toutes les 10 minutes
   addEventListener('focus',()=>{if(cur==='home'&&!anyOverlay())renderBanners();});
