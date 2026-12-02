@@ -177,6 +177,26 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .pbar i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.1);transition:.4s}
 .pbar i.on{background:var(--green);box-shadow:0 0 10px var(--green)}
 .winmsg{display:none;margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(67,185,127,.14);border:1px solid rgba(67,185,127,.4);color:#8be0b4;font-weight:600;font-size:14px}
+/* Objectif fait : une seule ligne, texte atténué (le texte complet reste au survol) ; message final compact */
+.prow.done .ptxt>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow.done .ptxt>div:first-child{text-decoration-color:rgba(255,255,255,.35)}
+.prow.done .pnum{color:rgba(67,185,127,.45)}
+#prioWin{flex:none;margin-top:8px;padding:0 2px;background:none;border:0;border-radius:0;color:#8be0b4;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Tout est fait : la carte se resserre (plus de ligne « sert : »), elle reste entière dans l'écran */
+.hprio.alldone .prow .sub{display:none}
+.hprio.alldone .prow{padding:6px 0}
+.hprio.alldone .prow .check{width:24px;height:24px}
+.hprio .pnum{line-height:1}
+.hero .hmain .hleft{justify-content:safe center}
+/* Écran peu haut : la carte se réduit à la place disponible et sa liste défile, au lieu d'être coupée en bas */
+@media(min-width:1001px){
+  .hero .hcards{flex:0 1 auto;min-height:120px;grid-template-rows:minmax(0,1fr)}
+  .hero .hcards>.hprio{display:flex;flex-direction:column;max-height:100%;min-height:0}
+  .hero #prio{overflow-y:auto;min-height:0;scrollbar-width:thin}
+  .hero .hcards>.htasks{max-height:100%;min-height:0}
+  .hero .hcards .tlist{flex:0 1 auto;min-height:0}
+}
+@media(min-width:1001px) and (max-height:960px){.hero .hleft .hquote blockquote{-webkit-line-clamp:2}}
 
 /* ---------- Tiroir des widgets ---------- */
 .drawer{position:fixed;inset:0;z-index:40;pointer-events:none}
@@ -3800,10 +3820,15 @@ function today(){return S.days[dk()]||(S.days[dk()]={priorities:[],review:''});}
 const goalName=id=>{const g=S.goals.find(g=>g.id===id);return g?g.title:'';};
 function renderPriorities(){
   const d=today();
-  $('#prio').innerHTML=d.priorities.length?d.priorities.map((p,i)=>`<div class="prow ${p.done?'done':''}"><button class="check" onclick="togglePrio(${i})">${p.done?'✓':''}</button><div class="ptxt"><div>${esc(p.text)}</div>${p.goal&&goalName(p.goal)?`<div class="sub">sert : ${esc(goalName(p.goal))}</div>`:''}</div><span class="pnum">${i+1}</span></div>`).join('')
+  $('#prio').innerHTML=d.priorities.length?d.priorities.map((p,i)=>`<div class="prow ${p.done?'done':''}"><button class="check" onclick="togglePrio(${i})">${p.done?'✓':''}</button><div class="ptxt"><div title="${esc(p.text)}">${esc(p.text)}</div>${p.goal&&goalName(p.goal)?`<div class="sub">sert : ${esc(goalName(p.goal))}</div>`:''}</div><span class="pnum">${i+1}</span></div>`).join('')
     :`<div class="empty" style="padding:12px">Aucun objectif pour aujourd'hui.<br><button class="btn primary" onclick="openMorning()">Démarrer ma journée</button></div>`;
+  const allDone=d.priorities.length&&d.priorities.every(p=>p.done);
   $('#pbar').innerHTML=d.priorities.map(p=>`<i class="${p.done?'on':''}"></i>`).join('');
-  $('#prioWin').style.display=d.priorities.length&&d.priorities.every(p=>p.done)?'block':'none';
+  /* Tout est fait : une seule ligne compacte remplace la barre, pour que la carte ne grandisse pas (sinon le bas était coupé) */
+  $('#pbar').style.display=allDone?'none':'';
+  $('#prio').closest('.hprio')?.classList.toggle('alldone',!!allDone);
+  $('#prioWin').textContent='✓ Journée gagnée, tout est fait.';
+  $('#prioWin').style.display=allDone?'block':'none';
 }
 /* Mes tâches : une ligne par tâche, cocher la fait disparaître */
 function renderTasks(){
