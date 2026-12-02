@@ -2074,6 +2074,12 @@ body.web:not(.pc) .paste-or{display:none}
 .rte *{font-family:inherit!important;line-height:inherit!important;letter-spacing:normal!important}
 .rte p,.rte div{margin:0 0 .35em}
 .rte ul,.rte ol{margin:.2em 0 .5em 1.4em;white-space:normal}
+/* Tableaux collés : bordures fines, en-tête légèrement teinté ; un tableau trop large défile dans sa case */
+.rte,.whysnip{overflow-x:auto}
+.rte table,.whysnip table{border-collapse:collapse;margin:.5em 0 .8em;white-space:normal;font-size:.95em;line-height:1.45}
+.rte td,.rte th,.whysnip td,.whysnip th{border:1px solid rgba(255,255,255,.2);padding:7px 11px;vertical-align:top;text-align:left;min-width:40px}
+.rte th,.whysnip th{background:rgba(255,255,255,.07);font-weight:700}
+.rte td>:last-child,.rte th>:last-child{margin-bottom:0}
 .rte b,.rte strong{font-weight:700}
 /* Soulignage : trait plus épais quand le texte souligné est en gras */
 .rte u{text-underline-offset:.16em}
@@ -4318,10 +4324,14 @@ function toggleNote(btn,sid,i){const k=sid+'|'+i,box=btn.closest('.stg');if(note
 const autoNote=t=>{if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=Math.max(90,t.scrollHeight+4)+'px';};
 
 /* ===== Texte enrichi : le texte collé garde gras, italique, souligné, couleurs, listes, mais prend toujours la police de l'appli ===== */
-const isHtml=v=>/<\/?(b|i|u|s|br|p|div|span|ul|ol|li)\b/i.test(v||'');
+const isHtml=v=>/<\/?(b|i|u|s|br|p|div|span|ul|ol|li|table|tr|td|th)\b/i.test(v||'');
+/* Tableaux : les balises de tableau sont gardées, avec seulement la fusion de cases (colspan/rowspan, nombres de 1 à 50) et l'alignement */
+const TABLE_TAGS=/^(TABLE|THEAD|TBODY|TFOOT|TR|TD|TH)$/;
+const spanOk=v=>/^\d{1,2}$/.test(String(v||'').trim())&&+v>1&&+v<=50?String(+v):'';
+const alignOk=v=>/^(left|center|right|justify)$/.test(String(v||'').trim())?String(v).trim():'';
 const richHtml=v=>!v?'':isHtml(v)?safeRich(v):esc(v).replace(/\r?\n/g,'<br>');
 /* Ne garde que les balises de mise en forme et quelques propriétés de style (jamais de script, lien ou attribut) */
-const RTE_OK=/^(B|I|U|S|BR|P|DIV|UL|OL|LI|SPAN|STRONG|EM)$/,STYLE_OK=['color','background-color','font-weight','font-style','text-decoration','font-size'];
+const RTE_OK=/^(B|I|U|S|BR|P|DIV|UL|OL|LI|SPAN|STRONG|EM|TABLE|THEAD|TBODY|TFOOT|TR|TD|TH)$/,STYLE_OK=['color','background-color','font-weight','font-style','text-decoration','font-size','text-align'];
 /* Taille copiée : gardée en pixels (bornée), sauf si elle est proche de la taille normale du texte (on laisse alors la taille de l'appli) */
 function pasteSize(st,n){
   let px=null;const fs=String((st&&st.fontSize)||'');
@@ -4335,11 +4345,12 @@ function safeRich(v){
   const doc=new DOMParser().parseFromString(v,'text/html');
   [...doc.body.querySelectorAll('*')].reverse().forEach(el=>{
     if(!RTE_OK.test(el.tagName)){if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|SVG|MATH|TEMPLATE)$/.test(el.tagName))el.remove();else el.replaceWith(...el.childNodes);return;}
-    const keep=STYLE_OK.map(p=>{const x=el.style.getPropertyValue(p);if(p==='font-size')return /^\d{1,2}px$/.test(x)?`${p}:${Math.max(10,Math.min(36,parseInt(x)))}px`:'';return x&&!/url|expression/i.test(x)?`${p}:${x}`:'';}).filter(Boolean).join(';');
-    [...el.attributes].forEach(a=>el.removeAttribute(a.name));if(keep)el.setAttribute('style',keep);});
+    const keep=STYLE_OK.map(p=>{const x=el.style.getPropertyValue(p);if(p==='font-size')return /^\d{1,2}px$/.test(x)?`${p}:${Math.max(10,Math.min(36,parseInt(x)))}px`:'';if(p==='text-align')return alignOk(x)?`${p}:${alignOk(x)}`:'';return x&&!/url|expression/i.test(x)?`${p}:${x}`:'';}).filter(Boolean).join(';');
+    const sp=/^(TD|TH)$/.test(el.tagName)?['colspan','rowspan'].map(a=>[a,spanOk(el.getAttribute(a))]).filter(x=>x[1]):[];
+    [...el.attributes].forEach(a=>el.removeAttribute(a.name));if(keep)el.setAttribute('style',keep);sp.forEach(([a,v])=>el.setAttribute(a,v));});
   return doc.body.innerHTML;
 }
-function plainText(v){if(!isHtml(v))return v||'';const d=document.createElement('div');d.innerHTML=v.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n');return d.textContent;}
+function plainText(v){if(!isHtml(v))return v||'';const d=document.createElement('div');d.innerHTML=v.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|tr)>/gi,'\n').replace(/<\/t[dh]>/gi,' | ');return d.textContent.replace(/ \| \n/g,'\n');}
 const rteVal=t=>t.textContent.trim()?t.innerHTML:'';
 const fieldVal=t=>t.isContentEditable?rteVal(t):t.value;
 function rgbOf(c){const d=document.createElement('i');d.style.color='';d.style.color=c;if(!d.style.color)return null;document.body.appendChild(d);const v=getComputedStyle(d).color;d.remove();const m=v.match(/[\d.]+/g);return m?m.map(Number):null;}
@@ -4347,13 +4358,26 @@ function hslOf([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.mi
 /* Les couleurs sont adaptées au fond sombre : texte noir ou gris foncé = couleur normale de l'appli, couleurs foncées éclaircies, surlignages rendus translucides */
 function textColor(c){const v=rgbOf(c);if(!v||(v[3]!==undefined&&v[3]===0))return '';const [h,s,l]=hslOf(v);if(s<.18)return l>.8?'':'';return `hsl(${Math.round(h)},${Math.round(Math.min(1,s)*100)}%,${Math.round(Math.max(l,.64)*100)}%)`;}
 function bgColor(c){const v=rgbOf(c);if(!v||(v[3]!==undefined&&v[3]===0))return '';const [h,s,l]=hslOf(v);if(l>.9||s<.12)return '';return `hsla(${Math.round(h)},${Math.round(s*100)}%,${Math.round(Math.min(l,.55)*100)}%,.38)`;}
-const RTE_MAP={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',DEL:'s',BR:'br',P:'p',DIV:'div',UL:'ul',OL:'ol',LI:'li',H1:'h',H2:'h',H3:'h',H4:'h',H5:'h',H6:'h',BLOCKQUOTE:'div',PRE:'div',TABLE:'div',TBODY:'div',THEAD:'div',TR:'div',SECTION:'div',ARTICLE:'div',HEADER:'div',FOOTER:'div'};
+const RTE_MAP={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',DEL:'s',BR:'br',P:'p',DIV:'div',UL:'ul',OL:'ol',LI:'li',H1:'h',H2:'h',H3:'h',H4:'h',H5:'h',H6:'h',BLOCKQUOTE:'div',PRE:'div',TABLE:'table',TBODY:'tbody',THEAD:'thead',TFOOT:'tbody',TR:'tr',TD:'td',TH:'th',CAPTION:'div',COLGROUP:'',COL:'',SECTION:'div',ARTICLE:'div',HEADER:'div',FOOTER:'div'};
 function cleanRich(html){
   const doc=new DOMParser().parseFromString(html,'text/html'),out=document.createElement('div');
   const walk=(src,dst)=>{for(const n of [...src.childNodes]){
-    if(n.nodeType===3){dst.appendChild(document.createTextNode(n.nodeValue.replace(/\s+/g,' ')));continue;}
-    if(n.nodeType!==1||/^(SCRIPT|STYLE|META|LINK|TITLE|HEAD|IMG|SVG|IFRAME|OBJECT|INPUT|BUTTON|SELECT|TEXTAREA|NOSCRIPT)$/.test(n.tagName))continue;
-    let m=RTE_MAP[n.tagName]||'span';const st=n.style||{},fw=String(st.fontWeight||''),td=String(st.textDecorationLine||st.textDecoration||'');
+    /* Espaces entre les balises d'un tableau : ignorés (ils casseraient sa structure) */
+    if(n.nodeType===3){if(/^(TABLE|THEAD|TBODY|TR)$/.test(dst.tagName)&&!n.nodeValue.trim())continue;dst.appendChild(document.createTextNode(n.nodeValue.replace(/\s+/g,' ')));continue;}
+    if(n.nodeType!==1||/^(SCRIPT|STYLE|META|LINK|TITLE|HEAD|IMG|SVG|IFRAME|OBJECT|INPUT|BUTTON|SELECT|TEXTAREA|NOSCRIPT|COLGROUP|COL)$/.test(n.tagName))continue;
+    let m=RTE_MAP[n.tagName]||'span';
+    /* Un tableau garde sa structure : ligne, case d'en-tête ou case, fusion de cases, alignement et couleur de fond */
+    if(TABLE_TAGS.test(n.tagName)){const t=document.createElement(m),css=[],st=n.style||{};
+      if(/^(TD|TH)$/.test(n.tagName)){['colspan','rowspan'].forEach(a=>{const v=spanOk(n.getAttribute(a));if(v)t.setAttribute(a,v);});
+        const al=alignOk(st.textAlign||n.getAttribute('align'));if(al&&al!=='left')css.push('text-align:'+al);
+        const bg=st.backgroundColor||n.getAttribute('bgcolor');if(bg){const c=bgColor(bg);if(c)css.push('background-color:'+c);}
+        if(+String(st.fontWeight||'').replace('bold','700')>=600)css.push('font-weight:700');}
+      if(css.length)t.setAttribute('style',css.join(';'));
+      walk(n,t);
+      /* Une ligne ou un tableau hors de sa place (une case seule copiée) : son contenu est gardé sans le tableau */
+      if(m==='td'||m==='th'){if(!/^(TR)$/.test(dst.tagName)){const s=document.createElement('span');s.append(...t.childNodes,' ');dst.appendChild(s);continue;}}
+      else if(m==='tr'&&!/^(TABLE|TBODY|THEAD)$/.test(dst.tagName)){const tb=document.createElement('table');tb.appendChild(t);dst.appendChild(tb);continue;}
+      dst.appendChild(t);continue;}const st=n.style||{},fw=String(st.fontWeight||''),td=String(st.textDecorationLine||st.textDecoration||'');
     if(m==='h'){const b=document.createElement('b'),dv=document.createElement('div');const hs={H1:26,H2:22,H3:19,H4:17}[n.tagName];const own=pasteSize(st,n);if(own||hs)b.setAttribute('style','font-size:'+(own||hs+'px'));dv.appendChild(b);walk(n,b);dst.appendChild(dv);continue;}
     if(m==='b'&&(fw==='normal'||fw==='400'))m='span';
     const el=document.createElement(m),css=[];
@@ -4368,6 +4392,15 @@ function cleanRich(html){
     walk(n,el);dst.appendChild(el);}};
   walk(doc.body,out);
   out.querySelectorAll('span:not([style])').forEach(x=>x.replaceWith(...x.childNodes));
+  /* Paragraphes vides de Word dans les cases, et tableaux sans aucune ligne */
+  out.querySelectorAll('td>p:only-child,th>p:only-child').forEach(p=>p.replaceWith(...p.childNodes));
+  out.querySelectorAll('table').forEach(t=>{if(!t.querySelector('tr'))t.replaceWith(...t.childNodes);});
+  /* Première ligne entièrement en gras (Word, Google Docs…) : elle devient une ligne d'en-tête */
+  out.querySelectorAll('table').forEach(t=>{const r=t.querySelector('tr');if(!r||!t.querySelectorAll('tr')[1])return;const cs=[...r.children];
+    const bold=c=>{const tx=c.textContent.trim();if(!tx)return true;const b=[...c.querySelectorAll('b,[style*="font-weight:700"]')];return b.some(x=>x.textContent.trim()===tx)||/font-weight:700/.test(c.getAttribute('style')||'');};
+    if(!cs.length||!cs.every(c=>c.tagName==='TD')||!cs.some(c=>c.textContent.trim())||!cs.every(bold))return;
+    cs.forEach(c=>{const h=document.createElement('th');[...c.attributes].forEach(a=>h.setAttribute(a.name,a.value));h.append(...c.childNodes);
+      h.querySelectorAll('b').forEach(b=>b.replaceWith(...b.childNodes));c.replaceWith(h);});});
   return out.innerHTML.trim();
 }
 /* Coller une image (Ctrl+V) : dans le choix d'image, dans le champ Image de la fenêtre ouverte, ou dans la galerie */
@@ -4412,9 +4445,15 @@ document.addEventListener('paste',async e=>{
     return;}
   if(cur==='gallery'){e.preventDefault();pasteToGallery(files);}
 },true);
+/* Texte sans mise en forme mais séparé par des tabulations (cellules d'un tableur) : devient un tableau. Sinon '' */
+function tabText(p){
+  const rows=String(p||'').replace(/\r/g,'').replace(/\n+$/,'').split('\n');
+  if(rows.length<2||!rows.every(r=>r.includes('\t')))return '';
+  return '<table>'+rows.map((r,i)=>'<tr>'+r.split('\t').map(c=>`<${i?'td':'th'}>${esc(c.trim())}</${i?'td':'th'}>`).join('')+'</tr>').join('')+'</table><br>';
+}
 document.addEventListener('paste',e=>{const t=e.target.closest&&e.target.closest('.rte');if(!t)return;e.preventDefault();
-  const cd=e.clipboardData,h=cd.getData('text/html');
-  const html=h?cleanRich(h):esc(cd.getData('text/plain')).replace(/\r?\n/g,'<br>');
+  const cd=e.clipboardData,h=cd.getData('text/html'),p=cd.getData('text/plain');
+  const html=h?cleanRich(h):tabText(p)||esc(p).replace(/\r?\n/g,'<br>');
   document.execCommand('insertHTML',false,html);});
 const rte=(attrs,val,ph,cls='')=>`<div class="rte ${cls}" contenteditable="true" spellcheck="true" ${attrs} data-ph="${esc(ph)}">${richHtml(val)}</div>`;
 /* Barre de mise en forme : apparaît quand on sélectionne du texte dans une zone de texte enrichi (gras, italique, grand, rouge, vert, effacer) */
@@ -7318,7 +7357,7 @@ const AI_SEC={objectifs:['goals'],jours:['days','weeks'],taches:['tasks'],habitu
 /* Réglages d'affichage des images : inutiles pour répondre */
 const AI_SKIP=/^(cover|cover2|covers|images|img|src|photo|autoImg|autoIdx|imgFit|imgPos|libCats|libHidden|beat)$/;
 /* DOMParser et non innerHTML : le document créé est inerte (aucune image chargée, aucun code exécuté) */
-const aiText=v=>isHtml(v)?new DOMParser().parseFromString(String(v).replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|h\d)>/gi,'\n'),'text/html').body.textContent.replace(/\n{3,}/g,'\n\n').trim():v;
+const aiText=v=>isHtml(v)?new DOMParser().parseFromString(String(v).replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|h\d|tr)>/gi,'\n').replace(/<\/t[dh]>/gi,' | '),'text/html').body.textContent.replace(/\n{3,}/g,'\n\n').trim():v;
 function aiClean(v){
   if(typeof v==='string')return v.startsWith('data:')?undefined:(aiText(v)||undefined);
   if(Array.isArray(v)){const a=v.map(aiClean).filter(x=>x!==undefined);return a.length?a:undefined;}
