@@ -3241,7 +3241,7 @@ function defaults(){
       {id:uid(),name:'Apprentissage',icon:'💻',items:[],focus:50,target:''},
       {id:uid(),name:'Investissement',icon:'📈',items:[la],focus:25,target:''}
     ],
-    reminders:{habits:{on:false,time:'20:00'},evening:{on:false,time:'21:00'},weekly:{on:false,day:0,time:'18:00'},focus:{on:true},monthly:{on:false,day:1,time:'19:00'},water:{on:true,from:'08:00',to:'22:00'},sleep:{on:true,time:'00:00'},phone:{morning:{on:true,time:'08:00'},habits:{on:true,time:'20:00'},monthly:{on:true,day:1,time:'19:00'}}},
+    reminders:{habits:{on:false,time:'20:00'},evening:{on:false,time:'21:00'},weekly:{on:false,day:0,time:'18:00'},focus:{on:true},monthly:{on:false,day:1,time:'19:00'},water:{on:true,from:'08:00',to:'22:00'},sleep:{on:true,time:'00:00',closeAll:true},phone:{morning:{on:true,time:'08:00'},habits:{on:true,time:'20:00'},monthly:{on:true,day:1,time:'19:00'}}},
     spaces:[
       {id:'sp-fin',name:'Finance',sub:'Analyser, investir, suivre',cover:'lib:chart',items:[{kind:'site',target:'https://the-analytics.fr'}],focus:0,target:''},
       {id:'sp-tech',name:'Étude Tech',sub:'Apprendre et construire',cover:'lib:falcon',items:[],focus:50,target:''},
@@ -3591,12 +3591,22 @@ function sleepNudge(force){
   const ov=document.createElement('div');ov.className='overlay sleep-ov';
   ov.innerHTML=`<div class="modal sleep-box"><div class="sleep-moon">🌙</div><div class="eyebrow">Il est ${sleepLabel()} passé</div><h3>Va dormir, ${esc(S.settings.name||'')}</h3>
     <p class="muted">Tes objectifs de demain ont besoin d'un esprit reposé. Ferme l'écran, le reste attendra demain.</p>
-    <div class="mact"><button class="btn ghost" data-a="later">Encore 10 minutes</button><button class="btn primary" data-a="ok">J'y vais</button></div></div>`;
+    <div class="mact"><button class="btn ghost" data-a="later">Encore 10 minutes</button><button class="btn primary" data-a="ok" title="${helperOn()&&(S.reminders.sleep||{}).closeAll!==false?'Ferme toutes les fenêtres ouvertes sur l\'ordinateur':''}">${helperOn()&&(S.reminders.sleep||{}).closeAll!==false?'J\'y vais, tout fermer':'J\'y vais'}</button></div></div>`;
   document.body.appendChild(ov);
   ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.remove();});
   ov.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;ov.remove();
-    if(a==='ok')toast('Bonne nuit 🌙');
+    if(a==='ok')sleepGo();
     else{toast('D\'accord, je te le redis dans 10 minutes.');setTimeout(()=>{if(sleepNow())sleepNudge(true);},10*60*1000);}});
+}
+/* « J'y vais » : sur le PC (module Windows), ferme proprement toutes les fenêtres ouvertes, Dashboard compris
+   (une appli avec un travail non enregistré demande d'enregistrer). Sinon, ferme seulement le Dashboard si le navigateur le permet. */
+function sleepGo(){
+  const s=S.reminders.sleep||{};save();
+  const ov=document.createElement('div');ov.className='overlay sleep-ov';
+  ov.innerHTML=`<div class="modal sleep-box"><div class="sleep-moon">🌙</div><h3>Bonne nuit</h3><p class="muted">${helperOn()&&s.closeAll!==false?'Je ferme tout. À demain.':'À demain.'}</p></div>`;
+  document.body.appendChild(ov);
+  if(helperOn()&&s.closeAll!==false)callHelper('closeall',{});
+  else setTimeout(()=>{try{window.close();}catch(e){}ov.remove();},1600);
 }
 function renderBanners(){
   const d=today(),h=new Date().getHours(),b=[],lr=lettersReady();
@@ -7030,6 +7040,7 @@ function renderSettings(){
     <div class="rem w"><label><input type="checkbox" id="r_m" ${S.reminders.monthly.on?'checked':''}> Relevé de patrimoine, chaque mois le</label><select id="r_md">${[...Array(28)].map((_,i)=>`<option value="${i+1}"${+S.reminders.monthly.day===i+1?' selected':''}>${i+1}</option>`).join('')}</select><input type="time" id="r_mt" value="${S.reminders.monthly.time}"></div>
     <div class="rem"><label><input type="checkbox" id="r_f" ${r.focus.on?'checked':''}> Notification à la fin d'une session de focus</label><span></span></div>
     <div class="rem"><label><input type="checkbox" id="r_sl" ${r.sleep.on?'checked':''}> 🌙 Rappel pour aller dormir, chaque nuit à</label><input type="time" id="r_slt" value="${r.sleep.time}"></div>
+    <div class="rem"><label><input type="checkbox" id="r_slc" ${r.sleep.closeAll!==false?'checked':''}> Le bouton « J'y vais » ferme toutes les fenêtres ouvertes (onglets et applications)</label><span></span></div>
     <div class="rem"><label><input type="checkbox" id="r_wa" ${r.water.on?'checked':''}> 💧 Boire de l'eau : un rappel toutes les 15 min, tant que l'ordinateur est allumé</label><span></span></div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" onclick="saveReminders()">Enregistrer les rappels</button><button class="btn ghost" onclick="notify('Dashboard','Les notifications fonctionnent.','')" ${hOn?'':'disabled'}>Tester une notification</button></div>
     <p class="sub" style="margin-top:10px">Les rappels arrivent même quand le Dashboard est fermé. Un clic sur la notification ouvre le Dashboard.</p></section>
@@ -7053,7 +7064,7 @@ function saveReminders(){
   /* Revues du soir et de la semaine retirées (Nolan ne les fait pas) : leurs rappels restent toujours coupés */
   r.habits={on:$('#r_h').checked,time:$('#r_ht').value||'20:00'};r.evening={on:false,time:r.evening.time||'21:00'};
   r.weekly={on:false,day:+r.weekly.day||0,time:r.weekly.time||'18:00'};r.focus={on:$('#r_f').checked};r.monthly={on:$('#r_m').checked,day:+$('#r_md').value,time:$('#r_mt').value||'19:00'};
-  r.water={on:$('#r_wa').checked};r.sleep={on:$('#r_sl').checked,time:$('#r_slt').value||'00:00'};save();try{localStorage.removeItem('dash_sleep_seen');}catch(e){}
+  r.water={on:$('#r_wa').checked};r.sleep={on:$('#r_sl').checked,time:$('#r_slt').value||'00:00',closeAll:$('#r_slc').checked};save();try{localStorage.removeItem('dash_sleep_seen');}catch(e){}
   if(!helperOn()){toast("Rappels enregistrés. Ils fonctionneront une fois le Dashboard installé avec Installer.bat.");return;}
   scheduleReminders('Rappels enregistrés.');
 }
