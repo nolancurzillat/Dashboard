@@ -1855,15 +1855,21 @@ body.web:not(.pc) .paste-or{display:none}
 .mev-chip small{opacity:.6;margin-left:4px}.mev-chip:hover{background:rgba(255,255,255,.09)}
 .mev-chip.on{background:color-mix(in srgb,var(--c,#f2cd78) 22%,transparent);border-color:var(--c,#f2cd78)}
 /* Petites fiches carrées */
-.mev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.mev-tile{position:relative;aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:16px;border-radius:16px;text-align:left;font:inherit;color:var(--text);cursor:pointer;overflow:hidden;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);transition:transform .2s,background .2s,border-color .2s}
+.mev-bar{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}.mev-bar .mev-chips{flex:1;margin:0}
+.mev-sort{flex:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--muted);border-radius:20px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}.mev-sort:hover{color:var(--text);background:rgba(255,255,255,.09)}
+.mev-yr{margin-top:16px}
+.mev-yh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.mev-yh b{font-size:20px;font-weight:700;letter-spacing:.02em}.mev-yh span{font-size:12.5px;color:var(--muted)}.mev-yh i{flex:1;height:1px;align-self:center;background:linear-gradient(90deg,rgba(255,255,255,.18),transparent)}
+.mev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.mev-tile{position:relative;aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:14px 16px 15px;border-radius:16px;text-align:left;font:inherit;color:var(--text);cursor:pointer;overflow:hidden;background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--c) 14%,transparent),transparent 60%),rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);transition:transform .2s,background .2s,border-color .2s}
 .mev-tile:before{content:'';position:absolute;left:16px;right:16px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--c);opacity:.85}
-.mev-tile:hover{transform:translateY(-2px);background:rgba(255,255,255,.06);border-color:color-mix(in srgb,var(--c) 50%,transparent)}
-.mt-ic{font-size:18px;line-height:1;opacity:.9}
-.mt-mv{margin-top:auto;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.mt-mv.up{color:#6fd6a2}.mt-mv.dn{color:#ff9c8f}.mt-mv.none{display:none}
+.mev-tile:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 55%,transparent);background-color:rgba(255,255,255,.06)}
+.mt-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mt-date{font-size:12px;font-weight:600;color:rgba(255,255,255,.75);background:rgba(255,255,255,.07);border-radius:20px;padding:3px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mt-ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.mt-mv{margin-top:auto;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05;letter-spacing:-.5px}.mt-mv.up{color:#6fd6a2}.mt-mv.dn{color:#ff9c8f}
+.mt-kind{margin-top:auto;font-size:15px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
 .mt-title{margin-top:6px;font-weight:600;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.mt-mv.none+.mt-title{margin-top:auto}
-.mt-date{margin-top:3px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mt-sub{margin-top:3px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Détail d'un événement */
 .mev-det{max-width:560px;border-top:4px solid var(--c)}
 .mev-dh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
@@ -1894,7 +1900,7 @@ body.web:not(.pc) .paste-or{display:none}
 .mev-note{margin-top:8px;width:100%}
 @media(max-width:760px){.mev-tl{height:270px}.mev-lab{max-width:118px}.mev-gl span{display:none}
   .mev-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mt-mv{font-size:22px}
-  .mev-tile{aspect-ratio:auto;min-height:138px;padding:14px}.mev-side{display:none}
+  .mev-tile{aspect-ratio:auto;min-height:150px;padding:13px 14px}.mt-mv{font-size:25px}.mev-side{display:none}.mev-bar{flex-direction:column;gap:8px}
   .mev-row3{grid-template-columns:1fr auto}.mev-row3>#mevT{grid-column:1 / -1}.mev-two{grid-template-columns:1fr}}
 /* Estimation 60 ans */
 .sx-in{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.2fr);gap:34px;align-items:end}
@@ -5264,7 +5270,7 @@ function renderFinance(){
 const MEV_TYPES=[['krach','Krach','💥','#ff5d5d',-1],['blackswan','Cygne noir','🦢','#b88cff',-1],['rouge','Forte baisse','📉','#ff8f7f',-1],['vert','Forte hausse','📈','#4fd08a',1],['bulle','Euphorie / bulle','🫧','#f2b35a',1],['autre','Autre','✦','#5aa2e6',0]];
 const MEV_STANCE=[['buy',"J'ai acheté ou renforcé",'#4fd08a','Acheté'],['hold',"J'ai gardé sans rien toucher",'#f2cd78','Gardé'],['sell',"J'ai vendu ou allégé",'#ff8f7f','Vendu'],['wait',"J'ai attendu, sans bouger",'#9fb0c8','Attendu']];
 const MEV_INDEX=['S&P 500','Nasdaq','CAC 40','MSCI World','Bitcoin','Mon portefeuille'];
-let mevFilter='';
+let mevFilter='',mevAsc=false;
 const mevType=k=>MEV_TYPES.find(t=>t[0]===k)||MEV_TYPES[5];
 const mevList=()=>(S.finance.events=Array.isArray(S.finance.events)?S.finance.events:[]);
 const mevMove=e=>e.move===''||e.move==null||!Number.isFinite(+e.move)?null:+e.move;
@@ -5284,7 +5290,12 @@ function renderMarketEvents(){
   if(mevFilter&&!counts[mevFilter])mevFilter='';
   const list=mevFilter?all.filter(e=>e.type===mevFilter):all;
   const chips=`<div class="mev-chips"><button class="mev-chip ${mevFilter?'':'on'}" onclick="mevFilter='';renderMarketEvents()">Tout <small>${all.length}</small></button>${MEV_TYPES.filter(t=>counts[t[0]]).map(t=>`<button class="mev-chip ${mevFilter===t[0]?'on':''}" style="--c:${t[3]}" onclick="mevFilter='${t[0]}';renderMarketEvents()">${t[2]} ${t[1]} <small>${counts[t[0]]}</small></button>`).join('')}</div>`;
-  el.innerHTML=head+mevTimeline(list)+chips+`<div class="mev-grid">${list.map(mevTile).join('')}</div>`;
+  /* Fiches classées par date et regroupées par année, comme sur la frise (sens au choix) */
+  const ord=list.slice().sort((a,b)=>mevAsc?mevTime(a.date)-mevTime(b.date):mevTime(b.date)-mevTime(a.date)),years=[];
+  ord.forEach(e=>{const y=String(e.date).slice(0,4);let g=years.find(x=>x.y===y);if(!g)years.push(g={y,l:[]});g.l.push(e);});
+  const sortBtn=`<button class="mev-sort" onclick="mevAsc=!mevAsc;renderMarketEvents()" title="Changer l'ordre">${mevAsc?'↑ Plus anciens d’abord':'↓ Plus récents d’abord'}</button>`;
+  el.innerHTML=head+mevTimeline(list)+`<div class="mev-bar">${chips}${sortBtn}</div>`
+    +years.map(g=>`<div class="mev-yr"><div class="mev-yh"><b>${g.y}</b><span>${g.l.length} événement${g.l.length>1?'s':''}</span><i></i></div><div class="mev-grid">${g.l.map(mevTile).join('')}</div></div>`).join('');
   mevLayout(el.querySelector('.mev-tl'));setTimeout(()=>mevLayout(el.querySelector('.mev-tl')),80);
 }
 /* Période de la frise : 1 an, 5 ans ou tout (boutons seulement si les événements couvrent plus d'un an) */
@@ -5347,8 +5358,13 @@ addEventListener('resize',()=>{clearTimeout(window.__mevT);window.__mevT=setTime
 /* Petite fiche carrée, épurée : le détail complet s'ouvre au clic */
 function mevTile(e){
   const T=mevType(e.type),m=mevMove(e);
-  return `<button class="mev-tile" style="--c:${T[3]}" onclick="mevDetail('${e.id}')" title="${esc(T[1])}"><span class="mt-ic">${T[2]}</span>
-    <span class="mt-mv ${m==null?'none':m<0?'dn':'up'}">${m!=null?mevPct(m):''}</span><span class="mt-title">${esc(e.title||T[1])}</span><span class="mt-date">${mevDate(e.date)}</span></button>`;
+  /* Date courte en haut (l'année est dans le titre du groupe), mouvement ou type au centre, nom et indice en bas */
+  const p=mevPrec(e.date),[y,mo]=String(e.date).split('-').map(Number);
+  const d=p==='day'?parse(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):p==='month'?new Date(y,mo-1,1).toLocaleDateString('fr-FR',{month:'long'}):'Dans l’année';
+  return `<button class="mev-tile" style="--c:${T[3]}" onclick="mevDetail('${e.id}')" title="${esc(mevDate(e.date)+' · '+T[1])}">
+    <span class="mt-head"><span class="mt-date">${esc(d)}</span><span class="mt-ic">${T[2]}</span></span>
+    ${m!=null?`<span class="mt-mv ${m<0?'dn':'up'}">${mevPct(m)}</span>`:`<span class="mt-kind">${esc(T[1])}</span>`}
+    <span class="mt-title">${esc(e.title||T[1])}</span><span class="mt-sub">${esc(e.index||(m!=null?T[1]:''))}</span></button>`;
 }
 function mevDetail(id){
   const e=mevList().find(x=>x.id===id);if(!e)return;const T=mevType(e.type),m=mevMove(e),st=MEV_STANCE.find(s=>s[0]===e.stance);
