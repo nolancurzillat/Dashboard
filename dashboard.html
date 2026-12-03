@@ -5270,7 +5270,7 @@ function renderFinance(){
 const MEV_TYPES=[['krach','Krach','💥','#ff5d5d',-1],['blackswan','Cygne noir','🦢','#b88cff',-1],['rouge','Forte baisse','📉','#ff8f7f',-1],['vert','Forte hausse','📈','#4fd08a',1],['bulle','Euphorie / bulle','🫧','#f2b35a',1],['autre','Autre','✦','#5aa2e6',0]];
 const MEV_STANCE=[['buy',"J'ai acheté ou renforcé",'#4fd08a','Acheté'],['hold',"J'ai gardé sans rien toucher",'#f2cd78','Gardé'],['sell',"J'ai vendu ou allégé",'#ff8f7f','Vendu'],['wait',"J'ai attendu, sans bouger",'#9fb0c8','Attendu']];
 const MEV_INDEX=['S&P 500','Nasdaq','CAC 40','MSCI World','Bitcoin','Mon portefeuille'];
-let mevFilter='',mevAsc=false;
+let mevFilter='';
 const mevType=k=>MEV_TYPES.find(t=>t[0]===k)||MEV_TYPES[5];
 const mevList=()=>(S.finance.events=Array.isArray(S.finance.events)?S.finance.events:[]);
 const mevMove=e=>e.move===''||e.move==null||!Number.isFinite(+e.move)?null:+e.move;
@@ -5290,11 +5290,10 @@ function renderMarketEvents(){
   if(mevFilter&&!counts[mevFilter])mevFilter='';
   const list=mevFilter?all.filter(e=>e.type===mevFilter):all;
   const chips=`<div class="mev-chips"><button class="mev-chip ${mevFilter?'':'on'}" onclick="mevFilter='';renderMarketEvents()">Tout <small>${all.length}</small></button>${MEV_TYPES.filter(t=>counts[t[0]]).map(t=>`<button class="mev-chip ${mevFilter===t[0]?'on':''}" style="--c:${t[3]}" onclick="mevFilter='${t[0]}';renderMarketEvents()">${t[2]} ${t[1]} <small>${counts[t[0]]}</small></button>`).join('')}</div>`;
-  /* Fiches classées par date et regroupées par année, comme sur la frise (sens au choix) */
-  const ord=list.slice().sort((a,b)=>mevAsc?mevTime(a.date)-mevTime(b.date):mevTime(b.date)-mevTime(a.date)),years=[];
+  /* Fiches regroupées par année et classées comme la frise : les plus anciennes à gauche, les plus récentes à droite */
+  const ord=list.slice().sort((a,b)=>mevTime(a.date)-mevTime(b.date)),years=[];
   ord.forEach(e=>{const y=String(e.date).slice(0,4);let g=years.find(x=>x.y===y);if(!g)years.push(g={y,l:[]});g.l.push(e);});
-  const sortBtn=`<button class="mev-sort" onclick="mevAsc=!mevAsc;renderMarketEvents()" title="Changer l'ordre">${mevAsc?'↑ Plus anciens d’abord':'↓ Plus récents d’abord'}</button>`;
-  el.innerHTML=head+mevTimeline(list)+`<div class="mev-bar">${chips}${sortBtn}</div>`
+  el.innerHTML=head+mevTimeline(list)+`<div class="mev-bar">${chips}</div>`
     +years.map(g=>`<div class="mev-yr"><div class="mev-yh"><b>${g.y}</b><span>${g.l.length} événement${g.l.length>1?'s':''}</span><i></i></div><div class="mev-grid">${g.l.map(mevTile).join('')}</div></div>`).join('');
   mevLayout(el.querySelector('.mev-tl'));setTimeout(()=>mevLayout(el.querySelector('.mev-tl')),80);
 }
