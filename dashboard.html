@@ -1003,9 +1003,15 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .gp-o.on{border-color:var(--gold2);background:rgba(242,205,120,.14)}
 /* Calendrier Sport (page Habitudes) */
 .spleg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.spleg span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--sc) 14%,transparent);border:1px solid color-mix(in srgb,var(--sc) 45%,transparent);font-size:13px}
-.spleg span i{width:10px;height:10px;border-radius:50%;background:var(--sc)}
-.spleg span b{font-variant-numeric:tabular-nums}
+.spleg button{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--sc) 14%,transparent);border:1px solid color-mix(in srgb,var(--sc) 45%,transparent);font:inherit;font-size:13px;color:var(--text);cursor:pointer;transition:background .15s}
+.spleg button:hover{background:color-mix(in srgb,var(--sc) 26%,transparent)}
+.spleg button.off{opacity:.55;border-style:dashed}
+.spleg button.add{--sc:#94a3b8;background:none;border-style:dashed;color:var(--muted)}
+.spleg button.add:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.spleg button i{width:10px;height:10px;border-radius:50%;background:var(--sc)}
+.spleg button b{font-variant-numeric:tabular-nums}
+.spop .opt.add{color:var(--muted);border-top:1px solid var(--line2);border-radius:0 0 10px 10px;margin-top:4px;justify-content:center}
+.spop .opt.add:hover{color:var(--text)}
 .spcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .spcal .w{font-size:11px;color:var(--muted);text-align:center;letter-spacing:.5px}
 .spcal button{position:relative;min-height:64px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;cursor:pointer;padding:6px 7px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;transition:border-color .15s,background .15s;overflow:hidden}
@@ -5116,8 +5122,29 @@ function renderHabits(){
      <div class="legend"><span>record ${bestStreak(h)} j d'affilée</span><span>${Object.keys(h.log).length} jours au total</span></div></div>`;}).join('');
 }
 /* ===== Calendrier Sport (page Habitudes) : un ou plusieurs sports par jour, chacun sa couleur ; un jour avec du sport coche l'habitude « Sport » ===== */
-const SPORT_KINDS=[['muscu','Musculation','#f5a623'],['boxe','Boxe','#ef5350'],['natation','Natation','#38bdf8'],['cardio','Cardio','#4fd18b'],['pushup','Pushup','#a78bfa']];
-const sportKind=k=>SPORT_KINDS.find(x=>x[0]===k);
+/* Types de sport : ceux de départ + ceux ajoutés par toi (S.sport.kinds, {id,label,color,off}). Un type retiré (off) reste lisible dans l'historique. */
+const SPORT_DEFAULT_KINDS=[['muscu','Musculation','#f5a623'],['boxe','Boxe','#ef5350'],['natation','Natation','#38bdf8'],['cardio','Cardio','#4fd18b'],['pushup','Pushup','#a78bfa']];
+function sportKindsAll(){
+  if(!Array.isArray(S.sport.kinds))S.sport.kinds=SPORT_DEFAULT_KINDS.map(([id,label,color])=>({id,label,color}));
+  return S.sport.kinds.filter(x=>x&&x.id&&x.label);
+}
+const sportKindsOn=()=>sportKindsAll().filter(x=>!x.off).map(x=>[x.id,x.label,x.color||'#e58a5c']);
+const sportKind=k=>{const x=sportKindsAll().find(y=>y.id===k);return x?[x.id,x.label,x.color||'#e58a5c']:undefined;};
+const sportOrder=k=>sportKindsAll().findIndex(z=>z.id===k);
+function editSportKind(id){
+  const all=sportKindsAll(),x=id?all.find(y=>y.id===id):null,used=x?Object.values(S.sport.days||{}).filter(a=>a.includes(id)).length:0;
+  const pal=['#f5a623','#ef5350','#38bdf8','#4fd18b','#a78bfa','#f472b6','#facc15','#22d3ee','#fb923c','#94a3b8'];
+  closeSportPop();
+  modal({title:x?'Modifier le sport':'Nouveau sport',fields:[
+      {key:'label',label:'Nom',value:x?x.label:'',placeholder:'Ex : Football, Escalade, Yoga'},
+      {key:'color',label:'Couleur',type:'color',value:x?x.color:pal[all.filter(y=>!y.off).length%pal.length]}],
+    onSave:v=>{const l=String(v.label||'').trim().slice(0,24);if(!l)return false;
+      if(sportKindsAll().some(y=>!y.off&&y.id!==id&&y.label.toLowerCase()===l.toLowerCase())){toast('Ce sport existe déjà.');return false;}
+      if(x)Object.assign(x,{label:l,color:v.color});else S.sport.kinds.push({id:'k'+uid(),label:l,color:v.color});
+      save();refreshCur();},
+    onDelete:x?()=>{if(used){x.off=true;toast(`« ${x.label} » retiré de la liste. Les ${used} jour${used>1?'s':''} déjà noté${used>1?'s':''} restent dans ton calendrier.`);}
+      else S.sport.kinds=S.sport.kinds.filter(y=>y.id!==id);save();refreshCur();}:null});
+}
 let spMonth=0;
 const sportDay=k=>(S.sport.days&&S.sport.days[k]||[]).filter(sportKind);
 function sportBg(ks){
@@ -5134,7 +5161,7 @@ function sportSyncHabit(k){
 function toggleSportDay(k,s){
   S.sport.days=S.sport.days||{};const a=sportDay(k),i=a.indexOf(s);
   if(i>=0)a.splice(i,1);else a.push(s);
-  a.sort((x,y)=>SPORT_KINDS.findIndex(z=>z[0]===x)-SPORT_KINDS.findIndex(z=>z[0]===y));
+  a.sort((x,y)=>sportOrder(x)-sportOrder(y));
   if(a.length)S.sport.days[k]=a;else delete S.sport.days[k];
   sportSyncHabit(k);save();renderHabits();paintSportPop(k);
 }
@@ -5144,9 +5171,10 @@ function renderSportCal(){
   const md=[...Array(n)].map((_,i)=>new Date(ms.getFullYear(),ms.getMonth(),i+1));
   $('#spnav').innerHTML=`<button class="btn sm" onclick="spMonth--;renderSportCal()">‹</button><span>${ms.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}</span><button class="btn sm" ${spMonth>=0?'disabled style="opacity:.3"':''} onclick="spMonth++;renderSportCal()">›</button>`;
   const cnt={};let days=0;md.forEach(d=>{const ks=sportDay(dk(d));if(ks.length)days++;ks.forEach(k=>cnt[k]=(cnt[k]||0)+1);});
-  $('#hsport').innerHTML=`<div class="spleg">${SPORT_KINDS.map(([k,l,c])=>`<span style="--sc:${c}"><i></i>${l}<b>${cnt[k]||0}</b></span>`).join('')}</div>
+  const legK=sportKindsAll().filter(x=>!x.off||cnt[x.id]).map(x=>[x.id,x.label,x.color||'#e58a5c',x.off]);
+  $('#hsport').innerHTML=`<div class="spleg">${legK.map(([k,l,c,off])=>`<button type="button" class="${off?'off':''}" style="--sc:${c}" onclick="editSportKind('${k}')" title="Modifier ou retirer"><i></i>${esc(l)}<b>${cnt[k]||0}</b></button>`).join('')}<button type="button" class="add" onclick="editSportKind()">+ Ajouter un sport</button></div>
     <div class="spcal">${['Lu','Ma','Me','Je','Ve','Sa','Di'].map(x=>`<span class="w">${x}</span>`).join('')}${'<span class="x"></span>'.repeat(off)}${md.map(d=>{const k=dk(d),ks=sportDay(k);
-      return `<button class="${ks.length?'has':''} ${k===t?'t':''}" ${d>todayD?'disabled':''} ${ks.length?`style="--sbg:${sportBg(ks)}"`:''} onclick="openSportPop(this,'${k}')" title="${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}${ks.length?' : '+ks.map(x=>sportKind(x)[1]).join(', '):''}"><span class="n">${d.getDate()}</span>${ks.length?`<span class="tags">${ks.map(x=>`<em style="--sc:${sportKind(x)[2]}">${sportKind(x)[1]}</em>`).join('')}</span>`:''}</button>`;}).join('')}</div>
+      return `<button class="${ks.length?'has':''} ${k===t?'t':''}" ${d>todayD?'disabled':''} ${ks.length?`style="--sbg:${sportBg(ks)}"`:''} onclick="openSportPop(this,'${k}')" title="${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}${ks.length?' : '+esc(ks.map(x=>sportKind(x)[1]).join(', ')):''}"><span class="n">${d.getDate()}</span>${ks.length?`<span class="tags">${ks.map(x=>`<em style="--sc:${sportKind(x)[2]}">${esc(sportKind(x)[1])}</em>`).join('')}</span>`:''}</button>`;}).join('')}</div>
     <div class="spsum">${days?`${days} jour${days>1?'s':''} de sport ce mois-ci`:'Aucun sport noté ce mois-ci'} · clique sur un jour pour choisir le ou les sports.</div>`;
 }
 function openSportPop(btn,k){
@@ -5158,7 +5186,7 @@ function openSportPop(btn,k){
 }
 function paintSportPop(k){
   const p=document.querySelector('.spop');if(!p||p.dataset.k!==k)return;const ks=sportDay(k);
-  p.innerHTML=`<h4>${parse(k).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())}</h4>${SPORT_KINDS.map(([s,l,c])=>`<button class="opt ${ks.includes(s)?'on':''}" style="--sc:${c}" onclick="toggleSportDay('${k}','${s}')"><i></i>${l}<span class="ck">${ks.includes(s)?'✓':''}</span></button>`).join('')}`;
+  p.innerHTML=`<h4>${parse(k).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())}</h4>${sportKindsAll().filter(x=>!x.off||ks.includes(x.id)).map(x=>{const s=x.id;return `<button class="opt ${ks.includes(s)?'on':''}" style="--sc:${x.color||'#e58a5c'}" onclick="toggleSportDay('${k}','${s}')"><i></i>${esc(x.label)}<span class="ck">${ks.includes(s)?'✓':''}</span></button>`;}).join('')}<button class="opt add" onclick="editSportKind()">+ Nouveau sport</button>`;
 }
 function closeSportPop(){document.querySelectorAll('.spop').forEach(x=>x.remove());document.removeEventListener('mousedown',sportPopOut);document.removeEventListener('keydown',sportPopKey);}
 function sportPopOut(e){if(!e.target.closest('.spop')&&!e.target.closest('.spcal button'))closeSportPop();}
