@@ -1814,11 +1814,6 @@ body.web:not(.pc) .paste-or{display:none}
 .mev-empty{text-align:center;padding:18px 10px 8px}.mev-empty p{color:var(--muted);line-height:1.6;margin:10px auto 16px;max-width:560px}
 .mev-empty-ic{font-size:30px;letter-spacing:8px}
 /* Chiffres clés */
-.mev-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:2px 0 14px}
-.mev-stat{padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);min-width:0}
-.mev-stat[role=button]{cursor:pointer}.mev-stat[role=button]:hover{background:rgba(255,255,255,.08)}
-.mev-stat b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
-.mev-stat span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Frise */
 .mev-tl{position:relative;height:340px;margin:4px 0 34px;border-radius:18px;overflow:visible;
   background:radial-gradient(120% 60% at 50% 0%,rgba(79,208,138,.10),transparent 60%),radial-gradient(120% 60% at 50% 100%,rgba(255,93,93,.12),transparent 60%),linear-gradient(180deg,#121a3a,#0c1128);
@@ -1860,20 +1855,15 @@ body.web:not(.pc) .paste-or{display:none}
 .mev-chip small{opacity:.6;margin-left:4px}.mev-chip:hover{background:rgba(255,255,255,.09)}
 .mev-chip.on{background:color-mix(in srgb,var(--c,#f2cd78) 22%,transparent);border-color:var(--c,#f2cd78)}
 /* Petites fiches carrées */
-.mev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px}
-.mev-tile{aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:13px 14px;border-radius:16px;text-align:left;font:inherit;color:var(--text);cursor:pointer;overflow:hidden;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,transparent),rgba(255,255,255,.025) 55%);border:1px solid color-mix(in srgb,var(--c) 30%,rgba(255,255,255,.06));transition:transform .2s,box-shadow .2s,border-color .2s}
-.mev-tile:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 12px 28px rgba(0,0,0,.35)}
-.mt-top{display:flex;align-items:center;gap:8px;width:100%}
-.mt-ic{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--c) 22%,transparent)}
-.mt-type{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--c);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mt-mv{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:6px}.mt-mv.up{color:#6fd6a2}.mt-mv.dn{color:#ff9c8f}
-.mt-title{font-weight:600;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.mt-date{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.mt-foot{margin-top:auto;display:flex;align-items:center;gap:8px;width:100%}
-.mt-st{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;color:var(--s);background:color-mix(in srgb,var(--s) 15%,transparent);border:1px solid color-mix(in srgb,var(--s) 40%,transparent)}
-.mt-has{margin-left:auto;font-size:13px;letter-spacing:2px}.mt-has i{font-style:normal}
-.mt-todo{font-size:11.5px;color:var(--gold);opacity:.85}
+.mev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.mev-tile{position:relative;aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:16px;border-radius:16px;text-align:left;font:inherit;color:var(--text);cursor:pointer;overflow:hidden;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);transition:transform .2s,background .2s,border-color .2s}
+.mev-tile:before{content:'';position:absolute;left:16px;right:16px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--c);opacity:.85}
+.mev-tile:hover{transform:translateY(-2px);background:rgba(255,255,255,.06);border-color:color-mix(in srgb,var(--c) 50%,transparent)}
+.mt-ic{font-size:18px;line-height:1;opacity:.9}
+.mt-mv{margin-top:auto;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.mt-mv.up{color:#6fd6a2}.mt-mv.dn{color:#ff9c8f}.mt-mv.none{display:none}
+.mt-title{margin-top:6px;font-weight:600;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mt-mv.none+.mt-title{margin-top:auto}
+.mt-date{margin-top:3px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* Détail d'un événement */
 .mev-det{max-width:560px;border-top:4px solid var(--c)}
 .mev-dh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
@@ -1902,9 +1892,9 @@ body.web:not(.pc) .paste-or{display:none}
 .mev-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mev-two label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 .mev-note{margin-top:8px;width:100%}
-@media(max-width:760px){.mev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mev-tl{height:270px}.mev-lab{max-width:118px}.mev-gl span{display:none}
+@media(max-width:760px){.mev-tl{height:270px}.mev-lab{max-width:118px}.mev-gl span{display:none}
   .mev-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mt-mv{font-size:22px}
-  .mev-tile{aspect-ratio:auto;min-height:150px;padding:12px}.mt-type{font-size:10.5px}.mev-side{display:none}
+  .mev-tile{aspect-ratio:auto;min-height:138px;padding:14px}.mev-side{display:none}
   .mev-row3{grid-template-columns:1fr auto}.mev-row3>#mevT{grid-column:1 / -1}.mev-two{grid-template-columns:1fr}}
 /* Estimation 60 ans */
 .sx-in{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.2fr);gap:34px;align-items:end}
@@ -5271,7 +5261,7 @@ function renderFinance(){
    S.finance.events = [{id,date,type,title,index,move(% ou null),why,lesson,stance,note}]. Liste à identifiants : la synchro fusionne élément par élément.
    date : 'AAAA-MM-JJ' (jour précis), 'AAAA-MM' (seulement le mois) ou 'AAAA' (seulement l'année).
    Frise : chaque événement est une tige qui monte (hausse) ou descend (baisse), à l'échelle de son mouvement en %. */
-const MEV_TYPES=[['krach','Krach','💥','#ff5d5d',-1],['blackswan','Cygne noir','🦢','#b88cff',-1],['rouge','Journée rouge','📉','#ff8f7f',-1],['vert','Journée verte','📈','#4fd08a',1],['bulle','Euphorie / bulle','🫧','#f2b35a',1],['autre','Autre','✦','#5aa2e6',0]];
+const MEV_TYPES=[['krach','Krach','💥','#ff5d5d',-1],['blackswan','Cygne noir','🦢','#b88cff',-1],['rouge','Forte baisse','📉','#ff8f7f',-1],['vert','Forte hausse','📈','#4fd08a',1],['bulle','Euphorie / bulle','🫧','#f2b35a',1],['autre','Autre','✦','#5aa2e6',0]];
 const MEV_STANCE=[['buy',"J'ai acheté ou renforcé",'#4fd08a','Acheté'],['hold',"J'ai gardé sans rien toucher",'#f2cd78','Gardé'],['sell',"J'ai vendu ou allégé",'#ff8f7f','Vendu'],['wait',"J'ai attendu, sans bouger",'#9fb0c8','Attendu']];
 const MEV_INDEX=['S&P 500','Nasdaq','CAC 40','MSCI World','Bitcoin','Mon portefeuille'];
 let mevFilter='';
@@ -5293,12 +5283,9 @@ function renderMarketEvents(){
   const counts={};all.forEach(e=>counts[e.type]=(counts[e.type]||0)+1);
   if(mevFilter&&!counts[mevFilter])mevFilter='';
   const list=mevFilter?all.filter(e=>e.type===mevFilter):all;
-  /* Quelques chiffres clés au-dessus de la frise */
-  const mv=all.map(e=>({e,m:mevMove(e)})).filter(x=>x.m!=null),worst=mv.filter(x=>x.m<0).sort((a,b)=>a.m-b.m)[0],best=mv.filter(x=>x.m>0).sort((a,b)=>b.m-a.m)[0],les=all.filter(e=>e.lesson).length;
-  const stat=(v,l,c,id)=>`<div class="mev-stat"${id?` onclick="mevDetail('${id}')" role="button"`:''}><b${c?` style="color:${c}"`:''}>${v}</b><span>${l}</span></div>`;
-  const stats=`<div class="mev-stats">${stat(all.length,all.length>1?'événements notés':'événement noté')}${worst?stat(mevPct(worst.m),'pire : '+esc(worst.e.title||mevType(worst.e.type)[1]),'#ff9c8f',worst.e.id):''}${best?stat(mevPct(best.m),'meilleur : '+esc(best.e.title||mevType(best.e.type)[1]),'#6fd6a2',best.e.id):''}${stat(`${les}/${all.length}`,les>1?'leçons tirées':'leçon tirée','var(--gold)')}</div>`;
   const chips=`<div class="mev-chips"><button class="mev-chip ${mevFilter?'':'on'}" onclick="mevFilter='';renderMarketEvents()">Tout <small>${all.length}</small></button>${MEV_TYPES.filter(t=>counts[t[0]]).map(t=>`<button class="mev-chip ${mevFilter===t[0]?'on':''}" style="--c:${t[3]}" onclick="mevFilter='${t[0]}';renderMarketEvents()">${t[2]} ${t[1]} <small>${counts[t[0]]}</small></button>`).join('')}</div>`;
-  el.innerHTML=head+stats+mevTimeline(list)+chips+`<div class="mev-grid">${list.map(mevTile).join('')}</div>`;
+  el.innerHTML=head+mevTimeline(list)+chips+`<div class="mev-grid">${list.map(mevTile).join('')}</div>`;
+  mevLayout(el.querySelector('.mev-tl'));setTimeout(()=>mevLayout(el.querySelector('.mev-tl')),80);
 }
 /* Période de la frise : 1 an, 5 ans ou tout (boutons seulement si les événements couvrent plus d'un an) */
 let mevRange='all';
@@ -5325,29 +5312,43 @@ function mevTimeline(all){
   const maxT=narrow?4:12;if(ticks.length>maxT){const k=Math.ceil(ticks.length/maxT);for(let i=ticks.length-1;i>=0;i--)if(i%k)ticks.splice(i,1);}
   for(let y=new Date(t0).getFullYear();y<=new Date(t1).getFullYear();y++){if(y%2)continue;const a=Math.max(0,X(new Date(y,0,1).getTime())),b=Math.min(100,X(new Date(y+1,0,1).getTime()));if(b>a)bands.push(`<i class="mev-band" style="left:${a}%;width:${b-a}%"></i>`);}
   const tk=ticks.map(t=>`<span class="mev-tick" style="left:${X(t.getTime())}%">${step===12?t.getFullYear():t.toLocaleDateString('fr-FR',{month:'short',...(t.getMonth()===0||step===3?{year:'2-digit'}:{})})}</span>`).join('');
-  /* Étiquettes : quand deux événements sont trop proches du même côté, seul le plus gros mouvement garde son nom (l'autre au survol) */
-  /* On estime en pixels la boîte de chaque étiquette (largeur et hauteur) : une étiquette qui en chevaucherait une autre déjà placée est masquée */
-  const W=Math.max(280,(($('#finEvents')||{}).clientWidth||innerWidth)-40),maxw=narrow?118:170,labeled=[];
-  const hOf=e=>{const m=mevMove(e),dir=mevDir(e);return Math.max(30,Math.round(m!=null?Y(Math.abs(m)):dir===0?HALF*.32:HALF*.5));};
-  list.slice().sort((a,b)=>Math.abs(mevMove(b)||0)-Math.abs(mevMove(a)||0)).forEach(e=>{
-    const s=mevDir(e)<0?-1:1,x=X(mevTime(e.date)),px=x/100*W,h=hOf(e),t=String(e.title||mevType(e.type)[1]);
-    const w=Math.min(maxw,Math.max(t.length*7.4/(t.length*7.4>maxw?2:1),mevDate(e.date).length*6.4+(mevMove(e)!=null?44:0)));
-    const box={s,l:x>68?px-24-w:px-20,r:x>68?px+20:px+24+w,a:h-12,b:h+44,id:e.id};
-    if(!labeled.some(o=>o.s===s&&box.l<o.r+6&&o.l<box.r+6&&box.a<o.b&&o.a<box.b))labeled.push(box);});
+  /* Le placement fin (aucun chevauchement) est fait ensuite par mevLayout, sur les vraies dimensions à l'écran */
   const pins=list.slice().sort((a,b)=>mevTime(a.date)-mevTime(b.date)).map(e=>{const T=mevType(e.type),m=mevMove(e),dir=mevDir(e),side=dir<0?-1:1,x=X(mevTime(e.date));
     const h=Math.max(30,Math.round(m!=null?Y(Math.abs(m)):dir===0?HALF*.32:HALF*.5));
-    const lab=labeled.some(l=>l.id===e.id),vague=mevPrec(e.date)!=='day';
+    const vague=mevPrec(e.date)!=='day';
     const tip=`${mevDate(e.date)} · ${e.title||T[1]}${m!=null?' · '+(e.index?e.index+' ':'')+mevPct(m):''}`;
-    return `<button class="mev-pin ${side<0?'dn':'up'} ${lab?'':'nolab'} ${x>68?'rt':''} ${vague?'vague':''}" style="left:${x}%;--c:${T[3]};--h:${h}px" title="${esc(tip)}" onclick="mevDetail('${e.id}')"><i class="mev-stem"></i><span class="mev-dot">${T[2]}</span><span class="mev-lab"><b class="mev-lt">${esc(e.title||T[1])}</b><small>${mevDate(e.date)}${m!=null?` · <em>${mevPct(m)}</em>`:''}</small></span></button>`;}).join('');
+    return `<button class="mev-pin ${side<0?'dn':'up'} ${vague?'vague':''}" data-x="${x}" data-pr="${Math.abs(m||0)+(m!=null?1:0)}" style="left:${x}%;--c:${T[3]};--h:${h}px" title="${esc(tip)}" onclick="mevDetail('${e.id}')"><i class="mev-stem"></i><span class="mev-dot">${T[2]}</span><span class="mev-lab"><b class="mev-lt">${esc(e.title||T[1])}</b><small>${mevDate(e.date)}${m!=null?` · <em>${mevPct(m)}</em>`:''}</small></span></button>`;}).join('');
   return `<div class="mev-tl">${rng}${bands.join('')}${grid}<i class="mev-axis"></i><span class="mev-side up">▲ Hausses</span><span class="mev-side dn">▼ Baisses</span><i class="mev-today" style="left:${X(now)}%"><span>Aujourd'hui</span></i>${pins}<div class="mev-ticks">${tk}</div></div>`;
 }
-/* Petite fiche carrée : le détail complet s'ouvre au clic */
+/* Placement sans chevauchement, mesuré à l'écran :
+   1) deux points du même côté trop proches sont écartés horizontalement (la tige suit son point) ;
+   2) chaque nom est placé à droite ou à gauche de son point, là où il ne touche ni un autre point, ni une tige, ni un autre nom,
+      ni les boutons de période ; s'il n'y a de place nulle part, il ne s'affiche qu'au survol (les plus gros mouvements passent en premier). */
+function mevLayout(tl){
+  if(!tl||!tl.offsetWidth)return;
+  const W=tl.clientWidth,H=tl.clientHeight,D=38,P=[...tl.querySelectorAll('.mev-pin')].map(p=>({p,x:+p.dataset.x/100*W,s:p.classList.contains('dn')?-1:1,pr:+p.dataset.pr||0}));
+  for(let it=0;it<80;it++){let moved=false;
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(a.s!==b.s)continue;const dx=b.x-a.x;if(Math.abs(dx)>=D)continue;
+      const push=(D-Math.abs(dx))/2+.5,dir=dx>0||(dx===0&&j>i)?1:-1;a.x-=push*dir;b.x+=push*dir;moved=true;}
+    P.forEach(q=>q.x=Math.max(D/2+2,Math.min(W-D/2-2,q.x)));if(!moved)break;}
+  P.forEach(q=>{q.p.style.left=q.x+'px';q.p.classList.remove('nolab','rt');});
+  const T=tl.getBoundingClientRect(),rel=r=>({l:r.left-T.left,r:r.right-T.left,t:r.top-T.top,b:r.bottom-T.top});
+  const hit=(a,o,g=5)=>a.l<o.r+g&&o.l<a.r+g&&a.t<o.b+g&&o.t<a.b+g;
+  const obs=[...tl.querySelectorAll('.mev-dot,.mev-stem,.mev-rng,.mev-today span,.mev-gl span,.mev-side')].map(e=>({...rel(e.getBoundingClientRect()),own:e.closest('.mev-pin')}));
+  const placed=[];
+  P.slice().sort((a,b)=>b.pr-a.pr).forEach(q=>{const lab=q.p.querySelector('.mev-lab');let ok=false;
+    for(const c of q.x>W*.6?['rt','']:['','rt']){q.p.classList.toggle('rt',c==='rt');const r=rel(lab.getBoundingClientRect());
+      if(r.l<2||r.r>W-2||r.t<2||r.b>H-2)continue;
+      if(obs.some(o=>o.own!==q.p&&hit(r,o))||placed.some(o=>hit(r,o)))continue;
+      placed.push(r);ok=true;break;}
+    if(!ok){q.p.classList.remove('rt');q.p.classList.add('nolab');}});
+}
+addEventListener('resize',()=>{clearTimeout(window.__mevT);window.__mevT=setTimeout(()=>{if(cur==='finance')mevLayout(document.querySelector('#finEvents .mev-tl'));},150);});
+/* Petite fiche carrée, épurée : le détail complet s'ouvre au clic */
 function mevTile(e){
-  const T=mevType(e.type),m=mevMove(e),st=MEV_STANCE.find(s=>s[0]===e.stance);
-  return `<button class="mev-tile" style="--c:${T[3]}" onclick="mevDetail('${e.id}')"><span class="mt-top"><span class="mt-ic">${T[2]}</span><span class="mt-type">${T[1]}</span></span>
-    ${m!=null?`<span class="mt-mv ${m<0?'dn':'up'}">${mevPct(m)}</span>`:''}<span class="mt-title">${esc(e.title||T[1])}</span>
-    <span class="mt-date">${mevDate(e.date)}${e.index?' · '+esc(e.index):''}</span>
-    <span class="mt-foot">${st?`<span class="mt-st" style="--s:${st[2]}">${st[3]}</span>`:''}<span class="mt-has">${e.why?'<i title="Pourquoi noté">🔎</i>':''}${e.lesson?'<i title="Leçon notée">💡</i>':''}</span>${!e.why&&!e.lesson&&!st?'<span class="mt-todo">À compléter</span>':''}</span></button>`;
+  const T=mevType(e.type),m=mevMove(e);
+  return `<button class="mev-tile" style="--c:${T[3]}" onclick="mevDetail('${e.id}')" title="${esc(T[1])}"><span class="mt-ic">${T[2]}</span>
+    <span class="mt-mv ${m==null?'none':m<0?'dn':'up'}">${m!=null?mevPct(m):''}</span><span class="mt-title">${esc(e.title||T[1])}</span><span class="mt-date">${mevDate(e.date)}</span></button>`;
 }
 function mevDetail(id){
   const e=mevList().find(x=>x.id===id);if(!e)return;const T=mevType(e.type),m=mevMove(e),st=MEV_STANCE.find(s=>s[0]===e.stance);
