@@ -955,6 +955,28 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .wy b{font-size:22px}.wy span{color:var(--muted);font-size:13px}
 .wy.cur{border-color:rgba(242,205,120,.5);background:rgba(242,205,120,.08)}.wy.cur b{color:#f2cd78}
 .wrow.auto{background:linear-gradient(90deg,rgba(242,205,120,.08),transparent)}
+/* Accomplissements : trois niveaux (objectif de vie > accomplissement > petite victoire) */
+.win-tiers{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:12px;margin-bottom:18px;align-items:end}
+.win-tiers button{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:16px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--tc) 35%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 14%,transparent),rgba(255,255,255,.02));color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.win-tiers button:hover{border-color:var(--tc);transform:translateY(-1px)}
+.win-tiers button.on{border-color:var(--tc);box-shadow:0 0 0 2px color-mix(in srgb,var(--tc) 40%,transparent)}
+.win-tiers .ti{grid-row:span 3;font-size:28px;line-height:1}
+.win-tiers b{font-size:30px;line-height:1.1;color:var(--tc);font-variant-numeric:tabular-nums}
+.win-tiers .tl{font-size:14px;font-weight:600}
+.win-tiers small{font-size:12px;color:var(--muted)}
+.win-tiers .wt-vie{padding:22px 20px}.win-tiers .wt-vie .ti{font-size:36px}.win-tiers .wt-vie b{font-size:38px}
+.win-tiers .wt-petite{padding:12px 16px}.win-tiers .wt-petite .ti{font-size:22px}.win-tiers .wt-petite b{font-size:24px}
+.win-filt{font-size:13px;color:var(--muted);margin:-6px 0 14px}
+.win-filt .link{background:none;border:0;padding:0;color:var(--gold2);font:inherit;cursor:pointer;text-decoration:underline}
+.wrow .wtag{flex:none;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;padding:3px 8px;border-radius:999px;color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);align-self:center}
+.wrow.t-vie{padding:16px 18px;font-size:17px;font-weight:600;border-color:color-mix(in srgb,var(--tc) 50%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 16%,transparent),transparent 70%)}
+.wrow.t-petite{padding:8px 16px;font-size:13.5px;color:color-mix(in srgb,var(--text) 80%,transparent);background:transparent;border-style:dashed}
+.wrow.t-petite .d{font-size:12px;padding-top:1px}
+.win-kind{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.win-kind button{padding:12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--text);font:inherit;cursor:pointer;text-align:left}
+.win-kind button b{display:block;font-size:14px}.win-kind button small{color:var(--muted);font-size:12px}
+.win-kind button.on{border-color:var(--gold);background:rgba(214,169,74,.12)}
+@media (max-width:640px){.win-tiers{grid-template-columns:1fr}.win-tiers .wt-vie,.win-tiers .wt-petite{padding:14px 16px}}
 .dprog{margin-top:10px}
 .dp-h{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:5px}.dp-h b{color:var(--text)}
 .dp-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.dp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d6a94a,#f2cd78)}
@@ -2817,7 +2839,7 @@ body.web:not(.pc) .win-only{display:none!important}
       <section class="card s6"><div class="ch"><h2>Objectifs en cours</h2><div class="acts"><button class="btn sm" onclick="go('goals')">Objectifs</button></div></div><div id="miniGoals"></div></section>
       <section class="card s6"><div class="ch"><h2>Liberté financière</h2></div><div id="miniFin"></div></section>
       <section class="card s6"><div class="ch"><h2>Mon pourquoi</h2><div class="acts"><button class="btn sm" onclick="go('motivation')">Ouvrir</button></div></div><div id="miniWhy"></div><div id="miniWin" style="margin-top:14px"></div></section>
-      <section class="card s6"><div class="ch"><h2 id="reviewTitle">Journal du jour</h2><div class="acts"><button class="btn sm" onclick="editWin()">+ Victoire</button></div></div><textarea id="review" rows="8" placeholder="Qu'as-tu accompli aujourd'hui ? Qu'as-tu appris ? Que feras-tu mieux demain ?"></textarea></section>
+      <section class="card s6"><div class="ch"><h2 id="reviewTitle">Journal du jour</h2><div class="acts"><button class="btn sm" onclick="editWin(null,true)">+ Petite victoire</button></div></div><textarea id="review" rows="8" placeholder="Qu'as-tu accompli aujourd'hui ? Qu'as-tu appris ? Que feras-tu mieux demain ?"></textarea></section>
     </div>
   </div>
 </div>
@@ -2921,7 +2943,7 @@ body.web:not(.pc) .win-only{display:none!important}
   <div id="lifeGoals"></div>
   <div class="sec-h"><h2 class="display">Lettres au futur moi</h2><span class="sub">Scellées jusqu'à la date choisie.</span><div class="acts"><button class="btn primary" onclick="editLetter()">✉ Écrire une lettre</button></div></div>
   <div id="letters"></div>
-  <div class="sec-h"><h2 class="display">Mes victoires</h2><span class="sub">Même petites. Elles te porteront les jours difficiles.</span><div class="acts"><button class="btn" onclick="openLifeTimeline()">⟿ Frise de ma vie</button><button class="btn primary" onclick="editWin()">+ Victoire</button></div></div>
+  <div class="sec-h"><h2 class="display">Mes accomplissements</h2><span class="sub">Des objectifs de vie aux petites victoires. Ils te porteront les jours difficiles.</span><div class="acts"><button class="btn" onclick="openLifeTimeline()">⟿ Frise de ma vie</button><button class="btn" onclick="editWin(null,true)">+ Petite victoire</button><button class="btn primary" onclick="editWin()">+ Accomplissement</button></div></div>
   <div id="winMem" style="margin-bottom:22px"></div>
   <div id="winList"></div>
 </div></section>
@@ -3468,7 +3490,7 @@ function xpBreakdown(){
   return [
     ['Habitudes cochées',habits*R.habit],['Priorités accomplies',prio*R.prio],['Rituels du matin, du soir et de la semaine',rit],
     ['Temps de focus et d’étude',Math.round(focus*R.focusMin)],['Séances de sport et records',S.sport.sessions.length*R.sport+S.sport.records.length*R.record],
-    ['Quêtes de compétences',stages*R.stage],['Défis',chDays*R.chalDay+chWin*R.chalDone],['Victoires',S.wins.length*R.win],
+    ['Quêtes de compétences',stages*R.stage],['Défis',chDays*R.chalDay+chWin*R.chalDone],['Accomplissements',S.wins.length*R.win],
     ['Objectifs atteints',S.goals.filter(g=>g.progress>=100).length*R.goal],['Rêves réalisés',S.dreams.filter(d=>d.done).length*R.dream],['Lettres au futur moi',S.letters.length*R.letter],['Relevés de patrimoine',withParts().length*R.statement]
   ];
 }
@@ -3482,7 +3504,7 @@ function badgeList(){
     ['sp10','🏃','10 séances de sport',sessions>=10],['sp50','🏆','50 séances de sport',sessions>=50],
     ['quest','📘','Première quête',S.skills.some(s=>s.stages.some(x=>x.done))],['skill','🎓','Parcours terminé',S.skills.some(s=>s.stages.length&&s.stages.every(x=>x.done))],
     ['chal','🧩','Défi réussi',S.challenges.some(c=>chalDone(c)>=c.len)],['week','🗓','Revue de semaine',Object.values(S.weeks).some(w=>w.done)],
-    ['w10','⭐','10 victoires',S.wins.length>=10],['letter','✉️','Lettre au futur moi',S.letters.length>0],
+    ['w10','⭐','10 accomplissements',S.wins.length>=10],['letter','✉️','Lettre au futur moi',S.letters.length>0],
     ['goal','🏁','Objectif atteint',S.goals.some(g=>g.progress>=100)],['dream','🌟','Rêve réalisé',S.dreams.some(d=>d.done)],
     ['inv6','📈','6 relevés de patrimoine',withParts().length>=6],['l5','💎','Niveau 5',lv>=5],['l10','👑','Niveau 10',lv>=10]
   ];
@@ -4061,7 +4083,7 @@ function openEvening(){
   const d=today(),ev=d.evening||{},tk=dk(addDays(new Date(),1)),td=S.days[tk];
   const st={good:ev.good||'',learned:ev.learned||'',win:true,tom:td?td.priorities.slice():[]};
   runRitual({bg:ritualBg(),finishLabel:'Bonne soirée',steps:[
-    {html:()=>`<div class="eyebrow">Revue du soir</div><h2 class="rt-h display">Qu'est-ce qui s'est bien passé aujourd'hui ?</h2><p class="rt-p">Même petit. Surtout petit.</p><textarea class="rt-big" rows="3" data-f="good" placeholder="Ex : J'ai tenu ma session d'apprentissage malgré la fatigue">${esc(st.good)}</textarea><label class="rt-lab" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-f="win" ${st.win?'checked':''}> En faire une victoire</label>`,
+    {html:()=>`<div class="eyebrow">Revue du soir</div><h2 class="rt-h display">Qu'est-ce qui s'est bien passé aujourd'hui ?</h2><p class="rt-p">Même petit. Surtout petit.</p><textarea class="rt-big" rows="3" data-f="good" placeholder="Ex : J'ai tenu ma session d'apprentissage malgré la fatigue">${esc(st.good)}</textarea><label class="rt-lab" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-f="win" ${st.win?'checked':''}> En faire une petite victoire</label>`,
      read:ov=>{st.good=rv(ov,'good');st.win=rv(ov,'win');}},
     {html:()=>`<div class="eyebrow">Revue du soir</div><h2 class="rt-h display">Qu'as-tu appris ?</h2><p class="rt-p">Une idée, une erreur, une chose que tu feras autrement.</p><textarea class="rt-big" rows="3" data-f="learned">${esc(st.learned)}</textarea>`,
      read:ov=>{st.learned=rv(ov,'learned');}},
@@ -4070,7 +4092,7 @@ function openEvening(){
   ],
   finish:()=>{
     const d=today();const wasDone=d.eveningDone;if(!wasDone)xpPop(XP_RULES.evening,'Journée bouclée');d.evening={good:st.good,learned:st.learned};d.eveningDone=true;
-    if(st.win&&st.good&&!wasDone)S.wins.push({id:uid(),text:st.good,date:dk()});
+    if(st.win&&st.good&&!wasDone)S.wins.push({id:uid(),text:st.good,date:dk(),small:true});
     if(st.tom.length){const t=S.days[tk]||(S.days[tk]={priorities:[],review:''});t.priorities=st.tom;if(!t.morningDone)t.planned=true;}
     save();toast('Journée bouclée. Repose-toi bien.');if(cur==='home')renderHome();
   }});
@@ -4796,7 +4818,7 @@ function delRes(i){const s=curS();s.res.splice(i,1);save();renderSkillPage();}
 
 /* ================= Calendrier : tout ce que tu as fait, jour par jour ================= */
 let calMonth=0,calDay=null;const calOff=new Set();
-const CAL_KINDS=[['prio','🎯','Objectifs du jour','#f2cd78'],['habit','✅','Habitudes','#43b97f'],['space','⏱','Sessions','#5aa2e6'],['skill','📘','Apprentissage','#a77be0'],['goal','🏁','Objectifs','#4fc3c7'],['life','⭐','Victoires et journal','#e0c27a'],['fin','💶','Finance','#8fd1a5']];
+const CAL_KINDS=[['prio','🎯','Objectifs du jour','#f2cd78'],['habit','✅','Habitudes','#43b97f'],['space','⏱','Sessions','#5aa2e6'],['skill','📘','Apprentissage','#a77be0'],['goal','🏁','Objectifs','#4fc3c7'],['life','⭐','Accomplissements et journal','#e0c27a'],['fin','💶','Finance','#8fd1a5']];
 function dayActivity(k){
   const d=S.days[k]||{},a={};
   a.prio=(d.priorities||[]).filter(p=>p.text);
@@ -5035,7 +5057,7 @@ function renderCalDay(){
     sec('📘 Apprentissage','#a77be0',a.skill.map(([s,x])=>li(`<b>${esc(s.name)}</b> · ${esc(x.t)}`,true)).join('')),
     sec('🏁 Objectifs','#4fc3c7',a.goal.map(([g,x])=>li(`<b>${esc(g.title)}</b> · ${esc(x.t)}`,true)).join('')),
     sec('💶 Finance','#8fd1a5',a.fin?li(`Relevé de patrimoine : <b>${eur(a.fin.value)}</b>`):''),
-    sec('⭐ Victoires','#e0c27a',a.wins.map(w=>li(esc(w.text))).join('')),
+    sec('⭐ Accomplissements','#e0c27a',a.wins.map(w=>li(`${w.small?'✦':'⭐'} ${esc(w.text)}`)).join('')),
     sec('✎ Journal','#c8d0dc',(a.evening?(a.evening.good?`<p><span class="muted">Ce qui s'est bien passé :</span> ${esc(a.evening.good)}</p>`:'')+(a.evening.learned?`<p><span class="muted">Ce que j'ai appris :</span> ${esc(a.evening.learned)}</p>`:''):'')+(a.journal?`<p class="cd-j">${esc(a.journal)}</p>`:''))
   ].join('');
   el.innerHTML=`<div class="eyebrow">${calDay===dk()?"Aujourd'hui":'Ce jour-là'}</div><h3 class="display cd-t">${fmtDate(calDay,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())}</h3>${a.rate!==null&&parse(calDay)<=new Date()?`<div class="cd-rate rt-${calTier(a.rate)}"><i style="width:${Math.round(a.rate*100)}%"></i><span>Journée réalisée à <b>${Math.round(a.rate*100)} %</b></span></div>`:''}${parts||'<div class="empty">Rien d’enregistré ce jour-là.</div>'}`;
@@ -6542,8 +6564,8 @@ function openNoMotivation(){
     const fill=a=>{let r=a.slice();while(a.length&&r.length<6)r=r.concat(a);return r;};
     const row=(a,rev)=>{const f=fill(a),h=f.map(x=>`<div class="nm-win"><i>${x.ic}</i><div><b>${esc(x.text)}</b><small>${esc(fmtDate(x.date))}</small></div></div>`).join('');return `<div class="nm-mq-row ${rev?'rev':''}" style="--dur:${Math.max(32,f.length*7)}s">${h}${h}</div>`;};
     const yr=String(new Date().getFullYear()),ny=wins.filter(x=>String(x.date).startsWith(yr)).length;
-    sec.push(['Tes victoires',`<section class="nm-s nm-wins"><div class="nm-in"><div class="nm-eyebrow nm-rv">Tu l'as déjà fait</div><div class="nm-big nm-rv" style="--d:.1s" id="nmCount">0</div>
-      <p class="nm-sub nm-rv" style="--d:.25s">victoire${wins.length>1?'s':''} notée${wins.length>1?'s':''}${ny?`, dont ${ny} cette année`:''}. Tu sais faire des choses difficiles.</p></div>
+    sec.push(['Tes accomplissements',`<section class="nm-s nm-wins"><div class="nm-in"><div class="nm-eyebrow nm-rv">Tu l'as déjà fait</div><div class="nm-big nm-rv" style="--d:.1s" id="nmCount">0</div>
+      <p class="nm-sub nm-rv" style="--d:.25s">accomplissement${wins.length>1?'s':''} noté${wins.length>1?'s':''}${ny?`, dont ${ny} cette année`:''}. Tu sais faire des choses difficiles.</p></div>
       <div class="nm-mq nm-rv" style="--d:.4s">${row(w.slice(0,half))}${w.length>2?row(w.slice(half),true):''}</div></section>`]);
   }
   /* 7. Le plus petit pas */
@@ -6761,7 +6783,7 @@ function openWeekRecap(off){
         {w:2,t:'🎯 Objectifs du jour',html:P.pt?`<div class="nm-big" data-count="${Math.round(P.pd/P.pt*100)}" data-fmt="pct">0</div><p class="ovc-note">${P.pd} réalisé${P.pd>1?'s':''} sur ${P.pt} · ${P.active} jour${P.active>1?'s':''} actif${P.active>1?'s':''} sur 7</p>`:ovEmpty('Aucun objectif du jour fixé.')},
         {w:2,t:'⭐ Ta meilleure journée',cls:'ovc-gold',html:bd?`<div class="ovc-best"><b>${esc(fmtDate(dk(bd),{weekday:'long',day:'numeric',month:'long'}))}</b><div class="nm-big" data-count="${Math.round(P.rates[P.best]*100)}" data-fmt="pct">0</div><span>de la journée réalisée</span></div>`:ovEmpty('Pas encore de journée notée.')},
         {w:3,t:'📈 Étapes franchies',html:P.stepList.length?`<p class="ovc-note"><b data-count="${P.stepList.length}">0</b> étape${P.stepList.length>1?'s':''} vers tes objectifs et apprentissages</p>${fxList(P.stepList.slice(0,5))}`:ovEmpty('Aucune étape cochée cette semaine.')},
-        {w:3,t:'🏆 Victoires',html:wins.length||P.big.length?fxList([...P.big.map(b=>({ic:b.ic,t:b.t,s:b.l})),...wins.map(w=>({ic:w.ic,t:w.text,s:fmtDate(w.date,{weekday:'long',day:'numeric',month:'long'})}))].slice(0,5)):ovEmpty('Note une victoire, même petite : elle comptera.')},
+        {w:3,t:'🏆 Accomplissements',html:wins.length||P.big.length?fxList([...P.big.map(b=>({ic:b.ic,t:b.t,s:b.l})),...wins.map(w=>({ic:w.ic,t:w.text,s:fmtDate(w.date,{weekday:'long',day:'numeric',month:'long'})}))].slice(0,5)):ovEmpty('Note un accomplissement, même une petite victoire : il comptera.')},
         {w:6,cls:'ovc-end',html:`<p>${esc(word)}</p><button class="nm-btn gold" data-a="cal">Voir mon calendrier</button>`}]};
   });
 }
@@ -6808,7 +6830,7 @@ function openYearRecap(y){
           <div class="st-b7 st-b12">${mo.map((s,i)=>`<div class="${i===bm?'top':''}"><small></small><i style="--h:${(s/mx*100).toFixed(1)}%;--d2:${(.3+i*.05).toFixed(2)}s"></i><span>${MN[i]}</span></div>`).join('')}</div>`:ovEmpty('Aucune session de travail enregistrée cette année.')},
         {w:2,t:'💰 Patrimoine',cls:'ovc-blue',html:g!==null?`<div class="nm-big ovc-eur" data-count="${fEnd.value}" data-fmt="eur">0</div><p class="ovc-note">au ${esc(fmtDate(fEnd.date))}</p><p class="ovc-note"><b class="${g>=0?'st-up':'st-down'}">${g>=0?'+':''}${esc(eur(g))}</b> sur l'année${fStart.value>0?` (${g>=0?'+':''}${Math.round(g/fStart.value*100)} %)`:''}</p>`:ovEmpty('Fais au moins deux relevés de patrimoine pour voir ta progression.')},
         {w:3,t:'🏆 Grandes réussites',cls:'ovc-gold',html:ach.length?`<p class="ovc-note"><b data-count="${ach.length}">0</b> accomplissement${ach.length>1?'s':''}</p>${fxList(ach.slice(0,6))}`:ovEmpty('Aucun objectif atteint cette année pour l\'instant.')},
-        {w:3,t:'⭐ Victoires',html:wins.length?`<p class="ovc-note"><b data-count="${wins.length}">0</b> victoire${wins.length>1?'s':''} notée${wins.length>1?'s':''}</p>${fxList(nmShuffle(wins).slice(0,6).map(w=>({ic:w.ic,t:w.text,s:fmtDate(w.date)})))}`:ovEmpty('Aucune victoire notée cette année.')},
+        {w:3,t:'⭐ Accomplissements',html:wins.length?`<p class="ovc-note"><b data-count="${wins.length}">0</b> accomplissement${wins.length>1?'s':''} noté${wins.length>1?'s':''}</p>${fxList(nmShuffle(wins).slice(0,6).map(w=>({ic:w.ic,t:w.text,s:fmtDate(w.date)})))}`:ovEmpty('Aucun accomplissement noté cette année.')},
         {w:6,t:'📚 Ta collection',html:cols.length||tripsY?`<div class="st-cols">${tripsY?`<div><i>✈️</i><b data-count="${tripsY}">0</b><span>voyage${tripsY>1?'s':''}</span></div>`:''}${cols.map(x=>{const T=COL_TYPES[x.c.type]||{};return `<div><i>${esc(x.c.icon||T.icon||'⭐')}</i><b data-count="${x.n}">0</b><span>${esc(x.c.name||T.label||'')}</span></div>`;}).join('')}</div>`:ovEmpty('Rien ajouté à ta collection pour cette année.')},
         {w:6,cls:'ovc-end',html:`<p>${y===now.getFullYear()?'Finis l\'année en beauté.':`${y+1} t'attend. Écris-lui.`} Une lettre à ton futur moi : ce que tu veux avoir vécu, ce que tu lui promets.</p><button class="nm-btn gold" data-a="letter">✍ Écrire une lettre</button>`}]};
   });
@@ -6910,7 +6932,7 @@ function openLetterFx(l,done){
 /* ----- 6. La frise de ta vie : tous tes accomplissements sur une ligne du temps horizontale ----- */
 function lifeEvents(){
   const ev=[],ok=d=>/^\d{4}-\d\d-\d\d$/.test(d||'');
-  S.wins.forEach(w=>{if(ok(w.date))ev.push({d:w.date,ic:'⭐',t:w.text,k:'win',l:'Victoire'});});
+  S.wins.forEach(w=>{if(ok(w.date))ev.push({d:w.date,ic:w.small?'✦':'⭐',t:w.text,k:'win',l:w.small?'Petite victoire':'Accomplissement'});});
   S.goals.forEach(g=>{if(g.progress>=100&&ok(g.doneAt))ev.push({d:g.doneAt,ic:'🏆',t:g.title,k:'goal',l:'Objectif atteint',gid:g.id,img:photoSrc(goalImgNow(g),700)});});
   (S.lifeGoals||[]).forEach(g=>{if(g.done&&ok(g.doneAt))ev.push({d:g.doneAt,ic:'🌟',t:g.t,k:'goal',l:'Objectif de vie réalisé'});});
   S.dreams.forEach(d=>{if(d.done&&ok(d.doneAt))ev.push({d:d.doneAt,ic:'💫',t:d.title,k:'goal',l:'Rêve réalisé',img:d.cover?photoSrc(d.cover,700):''});});
@@ -6941,7 +6963,7 @@ const ANALYTICS_BIRTH='2026-09-18',DASH_BIRTH='2026-11-05';
 /* La frise : une flèche géante qui avance vers la droite (vers aujourd'hui). Deux vues :
    100 % = grandes cartes ; 10 % = vue d'ensemble, petites cartes avec leur image rangées sur plusieurs étages
    au-dessus et en dessous de la flèche, reliées à leur point. Chaque catégorie a sa couleur et peut être masquée. */
-const TL_CATS=[['win','Victoires','#f5c542'],['goal','Objectifs et rêves','#4ade80'],['learn','Apprentissages','#60a5fa'],['trip','Voyages','#fb923c'],['col','Collection','#f472b6'],['letter','Lettres','#c4b5fd']];
+const TL_CATS=[['win','Accomplissements','#f5c542'],['goal','Objectifs et rêves','#4ade80'],['learn','Apprentissages','#60a5fa'],['trip','Voyages','#fb923c'],['col','Collection','#f472b6'],['letter','Lettres','#c4b5fd']];
 const tlColor=k=>(TL_CATS.find(c=>c[0]===k)||[])[2]||'#f2cd78';
 function openLifeTimeline(){
   document.querySelectorAll('.tl-ov').forEach(x=>x.remove());
@@ -7123,12 +7145,13 @@ function sportTarget(){
 /* ================= Victoires ================= */
 /* Toutes les victoires : celles notées à la main + les grands accomplissements, ajoutés tout seuls (jamais stockés : ils suivent leurs objectifs) */
 function allWins(){
-  const out=S.wins.filter(w=>w&&w.date).map(w=>({id:w.id,date:w.date,text:w.text,ic:'⭐',auto:false}));
+  /* Trois niveaux, du plus important au plus petit : objectif de vie (vie), accomplissement (acc), petite victoire (petite) */
+  const out=S.wins.filter(w=>w&&w.date).map(w=>({id:w.id,date:w.date,text:w.text,ic:w.small?'✦':'⭐',auto:false,tier:w.small?'petite':'acc'}));
   const ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');
-  S.goals.forEach(g=>{if(g.progress>=100&&ok(g.doneAt))out.push({date:g.doneAt,text:`Objectif atteint : ${g.title}`,ic:'🏆',auto:true,kind:'goal',id:g.id,go:`openGoal('${g.id}')`});});
-  (S.lifeGoals||[]).forEach(g=>{if(g.done&&ok(g.doneAt))out.push({date:g.doneAt,text:`Objectif de vie réalisé : ${g.t}`,ic:'🌟',auto:true,kind:'life',id:g.id});});
-  S.dreams.forEach(d=>{if(d.done&&ok(d.doneAt))out.push({date:d.doneAt,text:`Rêve réalisé : ${d.title}`,ic:'💫',auto:true,kind:'dream',id:d.id,go:`editDream('${d.id}')`});});
-  S.skills.forEach(s=>{const st=s.stages||[];if(st.length&&st.every(x=>x.done&&ok(x.doneAt)))out.push({date:st.reduce((m,x)=>x.doneAt>m?x.doneAt:m,''),text:`Apprentissage terminé : ${s.name}`,ic:'🎓',auto:true,kind:'skill',id:s.id});});
+  S.goals.forEach(g=>{if(g.progress>=100&&ok(g.doneAt))out.push({date:g.doneAt,text:`Objectif atteint : ${g.title}`,ic:'🏆',auto:true,kind:'goal',id:g.id,go:`openGoal('${g.id}')`,tier:'acc'});});
+  (S.lifeGoals||[]).forEach(g=>{if(g.done&&ok(g.doneAt))out.push({date:g.doneAt,text:`Objectif de vie réalisé : ${g.t}`,ic:'🌟',auto:true,kind:'life',id:g.id,tier:'vie'});});
+  S.dreams.forEach(d=>{if(d.done&&ok(d.doneAt))out.push({date:d.doneAt,text:`Rêve réalisé : ${d.title}`,ic:'💫',auto:true,kind:'dream',id:d.id,go:`editDream('${d.id}')`,tier:'acc'});});
+  S.skills.forEach(s=>{const st=s.stages||[];if(st.length&&st.every(x=>x.done&&ok(x.doneAt)))out.push({date:st.reduce((m,x)=>x.doneAt>m?x.doneAt:m,''),text:`Apprentissage terminé : ${s.name}`,ic:'🎓',auto:true,kind:'skill',id:s.id,tier:'acc'});});
   return out.sort((a,b)=>b.date.localeCompare(a.date));
 }
 /* « Il y a 1 an / 6 mois / 1 mois » : une victoire de la même période (à 3 jours près) ; sinon un souvenir tiré au hasard du jour */
@@ -7137,16 +7160,22 @@ function memoryWin(){
   for(const [m,l] of [[12,'Il y a 1 an'],[6,'Il y a 6 mois'],[1,'Il y a 1 mois']]){const c=new Date(n.getFullYear(),n.getMonth()-m,n.getDate()),lo=dk(addDays(c,-3)),hi=dk(addDays(c,3));const f=w.filter(x=>x.date>=lo&&x.date<=hi);if(f.length)return {...f[hash(dk())%f.length],lab:l};}
   const lim=dk(addDays(n,-7)),old=w.filter(x=>x.date<lim),pool=old.length?old:w;return {...pool[hash(dk())%pool.length],lab:'Souvenir du jour'};
 }
+const WIN_TIERS=[['vie','🌟','Objectifs de vie','Objectif de vie','#f5c542'],['acc','⭐','Accomplissements','Accomplissement','#d6a94a'],['petite','✦','Petites victoires','Petite victoire','#9fb4d8']];
+let winFilter='';
 function renderWins(){
-  const m=memoryWin(),w=allWins();
+  const m=memoryWin(),all=allWins();
   $('#winMem').innerHTML=m?`<div class="memory" style="font-size:18px;padding:20px 22px"><div class="eyebrow">${m.lab} · ${fmtDate(m.date)}</div>${m.ic} ${esc(m.text)}</div>`:'';
-  if(!w.length){$('#winList').innerHTML=`<div class="empty">Aucune victoire notée pour l'instant.<br><button class="btn primary" onclick="editWin()">Noter ma première victoire</button></div>`;return;}
-  /* Compteur par année, puis la frise mois par mois */
-  const years={};w.forEach(x=>{const y=x.date.slice(0,4);years[y]=(years[y]||0)+1;});
-  const ys=Object.keys(years).sort().reverse();
+  if(!all.length){$('#winList').innerHTML=`<div class="empty">Aucun accomplissement noté pour l'instant.<br><button class="btn primary" onclick="editWin()">Noter mon premier accomplissement</button></div>`;return;}
+  /* Compteurs par niveau (filtres), puis la frise mois par mois, chaque niveau avec sa taille */
+  const cnt={};all.forEach(x=>cnt[x.tier]=(cnt[x.tier]||0)+1);
+  if(winFilter&&!cnt[winFilter])winFilter='';
+  const w=winFilter?all.filter(x=>x.tier===winFilter):all;
+  const yr=String(new Date().getFullYear()),cy={};all.filter(x=>x.date.startsWith(yr)).forEach(x=>cy[x.tier]=(cy[x.tier]||0)+1);
+  const tiers=`<div class="win-tiers">${WIN_TIERS.map(([k,ic,pl,,c])=>`<button type="button" class="wt-${k} ${winFilter===k?'on':''}" style="--tc:${c}" onclick="winFilter=winFilter==='${k}'?'':'${k}';renderWins()"><span class="ti">${ic}</span><b>${cnt[k]||0}</b><span class="tl">${pl}</span><small>${cy[k]?`dont ${cy[k]} en ${yr}`:'&nbsp;'}</small></button>`).join('')}</div>`;
   const g={};w.forEach(x=>{const k=x.date.slice(0,7);(g[k]=g[k]||[]).push(x);});
-  $('#winList').innerHTML=`<div class="win-years">${ys.map((y,i)=>`<div class="wy ${i?'':'cur'}"><b>${years[y]}</b><span>victoire${years[y]>1?'s':''} en ${y}</span></div>`).join('')}</div>`
-    +Object.entries(g).map(([k,xs])=>`<div class="month"><h3>${parse(k+'-01').toLocaleDateString('fr-FR',{month:'long',year:'numeric'})} · ${xs.length}</h3>${xs.map(x=>`<div class="wrow ${x.auto?'auto':''}" onclick="${x.auto?(x.go||''):`editWin('${x.id}')`}" ${x.auto?'title="Ajoutée automatiquement"':''}><span class="d">${parse(x.date).getDate()} ${parse(x.date).toLocaleDateString('fr-FR',{month:'short'})}</span><span class="wt">${x.ic} ${esc(x.text)}</span>${x.auto&&x.kind?`<button class="w-date" title="Modifier la date" onclick="event.stopPropagation();editAutoWinDate('${x.kind}','${esc(x.id)}')">📅</button>`:''}</div>`).join('')}</div>`).join('');
+  const tl=k=>(WIN_TIERS.find(t=>t[0]===k)||WIN_TIERS[1]);
+  $('#winList').innerHTML=tiers+(winFilter?`<div class="win-filt">${tl(winFilter)[2]} uniquement · <button class="link" onclick="winFilter='';renderWins()">tout afficher</button></div>`:'')
+    +Object.entries(g).map(([k,xs])=>`<div class="month"><h3>${parse(k+'-01').toLocaleDateString('fr-FR',{month:'long',year:'numeric'})} · ${xs.length}</h3>${xs.map(x=>`<div class="wrow t-${x.tier} ${x.auto?'auto':''}" style="--tc:${tl(x.tier)[4]}" onclick="${x.auto?(x.go||''):`editWin('${x.id}')`}" ${x.auto?'title="Ajouté automatiquement"':''}><span class="d">${parse(x.date).getDate()} ${parse(x.date).toLocaleDateString('fr-FR',{month:'short'})}</span><span class="wt">${x.ic} ${esc(x.text)}</span>${x.tier!=='acc'?`<span class="wtag">${tl(x.tier)[3]}</span>`:''}${x.auto&&x.kind?`<button class="w-date" title="Modifier la date" onclick="event.stopPropagation();editAutoWinDate('${x.kind}','${esc(x.id)}')">📅</button>`:''}</div>`).join('')}</div>`).join('');
 }
 /* Date d'une victoire automatique : on modifie la date de l'élément d'origine (objectif, objectif de vie, rêve, apprentissage) */
 function autoWinTarget(kind,id){
@@ -7165,10 +7194,16 @@ function editAutoWinDate(kind,id){
       else o.doneAt=d;
       save();renderWins();toast('Date modifiée');}});
 }
-function editWin(id){
-  const x=id?S.wins.find(w=>w.id===id):{text:'',date:dk()};
-  modal({title:id?'Modifier la victoire':'Nouvelle victoire',fields:[{key:'text',label:"Qu'as-tu accompli ?",value:x.text,placeholder:'Ex : Premier mois de DCA tenu'},{key:'date',label:'Date',type:'date',value:x.date}],
-    onSave:v=>{if(!v.text||!v.date)return false;if(id)Object.assign(x,v);else{S.wins.push({id:uid(),...v});xpPop(XP_RULES.win,'Victoire');}save();if(cur==='motivation')renderWins();if(drawerOpen())renderMiniWhy();},
+function editWin(id,small){
+  const x=id?S.wins.find(w=>w.id===id):{text:'',date:dk(),small:small===true};
+  const kb=(v,t,s)=>`<button type="button" data-small="${v}" class="${!!x.small===v?'on':''}" onclick="this.parentNode.dataset.v='${v}';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b===this))"><b>${t}</b><small>${s}</small></button>`;
+  modal({title:id?(x.small?'Modifier la petite victoire':"Modifier l'accomplissement"):'Nouvel accomplissement',fields:[
+      {key:'kind',label:'Niveau',type:'html',html:`<div class="win-kind" id="winKind" data-v="${!!x.small}">${kb(false,'⭐ Accomplissement','Une vraie étape franchie')}${kb(true,'✦ Petite victoire','Un petit pas du quotidien')}</div>`},
+      {key:'text',label:"Qu'as-tu accompli ?",value:x.text,placeholder:'Ex : Premier mois de DCA tenu'},{key:'date',label:'Date',type:'date',value:x.date}],
+    onSave:(v,ov)=>{if(!v.text||!v.date)return false;const sm=ov.querySelector('#winKind').dataset.v==='true';const o={text:v.text,date:v.date};
+      if(sm)o.small=true;
+      if(id){Object.assign(x,o);if(!sm)delete x.small;}else{S.wins.push({id:uid(),...o});xpPop(XP_RULES.win,sm?'Petite victoire':'Accomplissement');}
+      save();if(cur==='motivation')renderWins();if(drawerOpen())renderMiniWhy();},
     onDelete:id?()=>{S.wins=S.wins.filter(w=>w.id!==id);save();renderWins();}:null});
 }
 
