@@ -183,7 +183,8 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .prow.done .pnum{color:rgba(67,185,127,.45)}
 #prioWin{flex:none;margin-top:8px;padding:0 2px;background:none;border:0;border-radius:0;color:#8be0b4;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Tout est fait : la carte se resserre (plus de ligne « sert : »), elle reste entière dans l'écran */
-.hprio.alldone .prow .sub{display:none}
+.hprio.alldone .prow .sub,.hprio.fit-nosub .prow .sub{display:none}
+.hero .hleft.fit-noquote .hquote,.hero .hleft.fit-nogreet .hgreet{display:none}
 .hprio.alldone .prow{padding:6px 0}
 .hprio.alldone .prow .check{width:24px;height:24px}
 .hprio .pnum{line-height:1}
@@ -1809,6 +1810,56 @@ body.web:not(.pc) .paste-or{display:none}
 .sl-pl{margin-top:4px;font-size:15px;color:var(--text)}.sl-pl b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.sl-pl small{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--muted)}
 @media(max-width:480px){.pos-ov .mact{flex-wrap:wrap}.pos-ov .mact .primary{flex:1 0 100%}}
 .sl-part{display:inline-block;margin-left:10px;padding:2px 9px;border-radius:99px;border:1px solid var(--line2);font-size:11.5px;font-weight:400;color:var(--muted);white-space:nowrap}
+/* Mes événements de marché */
+.mev-empty{text-align:center;padding:18px 10px 8px}.mev-empty p{color:var(--muted);line-height:1.6;margin:10px auto 16px;max-width:560px}
+.mev-empty-ic{font-size:30px;letter-spacing:8px}
+.mev-chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
+.mev-chip{border:1px solid var(--line2,rgba(255,255,255,.14));background:rgba(255,255,255,.04);color:var(--text);border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.mev-chip small{opacity:.6;margin-left:4px}.mev-chip:hover{background:rgba(255,255,255,.09)}
+.mev-chip.on{background:color-mix(in srgb,var(--c,#f2cd78) 22%,transparent);border-color:var(--c,#f2cd78)}
+.mev-tl{position:relative;height:250px;margin:6px 4px 30px;border-radius:16px;background:linear-gradient(180deg,rgba(79,208,138,.07),rgba(255,255,255,.015) 50%,rgba(255,93,93,.07));overflow:visible}
+.mev-zone{position:absolute;left:12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.7}
+.mev-zone.up{top:8px}.mev-zone.dn{bottom:8px}
+.mev-axis{position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.22)}
+.mev-today{position:absolute;top:10px;bottom:10px;width:0;border-left:1px dashed rgba(242,205,120,.55)}
+.mev-today span{position:absolute;top:-2px;left:5px;font-size:11px;color:var(--gold);white-space:nowrap}
+.mev-pin{position:absolute;top:50%;width:0;height:0;padding:0;border:0;background:none;cursor:pointer;color:var(--text);font:inherit;z-index:1}
+.mev-stem{position:absolute;left:-1px;width:2px;height:var(--h);background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 30%,transparent))}
+.mev-pin.up .mev-stem{bottom:0;background:linear-gradient(0deg,color-mix(in srgb,var(--c) 30%,transparent),var(--c))}.mev-pin.dn .mev-stem{top:0}
+.mev-dot{position:absolute;left:-15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#121833;border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent);transition:transform .2s}
+.mev-pin.up .mev-dot{bottom:calc(var(--h) - 4px)}.mev-pin.dn .mev-dot{top:calc(var(--h) - 4px)}
+.mev-lab{position:absolute;left:18px;width:max-content;max-width:150px;font-size:12px;line-height:1.3;text-align:left;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.mev-lab b{color:var(--c)}
+.mev-pin.up .mev-lab{bottom:calc(var(--h) + 2px)}.mev-pin.dn .mev-lab{top:calc(var(--h) + 4px)}
+.mev-pin.nolab .mev-lab{display:none}
+.mev-pin.rt .mev-lab{left:auto;right:18px;text-align:right}
+.mev-pin:hover,.mev-pin.on{z-index:3}.mev-pin:hover .mev-dot,.mev-pin.on .mev-dot{transform:scale(1.18)}
+.mev-pin:hover .mev-lab,.mev-pin.on .mev-lab{display:block;max-width:220px;background:rgba(10,14,32,.9);padding:2px 6px;border-radius:6px}
+.mev-ticks{position:absolute;left:0;right:0;bottom:-22px;height:18px}
+.mev-tick{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.mev-tick:before{content:'';position:absolute;left:50%;top:-7px;height:5px;border-left:1px solid rgba(255,255,255,.2)}
+.mev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mev-c{border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-left:4px solid var(--c);transition:box-shadow .3s,border-color .3s}
+.mev-c.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 30px rgba(0,0,0,.3)}
+.mev-ch{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.mev-ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.mev-cht{flex:1;min-width:0}.mev-t{font-weight:600;font-size:16px;overflow-wrap:anywhere}.mev-d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.mev-mv{flex:none;text-align:right;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.mev-mv small{display:block;font-size:11px;font-weight:500;color:var(--muted)}.mev-mv.up{color:#6fd6a2}.mev-mv.dn{color:#ff9c8f}
+.mev-b{margin-top:10px}.mev-bl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.mev-b p{margin:0;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.mev-st{display:inline-block;margin:2px 0 4px;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;color:var(--s);background:color-mix(in srgb,var(--s) 15%,transparent);border:1px solid color-mix(in srgb,var(--s) 45%,transparent)}
+.mev-miss{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.mev-miss button{background:none;border:0;color:var(--gold);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.mev-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.mev-pick button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:var(--text);border-radius:12px;padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.mev-pick button:hover{background:rgba(255,255,255,.09)}
+.mev-pick button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);font-weight:600}
+.mev-mvrow{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}.mev-mvrow>input{flex:1;min-width:160px}
+.mev-mvin{display:flex;align-items:center;gap:6px}.mev-mvin input{width:110px}
+@media(max-width:760px){.mev-grid{grid-template-columns:1fr}.mev-tl{height:230px}.mev-lab{max-width:110px}.mev-zone{display:none}
+  .mev-ch{flex-wrap:wrap}.mev-cht{flex:1 1 calc(100% - 52px)}.mev-ch>.btn{margin-left:auto}
+  .mev-mv{order:3;margin-left:50px;text-align:left;font-size:18px}.mev-mv small{display:inline;margin-right:6px}.mev-ch>.btn{order:4}}
 /* Estimation 60 ans */
 .sx-in{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.2fr);gap:34px;align-items:end}
 .sx-big{display:block;margin:4px 0 8px;font-size:clamp(36px,4.4vw,56px);line-height:1.1;font-weight:600;letter-spacing:-1px;color:var(--gold2);font-variant-numeric:tabular-nums}
@@ -2781,6 +2832,7 @@ body.web:not(.pc) .win-only{display:none!important}
   <div class="grid" style="margin-bottom:18px"><section class="card s12" id="finYear"></section></div>
   <div class="grid" style="margin-bottom:18px"><section class="card s12" id="finPos"></section></div>
   <div class="grid" style="margin-bottom:18px"><section class="card s12" id="finSold"></section></div>
+  <div class="grid" style="margin-bottom:18px"><section class="card s12 mev-card" id="finEvents"></section></div>
   <div class="grid" style="margin-bottom:18px"><section class="card s12 sx-card" id="finSixty"></section></div>
   <div class="grid" style="margin-bottom:18px"><section class="card s12 aff-card" id="finAfford"></section></div>
   <div class="grid" style="margin-bottom:22px"><section class="card s12" id="finFree"></section></div>
@@ -3228,7 +3280,7 @@ function defaults(){
       {id:uid(),title:"Terminer le premier module de mon programme tech",horizon:'court',cat:'Compétences',parent:v2,progress:0,manual:0,mode:'auto',cover:''}
     ],
     days:{},
-    finance:{monthly:2000,rate:4,history:[],positions:[],sim:{save:500,ret:7},cover:'',cats:FIN_CATS_DEF.map(([k,l,c,on])=>({k,l,c,on}))},
+    finance:{monthly:2000,rate:4,history:[],positions:[],events:[],sim:{save:500,ret:7},cover:'',cats:FIN_CATS_DEF.map(([k,l,c,on])=>({k,l,c,on}))},
     habits:[
       {id:uid(),name:'Sport',icon:'🏋️',color:'#43b97f',target:4,log:{}},
       {id:uid(),name:"1h d'apprentissage",icon:'💻',color:'#5aa2e6',target:5,log:{}},
@@ -3570,7 +3622,7 @@ function renderHome(){
   const d=today(),q=curQuote();
   $('#hquote').innerHTML=(q?`<blockquote>« ${esc(q.text)} »</blockquote>${q.author?`<cite>${esc(q.author)}</cite>`:''}`:'')
     +`<div class="qbtns"><button class="btn sm" onclick="qOff++;renderHome()">Autre citation</button><button class="btn sm" onclick="editQuotes()">Mes citations</button></div>`;
-  renderBanners();renderPriorities();renderTasks();renderBg(false);renderSpaces();
+  renderBanners();renderPriorities();renderTasks();renderBg(false);renderSpaces();setTimeout(fitPrio,60);
   if(drawerOpen())renderDrawer();
 }
 /* ===== Rappel pour aller dormir =====
@@ -3870,7 +3922,19 @@ function renderPriorities(){
   $('#prio').closest('.hprio')?.classList.toggle('alldone',!!allDone);
   $('#prioWin').textContent='✓ Journée gagnée, tout est fait.';
   $('#prioWin').style.display=allDone?'block':'none';
+  fitPrio();
 }
+/* La carte « Mes objectifs du jour » doit toujours être entière, sans défilement.
+   Si la place manque, on retire par étapes : 1) les lignes « sert : », 2) la citation, 3) le message d'accueil. */
+function fitPrio(){
+  const P=$('#prio'),card=P&&P.closest('.hprio'),hl=document.querySelector('.hleft');if(!card||!hl)return;
+  const steps=[[card,'fit-nosub'],[hl,'fit-noquote'],[hl,'fit-nogreet']];
+  steps.forEach(([el,c])=>el.classList.remove(c));
+  if(cur!=='home'||innerWidth<=1000)return;
+  const over=()=>P.scrollHeight>P.clientHeight+1;
+  for(const [el,c] of steps){if(!over())break;el.classList.add(c);}
+}
+addEventListener('resize',()=>{clearTimeout(window.__fitT);window.__fitT=setTimeout(fitPrio,150);});
 /* Mes tâches : une ligne par tâche, cocher la fait disparaître */
 function renderTasks(){
   const L=$('#tlist');if(!L)return;
@@ -5155,7 +5219,83 @@ function renderFinance(){
   $('#ss').oninput=()=>upd(true);$('#sr').oninput=()=>upd(true);upd(false);
   $('#finHist').innerHTML=f.history.length?[...f.history].reverse().map(h=>`<div class="kv" onclick="updateWealth('${h.date}')"><span>${fmtDate(h.date)}</span><b>${eur(h.value)}</b></div>`).join(''):`<div class="empty">Aucun relevé.<br><button class="btn primary" onclick="updateWealth()">Faire mon relevé</button></div>`;
   $('#simStart').textContent=`Départ : ${eur(cur)} (${curWealth().src})`;
-  renderFinViz();renderSixty();paintMarket();paintStrategy();mktFetch(false);renderFinYear();renderAfford();renderPositions();renderSold();renderFree();
+  renderFinViz();renderMarketEvents();renderSixty();paintMarket();paintStrategy();mktFetch(false);renderFinYear();renderAfford();renderPositions();renderSold();renderFree();
+}
+/* ===== Mes événements de marché : krachs, cygnes noirs, journées très rouges ou très vertes...
+   S.finance.events = [{id,date,type,title,index,move(% ou null),why,lesson,stance,note}]. Liste à identifiants : la synchro fusionne élément par élément.
+   Frise : chaque événement est une tige qui monte (hausse) ou descend (baisse), plus longue quand le mouvement est grand. */
+const MEV_TYPES=[['krach','Krach','💥','#ff5d5d',-1],['blackswan','Cygne noir','🦢','#b88cff',-1],['rouge','Journée rouge','📉','#ff8f7f',-1],['vert','Journée verte','📈','#4fd08a',1],['bulle','Euphorie / bulle','🫧','#f2b35a',1],['autre','Autre','✦','#5aa2e6',0]];
+const MEV_STANCE=[['buy',"J'ai acheté ou renforcé",'#4fd08a'],['hold',"J'ai gardé sans rien toucher",'#f2cd78'],['sell',"J'ai vendu ou allégé",'#ff8f7f'],['wait',"J'ai attendu, sans bouger",'#9fb0c8']];
+const MEV_INDEX=['S&P 500','Nasdaq','CAC 40','MSCI World','Bitcoin','Mon portefeuille'];
+let mevFilter='',mevOpen='';
+const mevType=k=>MEV_TYPES.find(t=>t[0]===k)||MEV_TYPES[5];
+const mevList=()=>(S.finance.events=Array.isArray(S.finance.events)?S.finance.events:[]);
+const mevMove=e=>e.move===''||e.move==null||!Number.isFinite(+e.move)?null:+e.move;
+const mevPct=m=>(m>0?'+':'')+m.toLocaleString('fr-FR',{maximumFractionDigits:1})+' %';
+function mevDir(e){const m=mevMove(e);return m!=null&&m!==0?Math.sign(m):mevType(e.type)[4];}
+function renderMarketEvents(){
+  const el=$('#finEvents');if(!el)return;const all=mevList().slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const head=`<div class="ch"><h2>Mes événements de marché</h2><div class="acts"><button class="btn sm primary" onclick="editMarketEvent()">+ Ajouter un événement</button></div></div>`;
+  if(!all.length){el.innerHTML=head+`<div class="mev-empty"><div class="mev-empty-ic">💥 🦢 📉 📈</div><p>Note ici les moments forts des marchés : un krach, un cygne noir, une journée très rouge ou très verte.<br>Pour chacun : ce qui s'est passé, pourquoi, ce que tu en retiens, et ce que tu as fait.</p><button class="btn primary" onclick="editMarketEvent()">Ajouter mon premier événement</button></div>`;return;}
+  const counts={};all.forEach(e=>counts[e.type]=(counts[e.type]||0)+1);
+  if(mevFilter&&!counts[mevFilter])mevFilter='';
+  const list=mevFilter?all.filter(e=>e.type===mevFilter):all;
+  const chips=`<div class="mev-chips"><button class="mev-chip ${mevFilter?'':'on'}" onclick="mevFilter='';renderMarketEvents()">Tout <small>${all.length}</small></button>${MEV_TYPES.filter(t=>counts[t[0]]).map(t=>`<button class="mev-chip ${mevFilter===t[0]?'on':''}" style="--c:${t[3]}" onclick="mevFilter='${t[0]}';renderMarketEvents()">${t[2]} ${t[1]} <small>${counts[t[0]]}</small></button>`).join('')}</div>`;
+  el.innerHTML=head+chips+mevTimeline(list)+`<div class="mev-grid">${list.map(mevCard).join('')}</div>`;
+}
+function mevTimeline(list){
+  if(!list.length)return '';
+  const now=Date.now(),ts=list.map(e=>parse(e.date).getTime()).filter(Number.isFinite);
+  let t0=Math.min(...ts,now-365*864e5),t1=now;const pad=(t1-t0)*.04;t0-=pad;t1+=pad;
+  const X=t=>((t-t0)/(t1-t0)*100);
+  const maxAbs=Math.max(5,...list.map(e=>Math.abs(mevMove(e)||0)));
+  /* Graduations : années, trimestres ou mois selon la durée affichée */
+  const span=(t1-t0)/864e5,ticks=[];const d=new Date(t0);d.setDate(1);d.setHours(0,0,0,0);
+  const step=span>1100?12:span>400?3:1;if(step===12)d.setMonth(0);else d.setMonth(d.getMonth()-d.getMonth()%step);
+  for(;d.getTime()<=t1;d.setMonth(d.getMonth()+step))if(d.getTime()>=t0)ticks.push(new Date(d));
+  const narrow=innerWidth<=760,near=narrow?28:10;if(narrow&&ticks.length>4){const k=Math.ceil(ticks.length/4);for(let i=ticks.length-1;i>=0;i--)if(i%k)ticks.splice(i,1);}
+  const tk=ticks.map(t=>`<span class="mev-tick" style="left:${X(t.getTime())}%">${step===12?t.getFullYear():t.toLocaleDateString('fr-FR',{month:'short',...(t.getMonth()===0||step===3?{year:'2-digit'}:{})})}</span>`).join('');
+  /* Étiquettes : quand deux événements sont trop proches du même côté, seul le plus gros mouvement garde son nom (l'autre au survol) */
+  const sorted=list.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))),labeled=[];
+  sorted.slice().sort((a,b)=>Math.abs(mevMove(b)||0)-Math.abs(mevMove(a)||0)).forEach(e=>{const s=mevDir(e)<0?-1:1,x=X(parse(e.date).getTime());if(!labeled.some(l=>l.s===s&&Math.abs(l.x-x)<near))labeled.push({s,x,id:e.id});});
+  const pins=sorted.map(e=>{const T=mevType(e.type),m=mevMove(e),dir=mevDir(e),side=dir<0?-1:1,x=X(parse(e.date).getTime());
+    const h=dir===0?26:Math.round(28+Math.min(1,Math.abs(m==null?maxAbs*.45:m)/maxAbs)*62);
+    const crowd=!labeled.some(l=>l.id===e.id);
+    const tip=`${fmtDate(e.date)} · ${e.title||T[1]}${m!=null?' · '+(e.index?e.index+' ':'')+mevPct(m):''}`;
+    return `<button class="mev-pin ${side<0?'dn':'up'} ${crowd?'nolab':''} ${x>70?'rt':''} ${mevOpen===e.id?'on':''}" style="left:${x}%;--c:${T[3]};--h:${h}px" title="${esc(tip)}" onclick="mevShow('${e.id}')"><i class="mev-stem"></i><span class="mev-dot">${T[2]}</span><span class="mev-lab">${esc(e.title||T[1])}${m!=null?` <b>${mevPct(m)}</b>`:''}</span></button>`;}).join('');
+  return `<div class="mev-tl"><div class="mev-zone up"><span>Hausses</span></div><div class="mev-zone dn"><span>Baisses</span></div><i class="mev-axis"></i><i class="mev-today" style="left:${X(now)}%"><span>Aujourd'hui</span></i>${pins}<div class="mev-ticks">${tk}</div></div>`;
+}
+function mevCard(e){
+  const T=mevType(e.type),m=mevMove(e),st=MEV_STANCE.find(s=>s[0]===e.stance);
+  const blk=(ic,l,t)=>t?`<div class="mev-b"><div class="mev-bl">${ic} ${l}</div><p>${esc(t)}</p></div>`:'';
+  return `<article class="mev-c ${mevOpen===e.id?'on':''}" id="mev-${e.id}" style="--c:${T[3]}"><div class="mev-ch"><span class="mev-ic">${T[2]}</span><div class="mev-cht"><div class="mev-t">${esc(e.title||T[1])}</div><div class="mev-d">${fmtDate(e.date)} · <span style="color:var(--c)">${T[1]}</span></div></div>${m!=null?`<span class="mev-mv ${m<0?'dn':'up'}">${e.index?`<small>${esc(e.index)}</small>`:''}${mevPct(m)}</span>`:''}<button class="btn sm ghost" onclick="editMarketEvent('${e.id}')">Modifier</button></div>
+    ${blk('🔎','Pourquoi',e.why)}${blk('💡','Ma leçon',e.lesson)}
+    ${st||e.note?`<div class="mev-b mev-pos"><div class="mev-bl">🧭 Ma position</div>${st?`<span class="mev-st" style="--s:${st[2]}">${st[1]}</span>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}</div>`:''}
+    ${!e.why&&!e.lesson&&!st&&!e.note?`<p class="mev-miss">Pas encore de raison, de leçon ni de position. <button class="link" onclick="editMarketEvent('${e.id}')">Compléter</button></p>`:''}</article>`;
+}
+function mevShow(id){mevOpen=mevOpen===id?'':id;if(mevOpen&&mevFilter){const e=mevList().find(x=>x.id===id);if(e&&e.type!==mevFilter)mevFilter='';}renderMarketEvents();const c=$('#mev-'+id);if(c&&mevOpen)c.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function editMarketEvent(id){
+  const e=id?mevList().find(x=>x.id===id):null,v=e||{date:dk(),type:'rouge',title:'',index:'',move:'',why:'',lesson:'',stance:'',note:''};
+  const chips=(name,opts,val)=>`<div class="mev-pick" data-n="${name}" data-v="${esc(val||'')}">${opts.map(o=>`<button type="button" class="${o[0]===val?'on':''}" data-k="${o[0]}" style="--c:${o[3]||o[2]}">${name==='type'?o[2]+' ':''}${esc(o[1])}</button>`).join('')}</div>`;
+  const ov=modal({title:e?"Modifier l'événement":'Nouvel événement de marché',wide:true,fields:[
+    {key:'type',label:"Type d'événement",type:'html',html:chips('type',MEV_TYPES,v.type)},
+    {key:'date',label:'Date',type:'date',value:v.date},
+    {key:'title',label:'Nom (facultatif)',value:v.title,placeholder:'Ex : Krach du Covid, DeepSeek, Liberation Day…'},
+    {key:'mv',label:'Mouvement (facultatif)',type:'html',html:`<div class="mev-mvrow"><input id="mevIdx" list="mevIdxL" placeholder="Indice ou actif" value="${esc(v.index||'')}"><datalist id="mevIdxL">${MEV_INDEX.map(i=>`<option value="${esc(i)}">`).join('')}</datalist><div class="mev-mvin"><input id="mevMv" type="text" inputmode="decimal" placeholder="-12,5" value="${mevMove(v)??''}"><span>%</span></div></div>`},
+    {key:'why',label:'Pourquoi, si tu le sais',type:'textarea',rows:3,value:v.why,placeholder:"Ex : peur d'une récession, annonce de droits de douane…"},
+    {key:'lesson',label:"La leçon que j'en tire",type:'textarea',rows:3,value:v.lesson,placeholder:'Ex : les marchés rebondissent, ne pas vendre dans la panique.'},
+    {key:'st',label:'Ma position face à cette situation',type:'html',html:chips('stance',MEV_STANCE,v.stance)},
+    {key:'note',label:'Ce que je fais ou pense (facultatif)',type:'textarea',rows:2,value:v.note,placeholder:"Ex : j'ai renforcé mon ETF Monde de 300 €."}],
+    onSave:(f,ov)=>{const pick=n=>ov.querySelector(`.mev-pick[data-n="${n}"]`).dataset.v;
+      if(!/^\d{4}-\d\d-\d\d$/.test(f.date)){toast('Choisis une date.');return false;}
+      const mvRaw=String(ov.querySelector('#mevMv').value).replace(/\s|%/g,'').replace(',','.').replace(/^−/,'-'),mv=mvRaw===''?null:+mvRaw;
+      if(mv!=null&&!Number.isFinite(mv)){toast('Le mouvement doit être un nombre, ex : -12,5');return false;}
+      const o={date:f.date,type:pick('type')||'autre',title:f.title.slice(0,120),index:ov.querySelector('#mevIdx').value.trim().slice(0,40),move:mv,why:f.why,lesson:f.lesson,stance:pick('stance'),note:f.note};
+      if(e)Object.assign(e,o);else{const n={id:uid(),...o};mevList().push(n);mevOpen=n.id;}
+      save();renderMarketEvents();toast(e?'Événement mis à jour.':'Événement ajouté à ta frise.');},
+    onDelete:e?()=>{S.finance.events=mevList().filter(x=>x.id!==e.id);save();renderMarketEvents();}:null});
+  ov.querySelectorAll('.mev-pick').forEach(p=>p.addEventListener('click',ev=>{const b=ev.target.closest('button[data-k]');if(!b)return;
+    const again=p.dataset.v===b.dataset.k&&p.dataset.n==='stance';p.dataset.v=again?'':b.dataset.k;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',!again&&x===b));}));
 }
 /* ===== Estimation 60 ans : le dernier relevé seul, sans nouveau versement, sans inflation, ni impôts, ni frais.
    S.finance.est = { birth:'AAAA-MM-JJ', ret:% par an }. Simple calcul : le rendement est une hypothèse choisie par l'utilisateur */
