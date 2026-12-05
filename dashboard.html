@@ -2213,6 +2213,34 @@ body.web:not(.pc) .paste-or{display:none}
 .rv.full .rv-img{animation:none}
 .aff-img{background-size:contain;background-repeat:no-repeat;background-color:#06080c}
 .space:hover .sp-img,.hero .space:hover .sp-img{transform:none}
+/* ===== Lexique d'une compétence ===== */
+.lex-open{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px;border-radius:16px;border:1.5px dashed var(--line2);background:rgba(255,255,255,.02);color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.lex-open span{font-size:12.5px;font-weight:400;color:var(--muted)}
+.lex-open:hover{border-color:var(--c,var(--gold));background:rgba(255,255,255,.04)}
+.lex .ch{align-items:center;gap:12px}.lex .ch h2{margin-right:2px}
+.lex-q{width:200px;padding:7px 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(0,0,0,.25);color:var(--text);font:inherit;font-size:13px}
+.lex-paste{min-height:0;padding:11px 14px;margin:4px 0 14px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--c,#5aa2e6) 55%,transparent);background:color-mix(in srgb,var(--c,#5aa2e6) 7%,transparent);font-size:13.5px;color:var(--muted);outline:none;cursor:text;max-height:44px;overflow:hidden}
+.lex-paste:empty::before{content:attr(data-ph)}
+.lex-paste:focus{border-style:solid;border-color:var(--c,#5aa2e6)}
+.lex-tbl{border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.lex-hd,.lex-r{display:grid;grid-template-columns:minmax(140px,.32fr) 1fr 34px;align-items:stretch}
+.lex-hd{background:color-mix(in srgb,var(--c,#5aa2e6) 14%,rgba(255,255,255,.03));font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.lex-hd span{padding:10px 14px}
+.lex-r{border-top:1px solid var(--line)}
+.lex-r:nth-child(odd){background:rgba(255,255,255,.018)}
+.lex-r:hover{background:rgba(255,255,255,.04)}
+.lex-r[hidden]{display:none}
+.lex-t,.lex-d{padding:10px 14px;outline:none;line-height:1.55;font-size:14.5px;min-height:20px;word-wrap:break-word}
+.lex-t{font-weight:700;color:var(--c,var(--gold2));border-right:1px solid var(--line)}
+.lex-d{white-space:pre-wrap;font-weight:400;color:var(--text)}
+.lex-paste:empty::before{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.lex-d p,.lex-d div{margin:0 0 .3em}.lex-d *{font-family:inherit!important}
+.lex-t:focus,.lex-d:focus{background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px var(--c,var(--gold))}
+.lex-t:empty::before,.lex-d:empty::before{content:attr(data-ph);color:var(--muted);font-weight:400}
+.lex-x{background:none;border:0;color:var(--muted);cursor:pointer;opacity:0;font-size:13px}
+.lex-r:hover .lex-x,.lex-x:focus{opacity:.8}.lex-x:hover{color:#ff6b6b}
+.lex-none{padding:14px;color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:640px){.lex-hd{display:none}.lex-r{grid-template-columns:1fr 30px}.lex-t{border-right:0;padding-bottom:2px}.lex-d{grid-column:1;padding-top:2px}.lex-x{grid-row:1;grid-column:2;opacity:.6}.lex-q{width:100%}}
 /* ===== Texte enrichi ===== */
 .rte{min-height:96px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(0,0,0,.25);font-size:14.5px;line-height:1.6;color:var(--text);outline:none;white-space:pre-wrap;word-wrap:break-word;cursor:text}
 .rte:focus{border-color:var(--gold)}
@@ -4739,7 +4767,73 @@ FMT.addEventListener('click',e=>{const b=e.target.closest('button');fmtPlace();i
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset&&t.dataset.sk){const s=S.skills.find(x=>x.id===t.dataset.sk);if(!s)return;const v=fieldVal(t);s.stages[+t.dataset.i].note=v;save();autoNote(t);const b=t.closest('.stg').querySelector('.nbtn');b.classList.toggle('has',!!v);b.textContent=v?'📝 Résumé':'✎ Résumé';}
   else if(t.dataset&&t.dataset.synth){const s=S.skills.find(x=>x.id===t.dataset.synth);if(!s)return;s.synth=fieldVal(t);save();autoNote(t);}
+  else if(t.dataset&&t.dataset.lx){const s=curS(),x=s&&(s.lex||[]).find(y=>y.id===t.dataset.lx);if(!x)return;
+    if(t.dataset.f==='t')x.t=t.textContent.replace(/\s+/g,' ').trim();else x.d=t.textContent.trim()?t.innerHTML:'';save();lexCount();}
 });
+
+/* ===== Lexique d'une compétence (facultatif) : tableau Terme / Définition, rempli à la main ou en collant un tableau depuis OneNote ===== */
+let lexQ='';
+const lexNorm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function lexHtml(s){
+  const L=s.lex||[];
+  if(!s.lexOn&&!L.length)return `<button class="lex-open" onclick="lexEnable()">📖 Ajouter un lexique <span>Un tableau Terme / Définition pour cette compétence, à remplir ou à coller depuis OneNote</span></button>`;
+  const rows=L.slice().sort((a,b)=>(!a.t)-(!b.t)||a.t.localeCompare(b.t,'fr',{sensitivity:'base'}));
+  return `<div class="card lex"><div class="ch"><h2>📖 Lexique</h2><span class="sub" id="lexN"></span><div class="acts">
+      ${L.length>5?`<input type="search" class="lex-q" placeholder="Chercher un terme…" value="${esc(lexQ)}" oninput="lexQ=this.value;lexFilter()">`:''}
+      <button class="btn sm" onclick="lexAdd()">+ Terme</button>${L.length?'':'<button class="btn sm ghost" onclick="lexDisable()">Retirer le lexique</button>'}</div></div>
+    <div class="lex-paste" contenteditable="true" data-nocap data-ph="📋 Clique ici puis Ctrl+V pour importer un tableau de OneNote (1re colonne : terme, 2e : définition)"></div>
+    ${L.length?`<div class="lex-tbl"><div class="lex-hd"><span>Terme</span><span>Définition</span><span></span></div>
+      ${rows.map(x=>`<div class="lex-r" data-id="${x.id}"><div class="lex-t" contenteditable="true" data-lx="${x.id}" data-f="t" data-ph="Terme">${esc(x.t)}</div><div class="lex-d" contenteditable="true" data-lx="${x.id}" data-f="d" data-ph="Définition">${richHtml(x.d)}</div><button class="lex-x" title="Supprimer ce terme" onclick="lexDel('${x.id}')">✕</button></div>`).join('')}</div>
+      <div class="lex-none" id="lexNone" hidden>Aucun terme ne correspond.</div>`:''}
+  </div>`;
+}
+function lexPaint(focusId){const s=curS(),b=$('#lexBox');if(!s||!b)return;b.innerHTML=lexHtml(s);lexCount();lexFilter();
+  if(focusId){const e=b.querySelector(`.lex-t[data-lx="${focusId}"]`);if(e){e.focus();e.scrollIntoView({block:'center',behavior:'smooth'});}}}
+function lexCount(){const s=curS(),n=$('#lexN');if(!s||!n)return;const k=(s.lex||[]).filter(x=>x.t).length;n.textContent=k?`${k} terme${k>1?'s':''}`:'';}
+function lexFilter(){const q=lexNorm(lexQ).trim(),b=$('#lexBox');if(!b)return;let vis=0;
+  b.querySelectorAll('.lex-r').forEach(r=>{const ok=!q||lexNorm(r.textContent).includes(q);r.hidden=!ok;if(ok)vis++;});
+  const no=$('#lexNone');if(no)no.hidden=!!vis||!q;}
+function lexEnable(){const s=curS();s.lexOn=true;s.lex=s.lex||[];save();lexPaint();}
+function lexDisable(){const s=curS();if((s.lex||[]).length)return;s.lexOn=false;save();lexPaint();}
+function lexAdd(){const s=curS();s.lex=s.lex||[];const x={id:uid(),t:'',d:''};s.lex.push(x);s.lexOn=true;lexQ='';save();lexPaint(x.id);}
+function lexDel(id){const s=curS(),x=(s.lex||[]).find(y=>y.id===id);if(!x)return;if((x.t||x.d)&&!confirm(`Supprimer « ${x.t||'ce terme'} » du lexique ?`))return;s.lex=s.lex.filter(y=>y.id!==id);save();lexPaint();}
+/* Lignes Terme / Définition d'un collage : tableau (OneNote, Word, tableur) ou texte « terme : définition » / avec tabulation, une ligne par terme */
+function lexParse(h,p){
+  const out=[];
+  if(h&&/<t[dh][\s>]/i.test(h)){
+    const doc=new DOMParser().parseFromString(h,'text/html');
+    doc.querySelectorAll('tr').forEach(tr=>{const c=[...tr.children].filter(x=>/^T[DH]$/.test(x.tagName));if(c.length<2)return;
+      const t=c[0].textContent.replace(/\s+/g,' ').trim(),d=cleanRich(c.slice(1).map(x=>x.innerHTML).join(' '));if(!t&&!d)return;out.push({t,d});});
+  }else if(p){
+    p.replace(/\r/g,'').split('\n').forEach(l=>{const m=l.match(/^\s*(.+?)\s*(?:\t+|\s:\s|\s+[–—-]\s+|:\s)\s*(.+?)\s*$/);if(m)out.push({t:m[1],d:esc(m[2])});});
+  }
+  /* Ligne d'en-tête « Terme | Définition » ignorée */
+  if(out.length&&/^(termes?|mots?|notions?|concepts?)$/i.test(out[0].t)&&/d[ée]finitions?|sens|explication/i.test(out[0].d.replace(/<[^>]+>/g,'')))out.shift();
+  return out;
+}
+function lexImport(rows){
+  const s=curS();s.lex=s.lex||[];s.lexOn=true;let add=0,upd=0;
+  rows.forEach(r=>{const ex=s.lex.find(x=>x.t&&x.t.toLowerCase()===r.t.toLowerCase());if(ex){if(r.d&&ex.d!==r.d){ex.d=r.d;upd++;}}else{s.lex.push({id:uid(),t:r.t,d:r.d});add++;}});
+  save();lexQ='';lexPaint();
+  toast(add||upd?`${add} terme${add>1?'s':''} ajouté${add>1?'s':''}${upd?`, ${upd} définition${upd>1?'s':''} mise${upd>1?'s':''} à jour`:''}.`:'Ces termes sont déjà dans le lexique.');
+}
+document.addEventListener('paste',e=>{
+  const box=e.target.closest&&e.target.closest('#lexBox');if(!box)return;
+  const cd=e.clipboardData,h=cd.getData('text/html'),p=cd.getData('text/plain');
+  const zone=e.target.closest('.lex-paste'),rows=lexParse(h,p);
+  /* Dans la case d'import, ou un tableau de plusieurs lignes collé dans une case : on importe des lignes */
+  if(zone||rows.length>1||(rows.length&&/<t[dh][\s>]/i.test(h))){e.preventDefault();e.stopImmediatePropagation();
+    if(rows.length)lexImport(rows);else{zone&&(zone.innerHTML='');toast('Aucune ligne Terme / Définition trouvée. Copie un tableau à deux colonnes, ou des lignes « terme : définition ».');}
+    return;}
+  /* Collage simple dans une case : le terme reste du texte brut, la définition garde sa mise en forme */
+  e.preventDefault();e.stopImmediatePropagation();
+  const cell=e.target.closest('[data-lx]');if(!cell)return;
+  if(cell.dataset.f==='t')document.execCommand('insertText',false,(p||'').replace(/\s+/g,' ').trim());
+  else document.execCommand('insertHTML',false,h?cleanRich(h):esc(p).replace(/\r?\n/g,'<br>'));
+},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||!t.dataset.lx||e.key!=='Enter')return;
+  if(t.dataset.f==='t'){e.preventDefault();const d=t.parentNode.querySelector('.lex-d');if(d){d.focus();const r=document.createRange();r.selectNodeContents(d);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);}}
+  else if(!e.shiftKey){e.preventDefault();t.blur();}});
 const skillPct=s=>s.stages.length?s.stages.filter(x=>x.done).length/s.stages.length*100:0;
 /* Chaque matière d'étude a son propre niveau : 1 minute d'étude = 1 XP, une quête validée = 100 XP */
 const SK_RANKS=[[1,'Novice'],[3,'Apprenti'],[5,'Confirmé'],[8,'Expert'],[12,'Maître']];
@@ -4834,6 +4928,7 @@ function renderSkillPage(){
       ${s.stages.length?`<div class="path dp-path">${s.stages.map((x,i)=>`<div class="stg ${x.done?'on':''} ${noteOpen.has(s.id+'|'+i)?'open':''}"><div class="stg-row"><div class="pt ${x.done?'on':''} ${i===ci?'cur':''} ${i===s.stages.length-1&&s.stages.length>2?'boss':''}"><button class="pt-dot" title="${x.done?'Décocher':'Cocher'} l'étape" onclick="toggleStage('${s.id}',${i})"><i></i></button><button class="pt-t" title="Ouvrir le résumé" style="${STAGE_COL[x.col]?'color:'+STAGE_COL[x.col]:''}" onclick="toggleNote(this,'${s.id}',${i})">${esc(x.t)}</button></div><button class="nbtn ${x.note?'has':''}" onclick="toggleNote(this,'${s.id}',${i})">${x.note?'📝 Résumé':'✎ Résumé'}</button></div><div class="note">${rte(`data-sk="${s.id}" data-i="${i}"`,x.note,'Ton résumé de cette étape : notions clés, ce que tu as compris, liens utiles... Tu peux coller un texte avec sa mise en forme.')}</div></div>`).join('')}</div>`:'<div class="sub" style="margin-bottom:10px">Découpe cette compétence en étapes : chapitres, cours, projets. La dernière devient le boss final. Ajoute-les dans ⚙ Réglages.</div>'}
       </section>
     <section class="card s12 dp-synth"><div class="eyebrow">🎓 Synthèse finale</div>${rte(`data-synth="${s.id}"`,s.synth,"Ta synthèse de toute la compétence : l'essentiel à retenir, comment les étapes s'articulent, ce que tu saurais expliquer à quelqu'un.",'dp-ta')}</section>
+    <section class="s12" id="lexBox">${lexHtml(s)}</section>
     <div class="s12 dp-side ${goals.length?'three':''}">
       <section class="card"><div class="eyebrow">Pourquoi j'apprends ça</div>${rte('data-sf="desc"',s.desc,'Ce que tu veux savoir faire, et pourquoi ça compte pour ton avenir.','dp-ta')}</section>
       <section class="card"><div class="ch"><h2>Ressources</h2></div>
@@ -4843,6 +4938,7 @@ function renderSkillPage(){
     </div>
   </div>`;
   $('#skillPage').querySelectorAll('.dp-ta,.stg.open textarea').forEach(autoNote);
+  lexCount();lexFilter();
 }
 const parseRes=l=>{const [t,...u]=l.split('|');const url=u.join('|').trim(),tt=t.trim();return url?{t:tt,u:url}:(/^(https?:\/\/|www\.)/i.test(tt)?{t:tt.replace(/^https?:\/\/(www\.)?/i,'').replace(/^www\./i,'').split('/')[0],u:tt}:{t:tt,u:''});};
 function addStage(t){const s=curS();s.stages.push({t,done:false,note:''});save();renderSkillPage();setTimeout(()=>{const el=$('#skillPage .dp-path+.dp-add, #skillPage .s8 .dp-add');if(el)el.focus();},20);}
