@@ -265,6 +265,15 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .vb-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
 .vb-h h3{font-size:22px;font-weight:600;letter-spacing:-.3px}
 .vb-h .n{color:var(--muted);font-size:13px}
+.gdone{margin-top:38px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);backdrop-filter:blur(18px)}
+.gdone>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none}
+.gdone>summary::-webkit-details-marker{display:none}
+.gdone-ic{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;font-size:18px;background:rgba(214,169,74,.14);border:1px solid rgba(214,169,74,.3)}
+.gdone-t{font-size:19px;font-weight:600}
+.gdone-n{font-size:12px;font-weight:600;color:var(--muted);padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.06)}
+.gdone-chev{margin-left:auto;color:var(--muted);font-size:20px;transition:transform .25s var(--ease)}
+.gdone[open] .gdone-chev{transform:rotate(90deg)}
+.gdone>.vb-grid{padding:4px 18px 18px}
 .vb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .vb-grid.big{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
 .vcard{position:relative;height:230px;border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid var(--line);transition:transform .35s var(--ease),box-shadow .35s}
@@ -4327,9 +4336,13 @@ function goalSource(g){
 function renderGoals(){renderDaily();
   /* Tous les objectifs, en grand, sans filtre ; le bouton d'ajout est discret dans l'en-tête */
   gFilter='';$('#gfilters').innerHTML='';
-  $('#gboard').innerHTML=H.map(([h,l,sub])=>{const gs=S.goals.filter(g=>g.horizon===h);
-    return `<section class="vb-sec"><div class="vb-h"><h3 class="display">${l}</h3><span class="n">${sub} · ${gs.length}</span><button class="vb-add-s" title="Ajouter un objectif ${l.toLowerCase()}" onclick="editGoal(null,'${h}')">+</button></div>${gs.length?`<div class="vb-grid big hz-${h}">${gs.map(goalCard).join('')}</div>`:`<div class="sub">Aucun objectif ${l.toLowerCase()} pour l'instant.</div>`}</section>`;}).join('');
+  /* Les objectifs terminés (100 %) quittent leur horizon et se regroupent tout en bas, dans une case ouvrable */
+  const isDone=g=>(+g.progress||0)>=100,done=S.goals.filter(isDone).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
+  $('#gboard').innerHTML=H.map(([h,l,sub])=>{const gs=S.goals.filter(g=>g.horizon===h&&!isDone(g));
+    return `<section class="vb-sec"><div class="vb-h"><h3 class="display">${l}</h3><span class="n">${sub} · ${gs.length}</span><button class="vb-add-s" title="Ajouter un objectif ${l.toLowerCase()}" onclick="editGoal(null,'${h}')">+</button></div>${gs.length?`<div class="vb-grid big hz-${h}">${gs.map(goalCard).join('')}</div>`:`<div class="sub">Aucun objectif ${l.toLowerCase()} en cours.</div>`}</section>`;}).join('')
+    +(done.length?`<details class="gdone"${goalsDoneOpen?' open':''} ontoggle="goalsDoneOpen=this.open"><summary><span class="gdone-ic">🏆</span><span class="gdone-t display">Objectifs complétés</span><span class="gdone-n">${done.length}</span><span class="gdone-chev">›</span></summary><div class="vb-grid big">${done.map(goalCard).join('')}</div></details>`:'');
 }
+var goalsDoneOpen=false;
 /* Temps de travail d'un objectif : sessions des espaces qui lui sont liés, plus celles de ses sous-objectifs */
 /* Temps propre (chrono de l'objectif + espaces liés, y compris le chrono en cours) + tous ses sous-objectifs, qui s'additionnent */
 function goalOwnSec(g){
