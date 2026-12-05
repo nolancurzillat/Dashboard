@@ -4451,7 +4451,7 @@ function goalCard(g){
 function bump(id,n){const g=S.goals.find(x=>x.id===id);const before=g.progress;g.mode=g.mode||'auto';g.manual=Math.max(0,Math.min(100,(g.manual||0)+n));save();if(g.progress===100&&before<100)toast('Objectif atteint : '+g.title);if(cur==='goals')renderGoals();if(cur==='goal')renderGoalPage();if(drawerOpen())renderMiniGoals();}
 function editGoal(id,hz,par){
   const g=id?S.goals.find(x=>x.id===id):{title:'',cat:gFilter||'Finance',horizon:hz||'moyen',parent:par||'',manual:0,cover:'',mode:'auto',steps:[]};
-  const parents=[['','Aucun']].concat(S.goals.filter(x=>x.id!==g.id).map(x=>[x.id,`${(H.find(h=>h[0]===x.horizon)||['',''])[1]} : ${x.title}`]));
+  const parents=[['','Aucun']].concat(S.goals.filter(x=>x.id!==g.id&&((+x.progress||0)<100||x.id===g.parent)).map(x=>[x.id,`${(H.find(h=>h[0]===x.horizon)||['',''])[1]} : ${x.title}`]));
   const st=g.steps||[];
   const ov=modal({title:id?"Modifier l'objectif":'Nouvel objectif',wide:true,fields:[
       {key:'title',label:'Objectif (concret et mesurable)',value:g.title,placeholder:'Ex : Atteindre 50 000 € investis'},
