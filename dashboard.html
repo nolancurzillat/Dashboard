@@ -2786,6 +2786,39 @@ body.cl-locked>*:not(.cl-gate):not(#aurora){display:none!important}
 #jarvis.min .j-orb{width:66px;height:66px;margin:9px}
 #jarvis.new .j-orb:after{content:'';position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:var(--gold2);border:2px solid #0b1020}
 #jarvis :focus-visible{outline:2px solid var(--o);outline-offset:2px}
+/* --- Fenêtre plus vivante : lueur de l'humeur en haut, ouverture animée, rebond, retour à sa place --- */
+#jarvis::before{content:'';position:absolute;inset:0 0 auto;height:110px;border-radius:24px 24px 0 0;background:radial-gradient(120% 100% at 15% 0,color-mix(in srgb,var(--o) 20%,transparent),transparent 70%);pointer-events:none;transition:background .5s}
+#jarvis.min::before{display:none}
+#jarvis[data-pop]{animation:jOpen .46s cubic-bezier(.2,1.25,.4,1);transform-origin:100% 100%}
+#jarvis[data-drag]{transform:rotate(var(--tilt,0deg)) scale(1.05);transition:transform .12s ease-out;filter:drop-shadow(0 16px 26px rgba(0,0,0,.45))}
+#jarvis:not(.min)[data-drag]{transform:rotate(calc(var(--tilt,0deg)*.25)) scale(1.02)}
+#jarvis[data-drag] .j-head{cursor:grabbing}
+#jarvis[data-back]{transition:right .75s cubic-bezier(.34,1.5,.5,1),bottom .75s cubic-bezier(.34,1.5,.5,1),transform .45s ease}
+.j-orb[data-boop]{animation:jBoop .5s cubic-bezier(.3,1.6,.5,1)!important}
+@keyframes jOpen{from{opacity:0;transform:scale(.55) translateY(18px)}to{opacity:1;transform:none}}
+@keyframes jBoop{0%{transform:scale(1)}30%{transform:scale(.86,.92)}62%{transform:scale(1.09)}100%{transform:scale(1)}}
+/* Petite bulle au survol de la sphère réduite : ce qu'il a à dire */
+.j-tip{display:none}
+#jarvis.min .j-tip{display:block;position:absolute;right:calc(100% - 2px);top:50%;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 13px;border-radius:14px 14px 4px 14px;background:rgba(13,24,48,.97);border:1px solid rgba(90,184,255,.35);font-size:13px;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translate(8px,-50%);pointer-events:none;transition:opacity .2s,transform .25s var(--ease)}
+#jarvis.min .j-head:hover .j-tip{opacity:1;transform:translate(0,-50%)}
+#jarvis.min[data-drag] .j-tip,#jarvis.min .j-tip:empty{opacity:0}
+/* État : petit point coloré qui pulse quand il écoute, réfléchit ou parle */
+.j-st::before{content:'';display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--o);box-shadow:0 0 8px var(--o);vertical-align:1px}
+.s-rec .j-st::before,.s-think .j-st::before,.s-talk .j-st::before{animation:jDot 1s ease-in-out infinite}
+@keyframes jDot{50%{transform:scale(1.6);opacity:.5}}
+/* Message, suggestions, saisie */
+.j-body>*{animation:jIn .32s ease both}
+@keyframes jIn{from{opacity:0;transform:translateY(5px)}}
+.j-msg{padding:1px 0 1px 13px;border-left:2px solid color-mix(in srgb,var(--o) 55%,transparent)}
+.j-msg .j-from{color:var(--muted);font-size:11.5px;letter-spacing:.3px}
+.j-idle{color:#c3cede}
+.j-sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.j-sugg button{padding:7px 11px;border-radius:999px;border:1px solid rgba(90,184,255,.25);background:rgba(90,184,255,.07);color:var(--text);font:inherit;font-size:13px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.j-sugg button:hover{border-color:var(--o);background:rgba(90,184,255,.14);transform:translateY(-1px)}
+.j-in input{border-radius:999px;padding:10px 15px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+.j-in input:focus{border-color:color-mix(in srgb,var(--o) 60%,transparent);background:rgba(255,255,255,.07)}
+.j-in .j-b.gold{border-radius:50%;box-shadow:0 0 14px rgba(214,169,74,.35)}
+@media (prefers-reduced-motion:reduce){#jarvis[data-pop],.j-orb[data-boop],.j-body>*{animation:none!important}#jarvis[data-back]{transition:none}}
 body.j-pip{margin:0;padding:0;overflow:hidden;background:#0a1020}
 body.j-pip #jarvis{position:static;width:100%;height:100vh;max-height:none;border:0;border-radius:0;box-shadow:none}
 body.j-pip .j-head{cursor:default}
@@ -8154,6 +8187,8 @@ const J={el:null,q:s=>J.el&&J.el.querySelector(s),mood:'',moodT:0,act:Date.now()
   rec:null,hear:'',conv:false,talk:false,sp:0,u:null,wait:null,note:null,
   pref:{auto:'all',say:'',voice:'',rate:1,vol:1,pitch:1,style:'',chime:false,min:innerWidth<=700,x:20,y:20,mic:false}};
 try{Object.assign(J.pref,JSON.parse(localStorage.getItem(J_KEY)||'{}'));}catch(e){}
+/* Sa place : toujours en bas à droite (une ancienne position mémorisée est oubliée) */
+const J_HOME=20;J.pref.x=J.pref.y=J_HOME;
 function jSave(){try{localStorage.setItem(J_KEY,JSON.stringify(J.pref));}catch(e){}}
 const jLog=()=>Array.isArray(S.aiLog)?S.aiLog:(S.aiLog=[]);
 const jSeen=id=>jLog().some(x=>x.id===id);
@@ -8263,8 +8298,28 @@ const jPitch=v=>{v=+v;return Number.isFinite(v)&&v>0?Math.max(.6,Math.min(1.4,v)
 /* Voix masculine conseillée pour le style Majordome, du MÊME type que la voix actuelle : jamais de passage discret d'une voix de l'appareil à une voix en ligne */
 const jMale=local=>jVoices().filter(v=>v.localService===local&&/henri|r[eé]my|paul|claude|thomas|daniel|nicolas|jean|antoine|alain|j[eé]r[oô]me|maurice|yves/i.test(v.name)).map(v=>[v,(/fr[-_]FR/i.test(v.lang)?4:0)+(/natural/i.test(v.name)?2:0)+(/henri/i.test(v.name)?1:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
 const jVoices=()=>J_TTS?speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)):[];
-const jBest=local=>jVoices().filter(v=>v.localService===local).map(v=>[v,(/fr[-_]FR/i.test(v.lang)?4:0)+(/natural/i.test(v.name)?3:0)+(/henri|r[eé]my|paul|claude|thomas/i.test(v.name)?2:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
+/* Note de « naturel » d'une voix : les voix neuronales d'Edge (Natural, et surtout Multilingual) ont l'intonation la plus humaine */
+const jHuman=v=>(/multilingual/i.test(v.name)?6:0)+(/natural|neural|online/i.test(v.name)?4:0)+(v.localService?0:2)+(/fr[-_]FR/i.test(v.lang)?2:0)+(/vivienne|r[eé]my|denise|henri|eloise|google/i.test(v.name)?1:0);
+const jBest=local=>jVoices().filter(v=>v.localService===local).map(v=>[v,(/fr[-_]FR/i.test(v.lang)?4:0)+(/natural/i.test(v.name)?3:0)+(/multilingual/i.test(v.name)?3:0)+(/henri|r[eé]my|paul|claude|thomas/i.test(v.name)?2:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0];
 const jPlain=t=>String(t).split('\n').filter(l=>!AI_BARX.test(l)).join('\n').replace(/\*\*|^#{1,4}\s+/gm,'').replace(/^\s*([-*•]|\d+[.)])\s+/gm,'').replace(/(\d)\s*\/\s*(\d)/g,'$1 sur $2').replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/[ \t]+/g,' ').replace(/ +([.,])/g,'$1').replace(/\n+/g,'\n').trim();
+/* Texte réécrit pour l'oral : symboles et abréviations dits en toutes lettres, comme le ferait une personne */
+const jOral=t=>String(t)
+  .replace(/(\d)\s*%/g,'$1 pour cent').replace(/(\d)\s*€/g,'$1 euros').replace(/€\s*(\d[\d\s.,]*)/g,'$1 euros').replace(/\$\s*(\d[\d\s.,]*)/g,'$1 dollars').replace(/(\d)\s*\$/g,'$1 dollars')
+  .replace(/\b(\d{1,2})\s?h\s?(\d{2})\b/g,'$1 heures $2').replace(/\b(\d{1,2})\s?h\b/g,(m,a)=>a+(+a>1?' heures':' heure'))
+  .replace(/\b(\d+)\s?min\b/g,'$1 minutes').replace(/\b(\d+)\s?km\b/g,'$1 kilomètres').replace(/\b(\d+)\s?kg\b/g,'$1 kilos')
+  .replace(/\bex\s?:/gi,'par exemple,').replace(/\bvs\.?\b/gi,'contre').replace(/\betc\.?/gi,'et cetera.').replace(/\bcàd\b|\bc-à-d\b/gi,"c'est-à-dire")
+  .replace(/\s&\s/g,' et ').replace(/\s*[→⇒➜]\s*/g,', puis ').replace(/≈\s*/g,'environ ').replace(/\s[–—-]\s/g,', ').replace(/\s*\(\s*/g,', ').replace(/\s*\)\s*/g,', ')
+  .replace(/\s*;\s*/g,', ').replace(/,\s*([.!?])/g,'$1').replace(/,\s*,/g,',').replace(/\s+,/g,',');
+/* Intonation : chaque phrase reçoit une petite variation de ton et de rythme selon sa forme (question, exclamation, dernière phrase),
+   avec une légère irrégularité, puis une pause naturelle avant la suivante */
+function jProsody(s,i,n){
+  let p=1,r=1;const end=s.trim().slice(-1);
+  if(end==='?'){p=1.07;r=.98;}else if(end==='!'){p=1.05;r=1.04;}
+  if(i===0)r*=1.02;if(i===n-1&&n>1){p*=.97;r*=.95;}
+  if(s.length<28)r*=.96;
+  const j=()=>1+(Math.random()-.5)*.04;
+  return {p:p*j(),r:r*j(),gap:end==='?'||end==='!'?380:/[.…]/.test(end)?300:/[:,]$/.test(s.trim())?140:220};
+}
 const jVol=v=>{v=+v;return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;};
 function jHush(){J.sp++;J.u=null;J.again=null;J.wait=null;clearTimeout(J.spT);clearTimeout(J.spS);if(J_TTS)speechSynthesis.cancel();if(J.talk){J.talk=false;jPaint();}}
 /* Explication affichée quand la voix ne démarre pas (code renvoyé par le navigateur, ou « silence » s'il ne dit rien) */
@@ -8282,7 +8337,7 @@ function jSpeak(t,done,test,report){
   const P={...J.pref,...(test||{})},vol=()=>jVol(test?P.vol:J.pref.vol);
   /* Seule la voix choisie est utilisée : si elle n'existe plus, on se tait (jamais de bascule discrète vers une voix en ligne) */
   const v=jVoices().find(x=>x.voiceURI===P.voice);if(!v||!['all','reply'].includes(P.say)){if(report&&!v)report('voice-unavailable',null);if(done)done(false);return;}
-  let txt=jPlain(t);if(txt.length>900)txt=txt.slice(0,900).replace(/\s+\S*$/,'')+'. La suite est affichée.';
+  let txt=jOral(jPlain(t));if(txt.length>900)txt=txt.slice(0,900).replace(/\s+\S*$/,'')+'. La suite est affichée.';
   const parts=(txt.match(/[^.!?…\n]+[.!?…]*/g)||[]).flatMap(s=>s.trim().length>180?s.match(/.{1,180}(?:\s|$)|\S+/g)||[]:[s]).map(s=>s.trim()).filter(s=>/[\p{L}\p{N}]/u.test(s));
   const my=++J.sp;J.talk=true;jPaint();
   if(!parts.length){J.talk=false;jPaint();if(done)done(true);return;}
@@ -8290,13 +8345,14 @@ function jSpeak(t,done,test,report){
   const later=(ms,f)=>{clearTimeout(J.spS);J.spS=setTimeout(()=>{if(my===J.sp)f();},ms);};
   const next=(i,again)=>{if(my!==J.sp)return;clearTimeout(J.spT);clearTimeout(J.spS);
     if(i>=parts.length){J.talk=false;J.u=null;J.again=null;jPaint();if(done)done(true);return;}
-    const u=J.u=new SpeechSynthesisUtterance(parts[i]),asked=jPitch(P.pitch);u.voice=v;u.lang=v.lang;u.rate=+P.rate||1;u.pitch=flat||again||(J.noPitch||{})[v.voiceURI]?1:asked;u.volume=vol();let end=false,on=false;const t0=performance.now();
-    /* Finie presque aussitôt sans avoir démarré : rien n'a été entendu, c'est un échec */
-    const go2=()=>{if(end||my!==J.sp)return;if(!on&&performance.now()-t0<250){fail('vide');return;}end=true;if(!on)started();next(i+1);};
+    const u=J.u=new SpeechSynthesisUtterance(parts[i]),asked=jPitch(P.pitch),pr=jProsody(parts[i],i,parts.length),wanted=jPitch(asked*pr.p),plain=!!(flat||again||(J.noPitch||{})[v.voiceURI]);
+    u.voice=v;u.lang=v.lang;u.rate=Math.max(.5,Math.min(2,(+P.rate||1)*pr.r));u.pitch=plain?1:wanted;u.volume=vol();let end=false,on=false;const t0=performance.now();
+    /* Finie presque aussitôt sans avoir démarré : rien n'a été entendu, c'est un échec. Sinon, courte pause naturelle avant la phrase suivante */
+    const go2=()=>{if(end||my!==J.sp)return;if(!on&&performance.now()-t0<250){fail('vide');return;}end=true;if(!on)started();if(i+1<parts.length)later(pr.gap,()=>next(i+1));else next(i+1);};
     const started=()=>{on=true;clearTimeout(J.spS);
-      const lowered=asked!==1&&u.pitch===1;
+      const lowered=asked!==1&&plain;
       /* La voix n'a parlé qu'avec la hauteur normale : on s'en souvient jusqu'à la fermeture du Dashboard */
-      if(again&&lowered){flat=true;(J.noPitch=J.noPitch||{})[v.voiceURI]=true;}
+      if(again&&wanted!==1){flat=true;(J.noPitch=J.noPitch||{})[v.voiceURI]=true;}
       if(!told&&report){told=true;report(lowered?'pitch':'start',v);}
       if(!test&&J.note===J.voiceNote){J.note=null;J.voiceNote='';jPaint();}};
     const fail=c=>{if(end||my!==J.sp)return;end=true;clearTimeout(J.spT);clearTimeout(J.spS);
@@ -8633,13 +8689,16 @@ function jPaint(){
   if(M.ov){if(M.rec&&!J.rec)M.rec=false;morPaint();}
   const el=J.el;if(!el)return;const P=J.pref,small=P.min&&!J.pip&&Date.now()>J.peek,log=clLogged();
   el.className=`${small?'min ':''}${J.unread&&small?'new ':''}${!J.pip&&$('#aiPanel.on')?'hid ':''}${J.rec?'s-rec':AI.busy?'s-think':J.talk?'s-talk':''}`;
-  J.q('.j-st').textContent=J.rec?"Je t'écoute…":AI.busy?AI.step:J.talk?'Je parle…':J.rx&&Date.now()<J.rx.until?J.rx.t:jHello();
+  const st=J.rec?"Je t'écoute…":AI.busy?AI.step:J.talk?'Je parle…':J.rx&&Date.now()<J.rx.until?J.rx.t:jHello();
+  J.q('.j-st').textContent=st;const tip=J.q('.j-tip');if(tip&&tip.textContent!==st)tip.textContent=st;
   J.q('.j-name b').textContent=jNom()||'Assistant IA';jFace();
   const b=J.q('.j-body'),wait=AI.ui.filter(x=>x.k==='act'&&x.state==='wait'),m=J.cur;
   const html=!P.say?jSetup()
     :J.rec?`<p class="j-hear">${J.hear?esc(J.hear):'Parle, je t’écoute.'}</p>`
     :(J.note?`<div class="j-note">${esc(J.note)}</div>`:'')+(AI.err?`<div class="j-note">${esc(AI.err)}</div>`:'')
-      +(m?`${m.k==='auto'?`<small class="j-from">${m.src==='ia'?'✨ Point automatique':'🔔 Alerte'} · ${new Date(m.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small>`:''}${aiFmt(m.t)}`:(J.note||AI.err?'':`<p>${log?"Je garde un œil sur ta journée. Pose-moi une question quand tu veux.":'Connecte-toi à ton compte pour me poser des questions.'}</p>`))
+      +(m?`<div class="j-msg">${m.k==='auto'?`<small class="j-from">${m.src==='ia'?'✨ Point automatique':'🔔 Alerte'} · ${new Date(m.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small>`:`<small class="j-from">${new Date(m.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small>`}${aiFmt(m.t)}</div>`:(J.note||AI.err?'':`<p class="j-idle">${log?"Je garde un œil sur ta journée. Pose-moi une question quand tu veux.":'Connecte-toi à ton compte pour me poser des questions.'}</p>`))
+      /* Idées de questions en un clic, quand rien n'est en cours */
+      +(log&&!AI.busy&&!wait.length&&!J.rec&&(!m||Date.now()-m.at>15*6e4)?`<div class="j-sugg">${J_SUGG.map(([ic,t])=>`<button type="button" data-j="say" data-v="${esc(t)}">${ic} ${esc(t)}</button>`).join('')}</div>`:'')
       +wait.map(x=>`<div class="ai-act wait"><b>À valider</b><ul>${x.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><div class="ai-ab"><button class="btn primary sm" data-j="yes" data-v="${x.id}">Valider</button><button class="btn ghost sm" data-j="no" data-v="${x.id}">Annuler</button></div></div>`).join('');
   if(b.__h!==html){const k=b.__k!==(m&&m.at);b.innerHTML=b.__h=html;b.__k=m&&m.at;if(k)b.scrollTop=0;}
   J.q('.j-in').style.display=P.say&&log?'':'none';
@@ -8654,7 +8713,7 @@ function jPaint(){
   jPlace();
 }
 /* Position mémorisée (distance au bord droit et au bas), toujours ramenée dans l'écran */
-function jPlace(){const el=J.el;if(!el)return;if(J.pip||innerWidth<=700){el.style.right=el.style.bottom='';return;}
+function jPlace(){const el=J.el;if(!el||el.dataset.drag)return;if(J.pip||innerWidth<=700){el.style.right=el.style.bottom='';return;}
   el.style.right=Math.max(8,Math.min(J.pref.x,innerWidth-el.offsetWidth-8))+'px';el.style.bottom=Math.max(8,Math.min(J.pref.y,innerHeight-el.offsetHeight-8))+'px';}
 async function jPop(){
   if(J.pip||!('documentPictureInPicture' in window))return;let w;
@@ -8666,14 +8725,15 @@ async function jPop(){
   jPaint();
 }
 function jOptions(){
-  window.focus();const P=J.pref,vs=jVoices();
+  window.focus();const P=J.pref,vs=jVoices().slice().sort((a,b)=>jHuman(b)-jHuman(a)),top=vs.length?jHuman(vs[0]):0;
   const ov=modal({title:'Réglages de l’assistant',fields:[
     {key:'nom',label:'Son nom (20 caractères au maximum)',value:jNom(),placeholder:'Assistant IA'},
     {key:'_mem',label:'Ses souvenirs',type:'html',html:`<button type="button" class="btn sm" id="jMemBtn">🧠 Voir et modifier (${jMem().length})</button>`},
     {key:'style',label:'Style',type:'select',value:P.style==='maj'?'maj':'',options:[['','Naturel'],['maj','Majordome (élégant et posé)']]},
     {key:'auto',label:'Messages automatiques',type:'select',value:P.auto,options:[['all','Alertes et points de l’IA (3 par jour au maximum)'],['local','Alertes seulement (sans IA, gratuites)'],['off','Aucun']]},
     {key:'say',label:'Voix',type:'select',value:P.say||'off',options:[['all','Réponses et messages automatiques'],['reply','Seulement quand je lui parle au micro'],['off','Jamais']]},
-    {key:'voice',label:'Choix de la voix (« en ligne » : le texte lu est envoyé au fournisseur de la voix)',type:'select',value:P.voice,options:[['',vs.length?'Aucune':'Aucune voix française trouvée'],...vs.map(v=>[v.voiceURI,`${v.name.replace(/\s*-\s*French.*$/i,'')} (${v.localService?"sur l'appareil":'en ligne'})`])]},
+    {key:'voice',label:'Choix de la voix (« en ligne » : le texte lu est envoyé au fournisseur de la voix)',type:'select',value:P.voice,options:[['',vs.length?'Aucune':'Aucune voix française trouvée'],...vs.map(v=>[v.voiceURI,`${jHuman(v)>=top&&top>=8?'★ ':''}${v.name.replace(/\s*-\s*French.*$/i,'')} (${v.localService?"sur l'appareil":'en ligne'})`])]},
+    {key:'_h',label:'',type:'html',html:vs.length?`<button type="button" class="btn sm" id="jHumanBtn">★ Choisir la voix la plus humaine</button><p class="sub" style="margin-top:6px">Les voix marquées ★ sont les plus naturelles (voix « Natural » ou « Multilingual » d’Edge, en ligne). La voix varie aussi son intonation d’une phrase à l’autre et marque des pauses.</p>`:''},
     {key:'rate',label:'Vitesse de la voix',type:'range',min:70,max:140,step:5,value:Math.round((P.rate||1)*100)},
     {key:'pitch',label:'Hauteur de la voix (plus bas = plus grave ; certaines voix en ligne ignorent ce réglage)',type:'range',min:60,max:140,step:5,value:Math.round(jPitch(P.pitch)*100)},
     {key:'vol',label:'Volume de la voix',type:'range',min:0,max:100,step:5,value:Math.round(jVol(P.vol)*100)},
@@ -8693,6 +8753,9 @@ function jOptions(){
     setR('rate',m?95:100);setR('pitch',m?85:100);ov.querySelector('#f_chime').value=m?'1':'';
     if(m){const now=vs.find(v=>v.voiceURI===sel.value),male=now&&jMale(now.localService);if(male)sel.value=male.voiceURI;}});
   const msg=(t,c)=>{const m=ov.querySelector('#jTestMsg');m.textContent=t;m.className='j-test '+(c||'');};
+  const hb=ov.querySelector('#jHumanBtn');if(hb)hb.addEventListener('click',()=>{const sel=ov.querySelector('#f_voice');sel.value=vs[0].voiceURI;
+    if(ov.querySelector('#f_say').value==='off')ov.querySelector('#f_say').value='all';
+    msg(`Voix choisie : ${vs[0].name.replace(/\s*-\s*French.*$/i,'')}${vs[0].localService?'':' (en ligne : le texte lu est envoyé au fournisseur de la voix)'}. Clique sur « Écouter cette voix », puis Enregistrer.`,'ok');});
   ov.querySelector('#jTest').addEventListener('click',()=>{const uri=ov.querySelector('#f_voice').value;
     if(!uri){msg('Choisis d’abord une voix dans la liste.','bad');return;}
     if(+ov.querySelector('#f_vol').value===0){msg('Le volume de la voix est à 0 %. Augmente-le pour l’entendre.','bad');return;}
@@ -8704,8 +8767,12 @@ function jOptions(){
       else msg(jVoiceErr(c,v),'bad');});});
 }
 const jKey=e=>{if(M.ov&&e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.code==='Space'&&!e.repeat&&!document.querySelector('.overlay')){e.preventDefault();morMic();return;}if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.code==='Space'&&!e.repeat&&J.pref.say&&(J.rec||!anyOverlay())){e.preventDefault();jMic();}};
+const J_SUGG=[['☀️','Que faire maintenant ?'],['📊','Mon bilan du jour'],['🎯','Où en sont mes objectifs ?'],['💪','Motive-moi']];
+/* Petit rebond du personnage quand on l'appuie, et ouverture animée de la fenêtre */
+function jBoop(){const o=J.q('.j-orb');if(!o)return;delete o.dataset.boop;void o.offsetWidth;o.dataset.boop='1';clearTimeout(J.bpT);J.bpT=setTimeout(()=>{delete o.dataset.boop;},520);}
 function jDo(a,v){
-  if(a==='open'){if(J.pref.min&&Date.now()>J.peek){J.pref.min=false;J.peek=0;jSave();jPaint();}else jMic();}
+  if(a==='open'){jBoop();if(J.pref.min&&Date.now()>J.peek){J.pref.min=false;J.peek=0;jSave();const el=J.el;delete el.dataset.pop;void el.offsetWidth;el.dataset.pop='1';clearTimeout(J.ppT);J.ppT=setTimeout(()=>{delete el.dataset.pop;},500);jPaint();setTimeout(()=>{const i=J.q('.j-in input');if(i&&innerWidth>700&&!J.pip)i.focus({preventScroll:true});},60);}else jMic();}
+  else if(a==='say'){if(AI.busy||!clLogged()||!v)return;if(J.rec)jMicStop();J.note=null;aiSend(v);}
   else if(a==='min'){J.pref.min=true;J.peek=0;clearTimeout(J.pkT);jHush();if(J.rec)jMicStop();J.conv=false;jSave();jPaint();}
   else if(a==='mic')jMic();
   else if(a==='full'){window.focus();aiOpen();}
@@ -8729,12 +8796,14 @@ function jWatch(w){
 function jInit(){
   if(J.el||(isWeb()&&!clLogged()))return;
   const el=J.el=document.createElement('section');el.id='jarvis';el.setAttribute('aria-label','Assistant IA');
-  el.innerHTML=`<header class="j-head"><button class="j-orb m-neutre" data-j="open" aria-label="Me parler">${J_RING}<i></i>${J_FACE}<span class="j-zz" aria-hidden="true">z</span></button><div class="j-top"><div class="j-line"><div class="j-name"><b></b></div>
+  el.innerHTML=`<header class="j-head"><button class="j-orb m-neutre" data-j="open" aria-label="Me parler">${J_RING}<i></i>${J_FACE}<span class="j-zz" aria-hidden="true">z</span></button><span class="j-tip" aria-hidden="true"></span><div class="j-top"><div class="j-line"><div class="j-name"><b></b></div>
       <button class="j-b" data-j="snd"></button><button class="j-b" data-j="cfg" title="Réglages" aria-label="Réglages">⚙</button><button class="j-b" data-j="pip" title="Détacher : garder la fenêtre au-dessus des autres applications" aria-label="Détacher la fenêtre">⧉</button><button class="j-b" data-j="min" title="Réduire" aria-label="Réduire">–</button></div><span class="j-st" role="status"></span></div></header>
     <div class="j-strip"></div><label class="j-vol" title="Volume de la voix"><span>Volume</span><input type="range" min="0" max="100" step="5" aria-label="Volume de la voix"><b></b></label><div class="j-body" aria-live="polite"></div>
     <form class="j-in"><input type="text" maxlength="2000" placeholder="Demande-moi quelque chose…" aria-label="Ta question" autocomplete="off"><button type="button" class="j-b" data-j="mic"></button><button type="submit" class="j-b gold" data-j="ask" title="Envoyer" aria-label="Envoyer">➤</button><button type="button" class="j-b" data-j="full" title="Ouvrir toute la conversation" aria-label="Ouvrir toute la conversation">⤢</button></form>`;
   document.body.appendChild(el);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j==='ask')return;if(el.__drag){el.__drag=false;return;}jDo(b.dataset.j,b.dataset.v);});
+  /* Échap dans la fenêtre : on la réduit en sphère */
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'&&!J.pref.min&&!J.pip&&!J.rec){e.preventDefault();jDo('min');}});
   el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=J.q('.j-in input'),v=i.value.trim();if(!v||AI.busy||!clLogged())return;if(J.rec)jMicStop();i.value='';J.note=null;aiSend(v);});
   jWatch(window);
   /* Caresse : plusieurs allers-retours de la souris sur son visage */
@@ -8747,13 +8816,22 @@ function jInit(){
   const vi=J.q('.j-vol input');
   vi.addEventListener('input',()=>{J.pref.vol=jVol(vi.value/100);jPaint();});
   vi.addEventListener('change',()=>{J.pref.vol=jVol(vi.value/100);jSave();jPaint();if(J.again)J.again();});
-  /* Déplacement par l'en-tête ou la sphère (ordinateur) */
+  /* Déplacement par l'en-tête ou la sphère (ordinateur) : on peut l'attraper et le promener, mais il revient toujours à sa place
+     en bas à droite quand on le lâche, avec un petit rebond. Il penche dans le sens où on le tire */
   el.querySelector('.j-head').addEventListener('pointerdown',e=>{
     if(J.pip||innerWidth<=700||e.button||e.target.closest('.j-b'))return;el.__drag=false;
-    const x0=e.clientX,y0=e.clientY,r=innerWidth-el.getBoundingClientRect().right,b=innerHeight-el.getBoundingClientRect().bottom;let moved=false;
-    const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;J.pref.x=r-dx;J.pref.y=b-dy;jPlace();};
+    const x0=e.clientX,y0=e.clientY,r=innerWidth-el.getBoundingClientRect().right,b=innerHeight-el.getBoundingClientRect().bottom;let moved=false,lx=x0,lt=performance.now();
+    const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!moved&&Math.hypot(dx,dy)<6)return;
+      if(!moved){moved=true;delete el.dataset.back;el.dataset.drag='1';jFeel('taquin',60000);}
+      const now=performance.now(),vx=(ev.clientX-lx)/Math.max(8,now-lt);lx=ev.clientX;lt=now;
+      el.style.setProperty('--tilt',Math.max(-14,Math.min(14,vx*9)).toFixed(1)+'deg');
+      el.style.right=(r-dx)+'px';el.style.bottom=(b-dy)+'px';};
     const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
-      if(moved){J.pref.x=parseFloat(el.style.right);J.pref.y=parseFloat(el.style.bottom);jSave();el.__drag=true;setTimeout(()=>{el.__drag=false;},50);}};
+      if(!moved)return;delete el.dataset.drag;el.style.setProperty('--tilt','0deg');el.dataset.back='1';
+      J.pref.x=J_HOME;J.pref.y=J_HOME;jSave();requestAnimationFrame(()=>jPlace());
+      clearTimeout(el.__bk);el.__bk=setTimeout(()=>{delete el.dataset.back;},800);
+      el.__drag=true;setTimeout(()=>{el.__drag=false;},50);
+      if(!AI.busy&&!J.rec&&!J.talk)jReact(jPick(['Je reprends ma place !','Hop, retour à la maison.','Ça va, j’ai le vertige !','Me revoilà.']),'joie','',0);else jFeel('joie',2500);};
     addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);});
   addEventListener('resize',()=>jPaint());addEventListener('keydown',jKey);
   addEventListener('pagehide',()=>{jHush();if(J.rec)jMicStop();if(J.pip)try{J.pip.close();}catch(e){}});
