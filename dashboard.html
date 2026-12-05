@@ -4608,7 +4608,8 @@ function cleanRich(html){
   walk(doc.body,out);
   out.querySelectorAll('span:not([style])').forEach(x=>x.replaceWith(...x.childNodes));
   /* Paragraphes vides de Word dans les cases, et tableaux sans aucune ligne */
-  out.querySelectorAll('td>p:only-child,th>p:only-child').forEach(p=>p.replaceWith(...p.childNodes));
+  /* (on garde sa couleur et sa taille sur un <span> : OneNote met la couleur d'une case sur ce paragraphe) */
+  out.querySelectorAll('td>p:only-child,th>p:only-child').forEach(p=>{const st=p.getAttribute('style');if(st){const s=document.createElement('span');s.setAttribute('style',st);s.append(...p.childNodes);p.replaceWith(s);}else p.replaceWith(...p.childNodes);});
   out.querySelectorAll('table').forEach(t=>{if(!t.querySelector('tr'))t.replaceWith(...t.childNodes);});
   /* Première ligne entièrement en gras (Word, Google Docs…) : elle devient une ligne d'en-tête */
   out.querySelectorAll('table').forEach(t=>{const r=t.querySelector('tr');if(!r||!t.querySelectorAll('tr')[1])return;const cs=[...r.children];
