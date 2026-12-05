@@ -4548,6 +4548,7 @@ function safeRich(v){
     const keep=STYLE_OK.map(p=>{const x=el.style.getPropertyValue(p);if(p==='font-size')return /^\d{1,2}px$/.test(x)?`${p}:${Math.max(10,Math.min(36,parseInt(x)))}px`:'';if(p==='text-align')return alignOk(x)?`${p}:${alignOk(x)}`:'';return x&&!/url|expression/i.test(x)?`${p}:${x}`:'';}).filter(Boolean).join(';');
     const sp=/^(TD|TH)$/.test(el.tagName)?['colspan','rowspan'].map(a=>[a,spanOk(el.getAttribute(a))]).filter(x=>x[1]):[];
     [...el.attributes].forEach(a=>el.removeAttribute(a.name));if(keep)el.setAttribute('style',keep);sp.forEach(([a,v])=>el.setAttribute(a,v));});
+  tidyBlocks(doc.body,false);
   return doc.body.innerHTML;
 }
 function plainText(v){if(!isHtml(v))return v||'';const d=document.createElement('div');d.innerHTML=v.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|tr)>/gi,'\n').replace(/<\/t[dh]>/gi,' | ');return d.textContent.replace(/ \| \n/g,'\n');}
@@ -4574,6 +4575,18 @@ function pasteColors(n,st){
   return css;
 }
 const RTE_MAP={B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',DEL:'s',BR:'br',P:'p',DIV:'div',UL:'ul',OL:'ol',LI:'li',H1:'h',H2:'h',H3:'h',H4:'h',H5:'h',H6:'h',BLOCKQUOTE:'div',PRE:'div',TABLE:'table',TBODY:'tbody',THEAD:'thead',TFOOT:'tbody',TR:'tr',TD:'td',TH:'th',CAPTION:'div',COLGROUP:'',COL:'',SECTION:'div',ARTICLE:'div',HEADER:'div',FOOTER:'div'};
+/* Espaces au bord des blocs (paragraphes, cases de tableau...) : retirés. trim = aussi les espaces en début/fin de texte ;
+   sinon seulement les espaces seuls entre deux blocs (textes déjà enregistrés : on ne touche pas à ce que tu as tapé) */
+function tidyBlocks(root,trim){
+  const BLK=/^(P|DIV|TABLE|TBODY|THEAD|TR|TD|TH|UL|OL|LI|BR)$/,isB=n=>n&&n.nodeType===1&&BLK.test(n.tagName);
+  const go=el=>{[...el.childNodes].forEach(n=>{if(n.nodeType===1)go(n);});
+    [...el.childNodes].forEach(n=>{if(n.nodeType!==3)return;const bp=isB(el)||el===root;
+      const s=!n.previousSibling?bp:isB(n.previousSibling),e=!n.nextSibling?bp:isB(n.nextSibling);
+      if(!trim){if(s&&e&&!n.nodeValue.trim()&&(isB(n.previousSibling)||isB(n.nextSibling)||/^(TABLE|TBODY|THEAD|TR|TD|TH)$/.test(el.tagName)))n.remove();return;}
+      let v=n.nodeValue;if(s)v=v.replace(/^\s+/,'');if(e)v=v.replace(/\s+$/,'');
+      if(v)n.nodeValue=v;else n.remove();});};
+  go(root);
+}
 function cleanRich(html){
   const doc=new DOMParser().parseFromString(html,'text/html'),out=document.createElement('div');
   const walk=(src,dst)=>{for(const n of [...src.childNodes]){
@@ -4607,6 +4620,11 @@ function cleanRich(html){
     walk(n,el);dst.appendChild(el);}};
   walk(doc.body,out);
   out.querySelectorAll('span:not([style])').forEach(x=>x.replaceWith(...x.childNodes));
+  /* Les retours à la ligne du code HTML (OneNote, Word) deviennent des espaces : la zone de texte affiche les espaces tels quels,
+     donc un espace entre deux paragraphes faisait une ligne vide en plus. On retire ces espaces au bord des blocs. */
+  tidyBlocks(out,true);
+  /* Paragraphe vide (OneNote « &nbsp; ») : une simple ligne vide */
+  out.querySelectorAll('p,div').forEach(p=>{if(!p.textContent.replace(/ /g,' ').trim()&&!p.querySelector('br,table,img')){p.innerHTML='<br>';}});
   /* Paragraphes vides de Word dans les cases, et tableaux sans aucune ligne */
   /* (on garde sa couleur et sa taille sur un <span> : OneNote met la couleur d'une case sur ce paragraphe) */
   out.querySelectorAll('td>p:only-child,th>p:only-child').forEach(p=>{const st=p.getAttribute('style');if(st){const s=document.createElement('span');s.setAttribute('style',st);s.append(...p.childNodes);p.replaceWith(s);}else p.replaceWith(...p.childNodes);});
