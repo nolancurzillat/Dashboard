@@ -964,7 +964,21 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .wy b{font-size:22px}.wy span{color:var(--muted);font-size:13px}
 .wy.cur{border-color:rgba(242,205,120,.5);background:rgba(242,205,120,.08)}.wy.cur b{color:#f2cd78}
 .wrow.auto{background:linear-gradient(90deg,rgba(242,205,120,.08),transparent)}
-/* Accomplissements : trois niveaux (objectif de vie > accomplissement > petite victoire) */
+/* Accomplissements : trois niveaux, dans l'ordre d'importance de Nolan (petite victoire > accomplissement > objectif de vie) */
+.win-tiers button{position:relative}.win-tiers .imp{position:absolute;top:10px;right:10px}
+/* Ordre d'importance : badges « N°x » et échelle de la page Objectifs (2026-12-07) */
+.imp{display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:11px;font-weight:700;letter-spacing:.3px;line-height:1;padding:4px 8px;border-radius:999px;color:#1a1408;background:linear-gradient(135deg,#f6dc94,#d6a94a);box-shadow:0 2px 8px rgba(214,169,74,.25);vertical-align:middle;font-variant-numeric:tabular-nums}
+.imp+.imp{margin-left:-6px}
+.imp-4,.imp-5,.imp-6{background:linear-gradient(135deg,#e3e8f0,#aab6c8);box-shadow:none}
+.imp-7,.imp-8,.imp-9{background:rgba(255,255,255,.1);color:var(--muted);box-shadow:none;border:1px solid var(--line2)}
+.eyebrow .imp{margin-right:6px}
+.imp-lad{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0 26px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);backdrop-filter:blur(18px)}
+.imp-lad-t{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-right:6px;width:100%}
+.imp-step{display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) calc(var(--w)*18%),transparent);color:var(--text);font:inherit;font-size:calc(11px + var(--w)*3px);opacity:calc(.45 + var(--w)*.55);cursor:pointer;transition:transform .15s,border-color .15s,opacity .15s}
+.imp-step:hover{transform:translateY(-1px);border-color:var(--c);opacity:1}
+.imp-step b{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;font-size:12px;background:var(--c);color:#111}
+.imp-ar{font-style:normal;color:var(--muted);opacity:.6}
+@media (max-width:640px){.imp-ar{display:none}.imp-step{font-size:13px}}
 .win-tiers{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:12px;margin-bottom:18px;align-items:end}
 .win-tiers button{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:16px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--tc) 35%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 14%,transparent),rgba(255,255,255,.02));color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
 .win-tiers button:hover{border-color:var(--tc);transform:translateY(-1px)}
@@ -973,14 +987,14 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .win-tiers b{font-size:30px;line-height:1.1;color:var(--tc);font-variant-numeric:tabular-nums}
 .win-tiers .tl{font-size:14px;font-weight:600}
 .win-tiers small{font-size:12px;color:var(--muted)}
-.win-tiers .wt-vie{padding:22px 20px}.win-tiers .wt-vie .ti{font-size:36px}.win-tiers .wt-vie b{font-size:38px}
-.win-tiers .wt-petite{padding:12px 16px}.win-tiers .wt-petite .ti{font-size:22px}.win-tiers .wt-petite b{font-size:24px}
+.win-tiers .wt-vie{padding:12px 16px}.win-tiers .wt-vie .ti{font-size:22px}.win-tiers .wt-vie b{font-size:24px}
+.win-tiers .wt-petite{padding:22px 20px}.win-tiers .wt-petite .ti{font-size:36px}.win-tiers .wt-petite b{font-size:38px}
 .win-filt{font-size:13px;color:var(--muted);margin:-6px 0 14px}
 .win-filt .link{background:none;border:0;padding:0;color:var(--gold2);font:inherit;cursor:pointer;text-decoration:underline}
 .wrow .wtag{flex:none;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;padding:3px 8px;border-radius:999px;color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);align-self:center}
-.wrow.t-vie{padding:16px 18px;font-size:17px;font-weight:600;border-color:color-mix(in srgb,var(--tc) 50%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 16%,transparent),transparent 70%)}
-.wrow.t-petite{padding:8px 16px;font-size:13.5px;color:color-mix(in srgb,var(--text) 80%,transparent);background:transparent;border-style:dashed}
-.wrow.t-petite .d{font-size:12px;padding-top:1px}
+.wrow.t-vie{border-color:color-mix(in srgb,var(--tc) 40%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 9%,transparent),transparent 70%)}
+.wrow.t-petite{font-weight:600;border-color:color-mix(in srgb,var(--tc) 50%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 14%,transparent),transparent 70%)}
+
 .win-kind{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .win-kind button{padding:12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--text);font:inherit;cursor:pointer;text-align:left}
 .win-kind button b{display:block;font-size:14px}.win-kind button small{color:var(--muted);font-size:12px}
@@ -2918,9 +2932,10 @@ body.web:not(.pc) .win-only{display:none!important}
 
 <!-- ===== VISION (objectifs) ===== -->
 <section class="view" id="v-goals"><div class="page">
-  <div class="ph"><div><div class="eyebrow">Du rêve à l'action</div><h1 class="display">Mes objectifs</h1><p>Long, moyen et court terme. La progression se calcule toute seule à partir de tes sous-objectifs, étapes, patrimoine, compétences ou habitudes.</p></div><div class="acts"><button class="btn primary" onclick="editGoal()">+ Nouvel objectif</button></div></div>
+  <div class="ph"><div><div class="eyebrow">Du rêve à l'action</div><h1 class="display">Mes objectifs</h1><p>Court, moyen et long terme. La progression se calcule toute seule à partir de tes sous-objectifs, étapes, patrimoine, compétences ou habitudes.</p></div><div class="acts"><button class="btn primary" onclick="editGoal()">+ Nouvel objectif</button></div></div>
+  <div id="impLad"></div>
   <div id="daily"></div>
-  <div class="sec-h"><h2 class="display">Long, moyen et court terme</h2></div>
+  <div class="sec-h"><h2 class="display">Court, moyen et long terme</h2></div>
   <div class="filters" id="gfilters"></div>
   <div id="gboard"></div>
 </div></section>
@@ -2950,7 +2965,7 @@ body.web:not(.pc) .win-only{display:none!important}
 
 <!-- ===== HABITUDES ===== -->
 <section class="view" id="v-habits"><div class="page">
-  <div class="ph"><div><div class="eyebrow">La discipline au quotidien</div><h1 class="display">Mes habitudes</h1><p>Clique sur une case pour la cocher. Clique sur une habitude pour la modifier.</p></div><div class="acts"><button class="btn" onclick="editChal()">+ Défi</button><button class="btn" onclick="orderHabits()" title="Changer l'ordre des habitudes">↕ Ordre</button><button class="btn primary" onclick="editHabit()">+ Habitude</button></div></div>
+  <div class="ph"><div><div class="eyebrow"><span class="imp imp-1" title="N°1 sur 9 dans ton ordre d'importance">N°1</span> La discipline au quotidien</div><h1 class="display">Mes habitudes</h1><p>Clique sur une case pour la cocher. Clique sur une habitude pour la modifier.</p></div><div class="acts"><button class="btn" onclick="editChal()">+ Défi</button><button class="btn" onclick="orderHabits()" title="Changer l'ordre des habitudes">↕ Ordre</button><button class="btn primary" onclick="editHabit()">+ Habitude</button></div></div>
   <div class="sec-h" style="margin-top:0"><h2 class="display">Ma semaine</h2></div>
   <div class="kpis" id="hkpis"></div>
   <div class="card">
@@ -3002,7 +3017,12 @@ body.web:not(.pc) .win-only{display:none!important}
 <!-- ===== MOTIVATION ===== -->
 <section class="view why" id="v-motivation"><div class="page">
   <div id="motHero"></div>
-  <div class="sec-h" style="margin-top:0"><h2 class="display">Ce qui me fait rêver</h2><span class="sub">Les objectifs qui te donnent envie de te lever le matin. Ils défilent aussi sur l'accueil.</span><div class="acts"><button class="btn primary" onclick="editDream()">+ Ajouter</button></div></div>
+  <div class="sec-h" style="margin-top:0"><span class="imp imp-3" title="N°3 sur 9 dans ton ordre d'importance">N°3</span><span class="imp imp-5" title="N°5 sur 9 dans ton ordre d'importance">N°5</span><h2 class="display">Mes accomplissements</h2><span class="sub">Des petites victoires aux objectifs de vie. Ils te porteront les jours difficiles.</span><div class="acts"><button class="btn" onclick="openLifeTimeline()">⟿ Frise de ma vie</button><button class="btn primary" onclick="editWin(null,true)">+ Petite victoire</button><button class="btn" onclick="editWin()">+ Accomplissement</button></div></div>
+  <div id="winMem" style="margin-bottom:22px"></div>
+  <div id="winList"></div>
+  <div class="sec-h"><span class="imp imp-7" title="N°7 sur 9 dans ton ordre d'importance">N°7</span><h2 class="display">Mes objectifs de vie</h2><span class="sub">Les expériences à vivre au moins une fois. Coche-les quand c'est fait.</span></div>
+  <div id="lifeGoals"></div>
+  <div class="sec-h"><span class="imp imp-9" title="N°9 sur 9 dans ton ordre d'importance">N°9</span><h2 class="display">Ce qui me fait rêver</h2><span class="sub">Les objectifs qui te donnent envie de te lever le matin. Ils défilent aussi sur l'accueil.</span><div class="acts"><button class="btn primary" onclick="editDream()">+ Ajouter</button></div></div>
   <div id="dreams"></div>
   <div class="sec-h"><h2 class="display">Mon pourquoi</h2><span class="sub">Écris directement dans les cadres, tout est enregistré automatiquement.</span></div>
   <div class="wgrid">
@@ -3011,13 +3031,8 @@ body.web:not(.pc) .win-only{display:none!important}
     <section class="wcard" style="--ac:#5aa2e6"><div class="wc-h"><span class="wc-ic">◆</span><div><div class="wc-t display">Mes valeurs et mes règles</div><div class="wc-q">Ce que tu t'engages à toujours respecter.</div></div><span class="wc-n" data-n="values"></span></div><div class="rte" contenteditable="true" spellcheck="true" data-k="values" data-ph="Ex : Je ne vends jamais dans la panique. Je tiens mes engagements envers moi-même. J'apprends chaque jour."></div></section>
     <section class="wcard" style="--ac:#9b8afb"><div class="wc-h"><span class="wc-ic">➚</span><div><div class="wc-t display">Qui je serai dans 5 ans</div><div class="wc-q">La personne que tu es en train de construire.</div></div><span class="wc-n" data-n="letter"></span></div><div class="rte" contenteditable="true" spellcheck="true" data-k="letter" data-ph="Décris la personne que tu seras dans 5 ans : ta journée type, ce que tu sais faire, ce que tu as construit."></div></section>
   </div>
-  <div class="sec-h"><h2 class="display">Mes objectifs de vie</h2><span class="sub">Les expériences à vivre au moins une fois. Coche-les quand c'est fait.</span></div>
-  <div id="lifeGoals"></div>
   <div class="sec-h"><h2 class="display">Lettres au futur moi</h2><span class="sub">Scellées jusqu'à la date choisie.</span><div class="acts"><button class="btn primary" onclick="editLetter()">✉ Écrire une lettre</button></div></div>
   <div id="letters"></div>
-  <div class="sec-h"><h2 class="display">Mes accomplissements</h2><span class="sub">Des objectifs de vie aux petites victoires. Ils te porteront les jours difficiles.</span><div class="acts"><button class="btn" onclick="openLifeTimeline()">⟿ Frise de ma vie</button><button class="btn" onclick="editWin(null,true)">+ Petite victoire</button><button class="btn primary" onclick="editWin()">+ Accomplissement</button></div></div>
-  <div id="winMem" style="margin-bottom:22px"></div>
-  <div id="winList"></div>
 </div></section>
 
 <!-- ===== MA COLLECTION ===== -->
@@ -3326,7 +3341,17 @@ const AFFORD=[
 const libUrl=(e,w=2200)=>e.src.startsWith('W:')?`https://commons.wikimedia.org/wiki/Special:FilePath/${e.src.slice(2)}?width=${w}`:`https://images.unsplash.com/photo-${e.src}?auto=format&fit=crop&w=${w}&q=80`;
 const FIN_CATS_DEF=[['pea','PEA','#d6a94a',1],['cto','Compte-titres (CTO)','#5aa2e6',1],['av','Assurance-vie','#a77be0',1],['crypto','Crypto','#e58a5c',1],['livrets','Livrets et épargne','#43b97f',1],['cash','Comptes courants','#8d97a6',1],['immo','Immobilier','#4fc3c7',0],['autre','Autres placements','#e07bb5',0]];
 const SPORT_TYPES=[['muscu','🏋️','Musculation'],['course','🏃','Course'],['velo','🚴','Vélo'],['natation','🏊','Natation'],['co','⚽','Sport collectif'],['mobilite','🧘','Mobilité'],['autre','✨','Autre']];
-const H=[['long','Long terme','5 à 10 ans'],['moyen','Moyen terme','1 à 3 ans'],['court','Court terme','les prochains mois']];
+/* Horizons dans l'ordre d'importance de Nolan : court terme d'abord, long terme ensuite */
+const H=[['court','Court terme','les prochains mois'],['moyen','Moyen terme','1 à 3 ans'],['long','Long terme','5 à 10 ans']];
+/* Ordre d'importance choisi par Nolan (2026-12-07), du plus important au moins important.
+   [clé, icône, libellé, couleur, page, élément où aller] : sert aux badges « N°x » et à l'échelle de la page Objectifs */
+const IMP=[['habit','✅','Habitudes','#43b97f','habits',''],['daily','🎯','Objectifs du jour','#f2cd78','goals','daily'],['petite','✦','Petites victoires','#9fb4d8','motivation','winList'],
+  ['court','🏁','Objectifs court terme','#4fc3c7','goals','hz-court'],['acc','⭐','Accomplissements','#d6a94a','motivation','winList'],['moyen','🏁','Objectifs moyen terme','#5aa2e6','goals','hz-moyen'],
+  ['vie','🌟','Objectifs de vie','#f5c542','motivation','lifeGoals'],['long','🏁','Objectifs long terme','#9b8afb','goals','hz-long'],['reve','💫','Rêves','#e0a6d8','motivation','dreams']];
+const impRank=k=>IMP.findIndex(x=>x[0]===k)+1;
+const impTag=k=>{const n=impRank(k);return n?`<span class="imp imp-${n}" title="N°${n} sur ${IMP.length} dans ton ordre d'importance">N°${n}</span>`:'';};
+function impGo(k){const x=IMP.find(i=>i[0]===k);if(!x)return;go(x[4]);if(x[5])setTimeout(()=>{const el=document.getElementById(x[5]);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+function impLadder(){return `<div class="imp-lad" role="list" aria-label="Mon ordre d'importance"><span class="imp-lad-t">Mon ordre d'importance</span>${IMP.map(([k,ic,l,c],i)=>`<button type="button" role="listitem" class="imp-step" style="--c:${c};--w:${(1-i*.07).toFixed(2)}" onclick="impGo('${k}')" title="Aller à : ${l}"><b>${i+1}</b><span>${ic} ${l}</span></button>`).join('<i class="imp-ar">›</i>')}</div>`;}
 const CATS={'Finance':'#d6a94a','Compétences':'#5aa2e6','Business':'#a77be0','Santé':'#43b97f','Perso':'#e58a5c'};
 const COLORS=['#43b97f','#5aa2e6','#d6a94a','#a77be0','#e58a5c','#4fc3c7','#e07bb5','#8fd1a5'];
 const EMOJIS=['🏋️','💻','📖','🧠','💰','📈','🏃','🧘','💧','🥗','😴','✍️','🎯','🗣️','📵','🌅','🌐','📊','🎵','🎧','📝','🏦','🎓','🚀','📚','🤖','🗂️','🎬'];
@@ -4296,7 +4321,8 @@ function paintDailyHist(){
 function renderDaily(){
   const t=dk(),today=dayItems(t),st=dailyStats(),past=st.keys.filter(k=>k<t);
   const row=dailyRow;
-  $('#daily').innerHTML=`<div class="sec-h" style="margin-top:0"><h2 class="display">Objectifs du jour</h2><span class="sub">fixés chaque matin, gardés pour toujours</span><div class="acts"><button class="icbtn dh-btn" title="Voir mes anciens objectifs du jour (${past.length} jour${past.length>1?'s':''})" onclick="openDailyHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></svg></button><button class="btn primary" onclick="openMorning(1)">${today.length?'Modifier':'Fixer mes objectifs du jour'}</button></div></div>
+  const il=document.getElementById('impLad');if(il)il.innerHTML=impLadder();
+  $('#daily').innerHTML=`<div class="sec-h" style="margin-top:0">${impTag('daily')}<h2 class="display">Objectifs du jour</h2><span class="sub">fixés chaque matin, gardés pour toujours</span><div class="acts"><button class="icbtn dh-btn" title="Voir mes anciens objectifs du jour (${past.length} jour${past.length>1?'s':''})" onclick="openDailyHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></svg></button><button class="btn primary" onclick="openMorning(1)">${today.length?'Modifier':'Fixer mes objectifs du jour'}</button></div></div>
   <div class="grid">
     <section class="card s7"><div class="ch"><h2>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h2><div class="acts"><span class="sub">${today.filter(p=>p.done).length}/${today.length} réalisés</span></div></div>
       ${today.length?today.map((p,i)=>row(t,p,i)).join('')+`<div class="pbar">${today.map(p=>`<i class="${p.done?'on':''}"></i>`).join('')}</div>`:`<div class="empty">Pas encore d'objectifs pour aujourd'hui.<br><button class="btn primary" onclick="openMorning(1)">Les fixer maintenant</button></div>`}</section>
@@ -4373,7 +4399,7 @@ function renderGoals(){renderDaily();
   /* Les objectifs terminés (100 %) quittent leur horizon et se regroupent tout en bas, dans une case ouvrable */
   const isDone=g=>(+g.progress||0)>=100,done=S.goals.filter(isDone).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
   $('#gboard').innerHTML=H.map(([h,l,sub])=>{const gs=S.goals.filter(g=>g.horizon===h&&!isDone(g));
-    return `<section class="vb-sec"><div class="vb-h"><h3 class="display">${l}</h3><span class="n">${sub} · ${gs.length}</span><button class="vb-add-s" title="Ajouter un objectif ${l.toLowerCase()}" onclick="editGoal(null,'${h}')">+</button></div>${gs.length?`<div class="vb-grid big hz-${h}">${gs.map(goalCard).join('')}</div>`:`<div class="sub">Aucun objectif ${l.toLowerCase()} en cours.</div>`}</section>`;}).join('')
+    return `<section class="vb-sec imp-sec" id="hz-${h}"><div class="vb-h">${impTag(h)}<h3 class="display">${l}</h3><span class="n">${sub} · ${gs.length}</span><button class="vb-add-s" title="Ajouter un objectif ${l.toLowerCase()}" onclick="editGoal(null,'${h}')">+</button></div>${gs.length?`<div class="vb-grid big hz-${h}">${gs.map(goalCard).join('')}</div>`:`<div class="sub">Aucun objectif ${l.toLowerCase()} en cours.</div>`}</section>`;}).join('')
     +(done.length?`<details class="gdone"${goalsDoneOpen?' open':''} ontoggle="goalsDoneOpen=this.open"><summary><span class="gdone-ic">🏆</span><span class="gdone-t display">Objectifs complétés</span><span class="gdone-n">${done.length}</span><span class="gdone-chev">›</span></summary><div class="vb-grid big">${done.map(goalCard).join('')}</div></details>`:'');
 }
 var goalsDoneOpen=false;
@@ -4992,7 +5018,7 @@ function delRes(i){const s=curS();s.res.splice(i,1);save();renderSkillPage();}
 
 /* ================= Calendrier : tout ce que tu as fait, jour par jour ================= */
 let calMonth=0,calDay=null;const calOff=new Set();
-const CAL_KINDS=[['prio','🎯','Objectifs du jour','#f2cd78'],['habit','✅','Habitudes','#43b97f'],['space','⏱','Sessions','#5aa2e6'],['skill','📘','Apprentissage','#a77be0'],['goal','🏁','Objectifs','#4fc3c7'],['life','⭐','Accomplissements et journal','#e0c27a'],['fin','💶','Finance','#8fd1a5']];
+const CAL_KINDS=[['habit','✅','Habitudes','#43b97f'],['prio','🎯','Objectifs du jour','#f2cd78'],['life','⭐','Accomplissements et journal','#e0c27a'],['goal','🏁','Objectifs','#4fc3c7'],['space','⏱','Sessions','#5aa2e6'],['skill','📘','Apprentissage','#a77be0'],['fin','💶','Finance','#8fd1a5']];
 function dayActivity(k){
   const d=S.days[k]||{},a={};
   a.prio=(d.priorities||[]).filter(p=>p.text);
@@ -5203,15 +5229,15 @@ function renderCalendar(){
   const show=k=>!calOff.has(k);
   const cell=({dt,k,a})=>{const fut=dt>todayD,lvl=a.score?Math.min(1,a.score/max):0,b=[];
     const tier=fut||a.rate===null?'':calTier(a.rate),big=a.big.length?`<div class="cd-big" title="${esc(a.big.map(x=>x.l+' : '+x.t).join('\n'))}">${a.big.slice(0,3).map(x=>x.ic).join('')}</div>`:'';
-    if(show('prio')&&a.prio.length){const dn=a.n.prio,tt=a.prio.length;b.push(`<span class="cb" style="--c:#f2cd78" title="Objectifs du jour : ${dn}/${tt}">🎯 ${dn}/${tt}</span>`);}
     if(show('habit')&&a.habit.length&&a.habitAll.length){const hd=a.habit.length,ht=a.habitAll.length,pf=hd===ht;b.push(`<span class="cb ${pf?'cb-gold':''}" style="--c:#43b97f" title="Habitudes : ${hd}/${ht}${pf?' · journée parfaite':''}">${pf?'★':'✅'} ${hd}/${ht}</span>`);}
+    if(show('prio')&&a.prio.length){const dn=a.n.prio,tt=a.prio.length;b.push(`<span class="cb" style="--c:#f2cd78" title="Objectifs du jour : ${dn}/${tt}">🎯 ${dn}/${tt}</span>`);}
     /* Sessions : une seule pastille nommée, ou leur nombre s'il y en a plusieurs (le détail est dans l'infobulle) */
     if(show('space')&&a.space.length){const tt=a.space.map(([s,v])=>s.name+' · '+fmtDur(v)).join('\n');b.push(`<span class="cb" style="--c:#5aa2e6" title="${esc(tt)}">⏱ ${a.space.length>1?a.space.length+' sessions':esc(a.space[0][0].name)}</span>`);}
     /* Petites pastilles côte à côte (apprentissage, objectifs, accomplissements, finance) : tout reste visible sans « +N » */
     const mini=[];
-    if(show('skill')&&a.skill.length)mini.push(`<span class="cb" style="--c:#a77be0" title="Apprentissage : ${esc(a.skill.map(([s,x])=>s.name+' : '+x.t).join(' · '))}">📘 ${a.skill.length}</span>`);
-    if(show('goal')&&a.goal.length)mini.push(`<span class="cb" style="--c:#4fc3c7" title="Objectifs : ${esc(a.goal.map(([g,x])=>g.title+' : '+x.t).join(' · '))}">🏁 ${a.goal.length}</span>`);
     if(show('life')&&a.wins.length)mini.push(`<span class="cb" style="--c:#e0c27a" title="Accomplissements et journal">⭐ ${a.wins.length}</span>`);
+    if(show('goal')&&a.goal.length)mini.push(`<span class="cb" style="--c:#4fc3c7" title="Objectifs : ${esc(a.goal.map(([g,x])=>g.title+' : '+x.t).join(' · '))}">🏁 ${a.goal.length}</span>`);
+    if(show('skill')&&a.skill.length)mini.push(`<span class="cb" style="--c:#a77be0" title="Apprentissage : ${esc(a.skill.map(([s,x])=>s.name+' : '+x.t).join(' · '))}">📘 ${a.skill.length}</span>`);
     if(show('fin')&&a.fin)mini.push(`<span class="cb" style="--c:#8fd1a5" title="Relevé financier">💶 relevé</span>`);
     if(mini.length)b.push(`<div class="cb-row">${mini.join('')}</div>`);
     /* Le sport en dernier */
@@ -5229,14 +5255,14 @@ function renderCalDay(){
   const li=(txt,ok)=>`<div class="cdi ${ok===false?'no':''}">${ok===undefined?'':ok?'<b>✓</b>':'<b>○</b>'}<span>${txt}</span></div>`;
   const parts=[
     a.big.length?`<div class="cdl cdl-big"><h4>🏆 Grand accomplissement</h4>${a.big.map(x=>`<div class="cdi"><b>${x.ic}</b><span><b>${esc(x.t)}</b> · <span class="muted">${esc(x.l)}</span></span></div>`).join('')}</div>`:'',
-    sec('🎯 Objectifs du jour','#f2cd78',a.prio.map(p=>li(esc(p.text),!!p.done)).join('')),
     sec('✅ Habitudes'+(a.habitAll.length&&a.habit.length===a.habitAll.length?' · journée parfaite ★':''),'#43b97f',a.habitAll.map(h=>li(`<span class="em">${h.icon}</span> ${esc(h.name)}`,!!h.log[calDay])).join('')),
+    sec('🎯 Objectifs du jour','#f2cd78',a.prio.map(p=>li(esc(p.text),!!p.done)).join('')),
+    sec('⭐ Accomplissements','#e0c27a',a.wins.map(w=>li(`${w.small?'✦':'⭐'} ${esc(w.text)}`)).join('')),
+    sec('🏁 Objectifs','#4fc3c7',a.goal.map(([g,x])=>li(`<b>${esc(g.title)}</b> · ${esc(x.t)}`,true)).join('')),
     sec('🏋️ Sport','#e58a5c',a.sportDay.map(s=>{const sk=sportKind(s);return sk?li(`<span style="color:${sk[2]}">●</span> ${esc(sk[1])}`):'';}).join('')+a.sport.map(s=>{const ty=SPORT_TYPES.find(x=>x[0]===s.type)||SPORT_TYPES[6];return li(`${ty[1]} ${esc(ty[2])} · ${s.dur} min${s.note?` · <span class="muted">${esc(s.note)}</span>`:''}`);}).join('')),
     sec('⏱ Sessions','#5aa2e6',a.space.map(([s,v])=>li(`${esc(s.name)} · <b class="gold">${fmtDur(v)}</b>`)).join('')),
     sec('📘 Apprentissage','#a77be0',a.skill.map(([s,x])=>li(`<b>${esc(s.name)}</b> · ${esc(x.t)}`,true)).join('')),
-    sec('🏁 Objectifs','#4fc3c7',a.goal.map(([g,x])=>li(`<b>${esc(g.title)}</b> · ${esc(x.t)}`,true)).join('')),
     sec('💶 Finance','#8fd1a5',a.fin?li(`Relevé de patrimoine : <b>${eur(a.fin.value)}</b>`):''),
-    sec('⭐ Accomplissements','#e0c27a',a.wins.map(w=>li(`${w.small?'✦':'⭐'} ${esc(w.text)}`)).join('')),
     sec('✎ Journal','#c8d0dc',(a.evening?(a.evening.good?`<p><span class="muted">Ce qui s'est bien passé :</span> ${esc(a.evening.good)}</p>`:'')+(a.evening.learned?`<p><span class="muted">Ce que j'ai appris :</span> ${esc(a.evening.learned)}</p>`:''):'')+(a.journal?`<p class="cd-j">${esc(a.journal)}</p>`:''))
   ].join('');
   el.innerHTML=`<div class="eyebrow">${calDay===dk()?"Aujourd'hui":'Ce jour-là'}</div><h3 class="display cd-t">${fmtDate(calDay,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())}</h3>${a.rate!==null&&parse(calDay)<=new Date()?`<div class="cd-rate rt-${calTier(a.rate)}"><i style="width:${Math.round(a.rate*100)}%"></i><span>Journée réalisée à <b>${Math.round(a.rate*100)} %</b></span></div>`:''}${parts||'<div class="empty">Rien d’enregistré ce jour-là.</div>'}`;
@@ -7339,7 +7365,8 @@ function memoryWin(){
   for(const [m,l] of [[12,'Il y a 1 an'],[6,'Il y a 6 mois'],[1,'Il y a 1 mois']]){const c=new Date(n.getFullYear(),n.getMonth()-m,n.getDate()),lo=dk(addDays(c,-3)),hi=dk(addDays(c,3));const f=w.filter(x=>x.date>=lo&&x.date<=hi);if(f.length)return {...f[hash(dk())%f.length],lab:l};}
   const lim=dk(addDays(n,-7)),old=w.filter(x=>x.date<lim),pool=old.length?old:w;return {...pool[hash(dk())%pool.length],lab:'Souvenir du jour'};
 }
-const WIN_TIERS=[['vie','🌟','Objectifs de vie','Objectif de vie','#f5c542'],['acc','⭐','Accomplissements','Accomplissement','#d6a94a'],['petite','✦','Petites victoires','Petite victoire','#9fb4d8']];
+/* Dans l'ordre d'importance de Nolan : petite victoire (N°3), accomplissement (N°5), objectif de vie (N°7) */
+const WIN_TIERS=[['petite','✦','Petites victoires','Petite victoire','#9fb4d8'],['acc','⭐','Accomplissements','Accomplissement','#d6a94a'],['vie','🌟','Objectifs de vie','Objectif de vie','#f5c542']];
 let winFilter='';
 function renderWins(){
   const m=memoryWin(),all=allWins();
@@ -7350,7 +7377,7 @@ function renderWins(){
   if(winFilter&&!cnt[winFilter])winFilter='';
   const w=winFilter?all.filter(x=>x.tier===winFilter):all;
   const yr=String(new Date().getFullYear()),cy={};all.filter(x=>x.date.startsWith(yr)).forEach(x=>cy[x.tier]=(cy[x.tier]||0)+1);
-  const tiers=`<div class="win-tiers">${WIN_TIERS.map(([k,ic,pl,,c])=>`<button type="button" class="wt-${k} ${winFilter===k?'on':''}" style="--tc:${c}" onclick="winFilter=winFilter==='${k}'?'':'${k}';renderWins()"><span class="ti">${ic}</span><b>${cnt[k]||0}</b><span class="tl">${pl}</span><small>${cy[k]?`dont ${cy[k]} en ${yr}`:'&nbsp;'}</small></button>`).join('')}</div>`;
+  const tiers=`<div class="win-tiers">${WIN_TIERS.map(([k,ic,pl,,c])=>`<button type="button" class="wt-${k} ${winFilter===k?'on':''}" style="--tc:${c}" onclick="winFilter=winFilter==='${k}'?'':'${k}';renderWins()">${impTag(k)}<span class="ti">${ic}</span><b>${cnt[k]||0}</b><span class="tl">${pl}</span><small>${cy[k]?`dont ${cy[k]} en ${yr}`:'&nbsp;'}</small></button>`).join('')}</div>`;
   const g={};w.forEach(x=>{const k=x.date.slice(0,7);(g[k]=g[k]||[]).push(x);});
   const tl=k=>(WIN_TIERS.find(t=>t[0]===k)||WIN_TIERS[1]);
   $('#winList').innerHTML=tiers+(winFilter?`<div class="win-filt">${tl(winFilter)[2]} uniquement · <button class="link" onclick="winFilter='';renderWins()">tout afficher</button></div>`:'')
@@ -7377,7 +7404,7 @@ function editWin(id,small){
   const x=id?S.wins.find(w=>w.id===id):{text:'',date:dk(),small:small===true};
   const kb=(v,t,s)=>`<button type="button" data-small="${v}" class="${!!x.small===v?'on':''}" onclick="this.parentNode.dataset.v='${v}';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b===this))"><b>${t}</b><small>${s}</small></button>`;
   modal({title:id?(x.small?'Modifier la petite victoire':"Modifier l'accomplissement"):'Nouvel accomplissement',fields:[
-      {key:'kind',label:'Niveau',type:'html',html:`<div class="win-kind" id="winKind" data-v="${!!x.small}">${kb(false,'⭐ Accomplissement','Une vraie étape franchie')}${kb(true,'✦ Petite victoire','Un petit pas du quotidien')}</div>`},
+      {key:'kind',label:'Niveau',type:'html',html:`<div class="win-kind" id="winKind" data-v="${!!x.small}">${kb(true,'✦ Petite victoire','Un petit pas du quotidien')}${kb(false,'⭐ Accomplissement','Une vraie étape franchie')}</div>`},
       {key:'text',label:"Qu'as-tu accompli ?",value:x.text,placeholder:'Ex : Premier mois de DCA tenu'},{key:'date',label:'Date',type:'date',value:x.date}],
     onSave:(v,ov)=>{if(!v.text||!v.date)return false;const sm=ov.querySelector('#winKind').dataset.v==='true';const o={text:v.text,date:v.date};
       if(sm)o.small=true;
