@@ -2521,6 +2521,127 @@ button.vc-time{font:inherit;color:var(--gold2);font-weight:600;background:none;b
 .cb{font-size:11px;line-height:1.3;padding:2px 7px;border-radius:7px;background:color-mix(in srgb,var(--c) 20%,transparent);color:color-mix(in srgb,var(--c) 70%,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;align-self:flex-start}
 .cb.more{--c:#8d97a6}
 .cb-row{display:flex;flex-wrap:wrap;gap:3px}.cb-row .cb{align-self:auto}
+/* ===== ÉVÉNEMENTS (2026-12-07) : objectif moyen ou long terme atteint, objectif de vie, rêve réalisé ===== */
+.cb-grand .cb-rays{position:absolute;inset:-50%;z-index:0;background:repeating-conic-gradient(from 0deg,rgba(242,205,120,.13) 0 6deg,transparent 6deg 18deg);mask:radial-gradient(circle at 50% 50%,#000 0,transparent 55%);-webkit-mask:radial-gradient(circle at 50% 50%,#000 0,transparent 55%);animation:cbSpin 60s linear infinite}
+@keyframes cbSpin{to{transform:rotate(360deg)}}
+.cb-event{margin-bottom:10px}.cb-event span{display:inline-block;padding:7px 22px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.38em;text-transform:uppercase;color:#1a1306;background:linear-gradient(100deg,#c9962f,#ffe7a3 45%,#f2cd78 55%,#c9962f);background-size:220% 100%;box-shadow:0 0 34px rgba(242,205,120,.55);animation:evShine 3.2s linear infinite}
+@keyframes evShine{from{background-position:120% 0}to{background-position:-120% 0}}
+.cb-grand .cb-medal{font-size:118px;filter:drop-shadow(0 0 46px rgba(242,205,120,.9))}
+.cb-grand .cb-title{background:linear-gradient(180deg,#fff7dc,#f2cd78 70%,#c9962f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cb-date{font-size:15px;color:#f7dc97;letter-spacing:.04em;margin:-4px 0 16px}
+.cb-mark{font-size:13.5px;color:#c2cbdb;margin:4px 0 14px}
+/* Calendrier : la case d'un événement brille en or, avec son image */
+.cd.has-event{background:linear-gradient(160deg,rgba(242,205,120,.28),rgba(201,150,47,.08) 60%,rgba(242,205,120,.14))!important;box-shadow:inset 0 0 0 2px #f2cd78,0 0 26px rgba(242,205,120,.45)!important;animation:cdEv 3s ease-in-out infinite}
+@keyframes cdEv{50%{box-shadow:inset 0 0 0 2px #ffe7a3,0 0 40px rgba(242,205,120,.7)}}
+.cd-ev{display:flex;flex-direction:column;gap:1px;margin:4px 0 5px;padding:5px 7px;border-radius:9px;background:rgba(10,8,2,.45);border:1px solid rgba(242,205,120,.55);position:relative;overflow:hidden;text-align:left}
+.cd-ev i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.35}
+.cd-ev span,.cd-ev b{position:relative}
+.cd-ev span{font-size:9.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#f2cd78}
+.cd-ev b{font-size:11.5px;line-height:1.2;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cdl-ev{border-radius:14px;padding:12px;margin-bottom:12px;border:1.5px solid #f2cd78;background:linear-gradient(160deg,rgba(242,205,120,.22),rgba(242,205,120,.04));box-shadow:0 0 26px rgba(242,205,120,.25)}
+.cdl-ev-t{font-size:11px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#f2cd78;text-align:center;margin-bottom:8px}
+.cdl-ev-i{display:flex;align-items:center;gap:12px;padding:6px;border-radius:10px;cursor:default}
+.cdl-ev-i[role=button]{cursor:pointer}.cdl-ev-i[role=button]:hover{background:rgba(242,205,120,.12)}
+.cdl-ev-i i{width:54px;height:54px;border-radius:10px;flex:none;background-size:cover;background-position:center;border:1px solid rgba(242,205,120,.5)}
+.cdl-ev-i em{width:54px;height:54px;border-radius:10px;flex:none;display:grid;place-items:center;font-style:normal;font-size:26px;background:rgba(242,205,120,.14)}
+.cdl-ev-i span{display:flex;flex-direction:column}.cdl-ev-i b{font-size:15px}.cdl-ev-i small{font-size:12px;color:#f7dc97}
+/* Frise : un événement est une grande carte dorée avec son ruban */
+.tl-ev.tl-event{width:340px;z-index:3}
+.tl-ev.tl-event .tl-card{border:2px solid #f2cd78!important;border-top-width:5px!important;box-shadow:0 0 40px rgba(242,205,120,.5),0 22px 50px rgba(0,0,0,.6)!important;background:linear-gradient(170deg,rgba(60,45,12,.92),rgba(14,12,8,.94))!important}
+.tl-ev.tl-event .tl-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,240,200,.18) 50%,transparent 65%);background-size:250% 100%;animation:evShine 4s linear infinite}
+.tl-evr{position:absolute;top:10px;left:10px;z-index:2;white-space:nowrap;padding:4px 14px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:#1a1306;background:linear-gradient(100deg,#c9962f,#ffe7a3 50%,#c9962f);box-shadow:0 0 18px rgba(242,205,120,.6)}
+.tl-ev.tl-event .tl-tx b{font-size:19px;color:#fff3cf}
+.tl-ev.tl-event .tl-dot{width:32px!important;height:32px!important;top:calc(50% - 16px)!important;background:radial-gradient(circle,#fff6d6,#f2cd78 55%,#c9962f)!important;box-shadow:0 0 0 6px rgba(242,205,120,.25),0 0 30px #f2cd78!important;animation:tlEvDot 2.4s ease-in-out infinite}
+@keyframes tlEvDot{50%{box-shadow:0 0 0 12px rgba(242,205,120,.08),0 0 44px #f2cd78}}
+.tlf-card.ev{border:2px solid #f2cd78!important;box-shadow:0 0 26px rgba(242,205,120,.6),0 8px 20px rgba(0,0,0,.5)!important;z-index:3}
+.tlf-card.ev::before{content:"✦";position:absolute;top:4px;right:6px;z-index:2;color:#f2cd78;font-size:14px;text-shadow:0 0 8px #f2cd78}
+.tlf-dot.ev{width:20px!important;height:20px!important;background:radial-gradient(circle,#fff6d6,#f2cd78 60%,#c9962f)!important;box-shadow:0 0 18px #f2cd78!important}
+@media (max-width:700px){.tl-ev.tl-event{width:300px}}
+
+/* ===== PAGE D'UN RÊVE (2026-12-07) ===== */
+.drp{--gl:#f2cd78}
+.drp-hero{position:relative;min-height:92vh;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.drp-bg{position:absolute;inset:-4%;background-size:cover;background-position:center;z-index:-3;animation:nmKen 30s ease-in-out infinite alternate}
+.drp-nobg{position:absolute;inset:0;z-index:-3;background:radial-gradient(90% 70% at 30% 30%,rgba(214,169,74,.5),transparent 60%),radial-gradient(70% 60% at 80% 70%,rgba(155,138,251,.35),transparent 60%),#07090e}
+.drp-veil{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(5,7,12,.55) 0%,rgba(5,7,12,.05) 30%,rgba(5,7,12,.35) 60%,var(--bg) 100%),radial-gradient(120% 80% at 50% 110%,rgba(5,7,12,.9),transparent 60%)}
+.drp-stars{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.drp-stars i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff6d6;box-shadow:0 0 6px #f2cd78;opacity:0;animation:drpTw var(--t) ease-in-out var(--d) infinite}
+@keyframes drpTw{50%{opacity:.85}}
+.drp-top{display:flex;gap:10px;padding:92px 32px 0;max-width:1380px;width:100%;margin:0 auto}
+.drp-top .btn{backdrop-filter:blur(12px);background:rgba(10,12,18,.4)}
+.drp-in{margin-top:auto;padding:0 32px 90px;max-width:1380px;width:100%;margin-left:auto;margin-right:auto;animation:drpUp 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes drpUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.drp-eye{font-size:12.5px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--gl);text-shadow:0 0 18px rgba(242,205,120,.5)}
+.drp-title{font-size:clamp(44px,7.4vw,108px);font-weight:700;line-height:.98;letter-spacing:-.02em;margin:14px 0 18px;max-width:1100px;background:linear-gradient(180deg,#fff 30%,#ffe9b0 75%,#f2cd78);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(0,0,0,.6))}
+.drp-hero.done .drp-title{background:linear-gradient(180deg,#fff7dc,#f2cd78 60%,#c9962f);-webkit-background-clip:text;background-clip:text}
+.drp-why{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(18px,2vw,26px);line-height:1.45;color:#eef0f3;max-width:780px;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+.drp-addwhy{background:none;border:1px dashed rgba(242,205,120,.5);color:#f7dc97;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer}
+.drp-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.drp-chips span{padding:9px 16px;border-radius:999px;font-size:14px;background:rgba(10,12,18,.5);border:1px solid rgba(242,205,120,.35);backdrop-filter:blur(10px)}
+.drp-chips b{color:var(--gl)}.drp-chips .gold{background:linear-gradient(100deg,#c9962f,#ffe7a3 50%,#c9962f);color:#1a1306;font-weight:800;border:0}
+.drp-seal{position:absolute;right:6vw;top:22vh;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;border:3px double #f2cd78;color:#f2cd78;background:radial-gradient(circle,rgba(60,45,12,.75),rgba(20,15,5,.6));box-shadow:0 0 40px rgba(242,205,120,.45);transform:rotate(-14deg);animation:drpSeal 1s cubic-bezier(.3,1.6,.5,1) .4s both}
+.drp-seal span{font-size:20px;font-weight:800;letter-spacing:.24em;text-transform:uppercase}
+@keyframes drpSeal{from{transform:rotate(-40deg) scale(2.2);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+.drp-down{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,12,18,.4);color:#fff;font-size:22px;cursor:pointer;animation:drpBob 2.2s ease-in-out infinite}
+@keyframes drpBob{50%{transform:translate(-50%,6px)}}
+.drp-body{max-width:1380px;margin:0 auto;padding:30px 32px 70px}
+.drp-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+.drp-card{border-radius:24px;padding:24px 26px;background:linear-gradient(160deg,rgba(30,26,18,.85),rgba(14,16,22,.9));border:1px solid rgba(242,205,120,.22);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.drp-h{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+.drp-h span{font-size:13px;font-weight:800;color:var(--gl);letter-spacing:.12em}
+.drp-h h2{font-size:26px;font-weight:600}
+.drp-pathin{display:flex;align-items:center;gap:24px;margin-bottom:18px}
+.drp-ring .ring circle:last-of-type{stroke:#f2cd78}
+.drp-next{display:flex;flex-direction:column;gap:6px}.drp-next small{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}.drp-next b{font-size:20px;line-height:1.3}
+.drp-gl{display:flex;flex-direction:column;gap:8px}
+.drp-g{display:flex;align-items:center;gap:14px;padding:10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.drp-g:hover{transform:translateX(4px);border-color:rgba(242,205,120,.5);background:rgba(242,205,120,.06)}
+.drp-gi{width:56px;height:56px;border-radius:12px;flex:none;background-size:cover;background-position:center;background-color:#1b222c}
+.drp-gm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.drp-gm b{font-size:15px}.drp-gm small{font-size:12.5px;color:var(--muted)}
+.drp-gb{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.drp-gb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#c9962f,#f2cd78)}
+.drp-g.ok .drp-gm small{color:#43b97f}.drp-ga{color:var(--muted);font-size:22px}
+.drp-big{font-size:46px;font-weight:700;color:#fff3cf}
+.drp-pbar{height:14px;border-radius:9px;background:rgba(255,255,255,.08);margin:14px 0 12px;overflow:hidden}
+.drp-pbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#c9962f,#ffe7a3);box-shadow:0 0 18px rgba(242,205,120,.6)}
+.drp-pt{color:#c2cbdb;line-height:1.5}.drp-empty{color:var(--muted);line-height:1.55;margin-bottom:14px}
+.drp-finale{position:relative;margin-top:22px;border-radius:30px;overflow:hidden;min-height:440px;display:grid;place-items:center;text-align:center;border:1px solid rgba(242,205,120,.35);isolation:isolate}
+.drp-fbg{position:absolute;inset:-30px;z-index:-1;background-color:#0b0d14;background-size:cover;background-position:center;filter:blur(26px) brightness(.4) saturate(1.3)}
+.drp-finale::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 70% at 50% 55%,rgba(242,205,120,.22),transparent 70%)}
+.drp-fin{padding:48px 24px;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.drp-fin h2{font-size:clamp(30px,3.6vw,46px);font-weight:700;text-transform:none}
+.drp-fin p{color:#c2cbdb;line-height:1.55}
+.drp-fa{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.drp-medal{font-size:76px;filter:drop-shadow(0 0 30px rgba(242,205,120,.8));animation:cbPop .9s cubic-bezier(.3,1.6,.5,1) both}
+.drp-hold{position:relative;width:170px;height:170px;margin-top:14px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:radial-gradient(circle at 50% 40%,rgba(255,231,163,.28),rgba(30,22,6,.85) 70%);box-shadow:0 0 0 1px rgba(242,205,120,.45),0 0 50px rgba(242,205,120,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s;animation:drpPulse 2.6s ease-in-out infinite}
+@keyframes drpPulse{50%{box-shadow:0 0 0 1px rgba(242,205,120,.7),0 0 80px rgba(242,205,120,.55)}}
+.drp-hold svg{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);transform:rotate(-90deg)}
+.drp-hold circle{fill:none;stroke:rgba(242,205,120,.18);stroke-width:5}
+.drp-hold circle.pg{stroke:#ffe7a3;stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3;filter:drop-shadow(0 0 8px #f2cd78)}
+.drp-hold .hi{font-size:44px;transition:transform .3s}
+.drp-hold .ht{font-size:13px;font-weight:700;letter-spacing:.06em;line-height:1.3;color:#f7dc97}
+.drp-hold.on{transform:scale(.94);animation:none;box-shadow:0 0 0 2px #f2cd78,0 0 110px rgba(242,205,120,.8)}
+.drp-hold.on .hi{transform:scale(1.25) rotate(-10deg)}
+.drp-hold:focus-visible{outline:2px solid #f2cd78;outline-offset:10px}
+.drp-finale.burst::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff6d6,rgba(242,205,120,.6) 40%,transparent 70%);animation:drpBurst .7s ease-out forwards}
+@keyframes drpBurst{from{opacity:0;transform:scale(.2)}40%{opacity:1}to{opacity:0;transform:scale(2.4)}}
+.drp-finale.done{border-color:#f2cd78;box-shadow:0 0 60px rgba(242,205,120,.25)}
+.drp-more{margin-top:34px}
+.drp-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,260px);gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+.drp-mini{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0b0f16;color:#fff;font:inherit;text-align:left;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;transition:transform .3s}
+.drp-mini:hover{transform:translateY(-5px)}
+.drp-mini .mi{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .6s}
+.drp-mini:hover .mi{transform:scale(1.07)}
+.drp-mini::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.88))}
+.drp-mini b,.drp-mini small{position:relative;z-index:1;padding:0 14px}.drp-mini b{font-size:16px;line-height:1.25}.drp-mini small{padding-bottom:14px;margin-top:4px;color:#f7dc97;font-size:12.5px}
+.drp-mini.done{border-color:#f2cd78}
+/* Cartes des rêves (page Motivation) : plus vivantes */
+.dream{transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+.dream:hover{border-color:rgba(242,205,120,.55);box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 30px rgba(242,205,120,.18)}
+.dream .dm img{transition:transform .8s var(--ease)}.dream:hover .dm img{transform:scale(1.06)}
+.dream .dm::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,240,200,.22) 50%,transparent 60%);background-size:250% 100%;background-position:120% 0;transition:background-position .9s;pointer-events:none}
+.dream:hover .dm::after{background-position:-40% 0}
+@media (max-width:900px){.drp-grid{grid-template-columns:1fr}.drp-pathin{flex-direction:column;align-items:flex-start}.drp-seal{width:110px;height:110px;right:20px;top:120px}.drp-seal span{font-size:15px}.drp-top,.drp-in,.drp-body{padding-left:18px;padding-right:18px}}
+@media (prefers-reduced-motion:reduce){.drp-bg,.drp-stars i,.drp-hold,.drp-down,.cd.has-event,.tl-ev.tl-event .tl-dot,.cb-grand .cb-rays{animation:none}}
 .cd-h{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
 .cd-h i{width:7px;height:7px;border-radius:50%}
 .cal-day{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}
@@ -2953,6 +3074,9 @@ body.web:not(.pc) .win-only{display:none!important}
 
 <!-- ===== PAGE D'UN OBJECTIF ===== -->
 <section class="view" id="v-goal"><div class="page dp" id="goalPage"></div></section>
+
+<!-- ===== PAGE D'UN RÊVE ===== -->
+<section class="view" id="v-dream"><div class="drp" id="dreamPage"></div></section>
 
 <!-- ===== PAGE D'UNE COMPÉTENCE ===== -->
 <section class="view" id="v-skill"><div class="page dp" id="skillPage"></div></section>
@@ -3740,21 +3864,21 @@ function go(v){
   if(v!=='calendar')msOpen=false;
   cur=v;closeDrawer();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  const tabOf={goal:'goals',skill:'skills'}[v]||v;
+  const tabOf={goal:'goals',skill:'skills',dream:'motivation'}[v]||v;
   $('#tabs').innerHTML=VIEWS.map(([k,l])=>`<button class="tab ${k===tabOf?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
   $('#gear').classList.toggle('on',v==='settings');$('#galbtn').classList.toggle('on',v==='gallery');
   window.scrollTo(0,0);navBg();
   setTimeout(navPush,0);
-  ({home:renderHome,calendar:renderCalendar,goals:renderGoals,goal:renderGoalPage,skill:renderSkillPage,skills:renderSkills,habits:renderHabits,finance:renderFinance,sport:renderSport,motivation:renderMotivation,collection:renderCollection,gallery:renderGallery,settings:renderSettings})[v]();
+  ({home:renderHome,calendar:renderCalendar,goals:renderGoals,goal:renderGoalPage,dream:renderDreamPage,skill:renderSkillPage,skills:renderSkills,habits:renderHabits,finance:renderFinance,sport:renderSport,motivation:renderMotivation,collection:renderCollection,gallery:renderGallery,settings:renderSettings})[v]();
 }
 function navBg(){$('#nav').classList.toggle('solid',cur!=='home');}
 /* Bouton « retour » de la souris (et du navigateur) : chaque page visitée est gardée dans l'historique, retour = page précédente */
 let navFromPop=false;
-const navState=()=>({v:cur,goal:curGoal,skill:curSkill,col:colOpen,item:colItem});
+const navState=()=>({v:cur,goal:curGoal,dream:curDream,skill:curSkill,col:colOpen,item:colItem});
 function navPush(){if(navFromPop)return;const s=navState();if(history.state&&JSON.stringify(history.state)===JSON.stringify(s))return;try{history.pushState(s,'');}catch(e){}}
 addEventListener('popstate',e=>{const s=e.state;if(!s||!s.v)return;
   document.querySelectorAll('.overlay,.lbox').forEach(x=>x.remove());
-  navFromPop=true;try{curGoal=s.goal||null;curSkill=s.skill||null;colOpen=s.col||null;colItem=s.item||null;go(s.v);}finally{setTimeout(()=>{navFromPop=false;},0);}});
+  navFromPop=true;try{curGoal=s.goal||null;curDream=s.dream||null;curSkill=s.skill||null;colOpen=s.col||null;colItem=s.item||null;go(s.v);}finally{setTimeout(()=>{navFromPop=false;},0);}});
 const anyOverlay=()=>document.querySelector('.overlay,.ritual');
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#drawer').classList.contains('on')&&!anyOverlay()){closeDrawer();return;}
@@ -5026,8 +5150,9 @@ function dayActivity(k){
   a.sportDay=((S.sport.days||{})[k]||[]).filter(x=>typeof sportKind==='function'?sportKind(x):true);
   /* Grands accomplissements du jour : objectif (court, moyen, long terme) atteint, objectif de vie, compétence terminée */
   a.big=[];
-  S.goals.forEach(g=>{if(g.doneAt===k&&g.progress>=100)a.big.push({ic:'🏆',t:g.title,l:'Objectif '+(hzLabel(g.horizon)||'').toLowerCase()+' atteint'});});
-  (S.lifeGoals||[]).forEach(g=>{if(g.done&&g.doneAt===k)a.big.push({ic:'🌟',t:g.t,l:'Objectif de vie réalisé'});});
+  S.goals.forEach(g=>{if(g.doneAt===k&&g.progress>=100)a.big.push({ic:g.horizon==='long'?'👑':'🏆',t:g.title,l:'Objectif '+(hzLabel(g.horizon)||'').toLowerCase()+' atteint',ev:isBigGoal(g),go:"openGoal('"+g.id+"')"});});
+  S.dreams.forEach(d=>{if(d.done&&d.doneAt===k)a.big.push({ic:'💫',t:d.title,l:'Rêve réalisé',ev:true,img:d.cover?photoSrc(d.cover,500):'',go:"openDream('"+d.id+"')"});});
+  (S.lifeGoals||[]).forEach(g=>{if(g.done&&g.doneAt===k)a.big.push({ic:'🌟',t:g.t,l:'Objectif de vie réalisé',ev:true});});
   S.skills.forEach(s=>{const st=s.stages||[];if(st.length&&st.every(x=>x.done&&x.doneAt)&&st.reduce((m,x)=>x.doneAt>m?x.doneAt:m,'')===k)a.big.push({ic:'🎓',t:s.name,l:'Apprentissage terminé'});});
   /* Complétude de la journée (0 à 1) : moyenne des parts renseignées. Habitudes et objectifs du jour : cochés ÷ prévus ;
      sessions : temps ÷ 1 h ; sport : compte seulement s'il a été fait (un jour de repos ne pénalise pas) */
@@ -5218,7 +5343,7 @@ function renderCalendar(){
   $('#calFilters').innerHTML=CAL_KINDS.map(([k,ic,l,c])=>`<button class="fchip ${calOff.has(k)?'':'on'}" style="--c:${c}" onclick="calOff.has('${k}')?calOff.delete('${k}'):calOff.add('${k}');renderCalendar()">${ic} ${l}</button>`).join('');
   const show=k=>!calOff.has(k);
   const cell=({dt,k,a})=>{const fut=dt>todayD,lvl=a.score?Math.min(1,a.score/max):0,b=[];
-    const tier=fut||a.rate===null?'':calTier(a.rate),big=a.big.length?`<div class="cd-big" title="${esc(a.big.map(x=>x.l+' : '+x.t).join('\n'))}">${a.big.slice(0,3).map(x=>x.ic).join('')}</div>`:'';
+    const tier=fut||a.rate===null?'':calTier(a.rate),evt=a.big.filter(x=>x.ev),big=a.big.length?`<div class="cd-big" title="${esc(a.big.map(x=>x.l+' : '+x.t).join('\n'))}">${a.big.slice(0,3).map(x=>x.ic).join('')}</div>`:'',evh=evt.length?`<div class="cd-ev" title="Événement : ${esc(evt.map(x=>x.t).join(', '))}">${evt[0].img?`<i style="${bgStyle(evt[0].img)}"></i>`:''}<span>✦ Événement</span><b>${esc(evt[0].t)}</b></div>`:'';
     if(show('prio')&&a.prio.length){const dn=a.n.prio,tt=a.prio.length;b.push(`<span class="cb" style="--c:#f2cd78" title="Objectifs du jour : ${dn}/${tt}">🎯 ${dn}/${tt}</span>`);}
     if(show('habit')&&a.habit.length&&a.habitAll.length){const hd=a.habit.length,ht=a.habitAll.length,pf=hd===ht;b.push(`<span class="cb ${pf?'cb-gold':''}" style="--c:#43b97f" title="Habitudes : ${hd}/${ht}${pf?' · journée parfaite':''}">${pf?'★':'✅'} ${hd}/${ht}</span>`);}
     /* Sessions : une seule pastille nommée, ou leur nombre s'il y en a plusieurs (le détail est dans l'infobulle) */
@@ -5234,9 +5359,9 @@ function renderCalendar(){
     if(show('sport')&&a.sportDay.length)b.push(`<span class="cb" style="--c:#e58a5c" title="Sport : ${esc(a.sportDay.map(s=>sportKind(s)[1]).join(', '))}">🏋️ ${a.sportDay.length>1?a.sportDay.length+' sports':esc(sportKind(a.sportDay[0])[1])}</span>`);
     if(show('sport'))a.sport.forEach(s=>{const ty=SPORT_TYPES.find(x=>x[0]===s.type)||SPORT_TYPES[6];b.push(`<span class="cb" style="--c:#e58a5c" title="${esc(ty[2])} · ${s.dur} min">${ty[1]} ${s.dur}′</span>`);});
     const dots='';
-    return `<button class="cd ${k===t?'today':''} ${k===calDay?'sel':''} ${fut?'fut':''} ${tier?'rt-'+tier:''} ${tier&&Math.round(a.rate*100)>=100?'perfect':''} ${a.big.length?'has-big':''}" style="--l:${lvl.toFixed(2)}" title="${tier?(Math.round(a.rate*100)>=100?'Journée parfaite : 100 %':`Journée réalisée à ${Math.round(a.rate*100)} %`):''}" onclick="calDay='${k}';renderCalendar();if(innerWidth<=700)setTimeout(()=>$('#calDay').scrollIntoView({behavior:'smooth',block:'start'}),30)"><div class="cd-n">${dt.getDate()}${a.journal||a.evening?'<span title="Journal écrit">✎</span>':''}</div>${big}<div class="cd-b">${b.join('')}</div>${dots?`<div class="cd-h">${dots}</div>`:''}</button>`;};
+    return `<button class="cd ${k===t?'today':''} ${k===calDay?'sel':''} ${fut?'fut':''} ${tier?'rt-'+tier:''} ${tier&&Math.round(a.rate*100)>=100?'perfect':''} ${a.big.length?'has-big':''} ${evt.length?'has-event':''}" style="--l:${lvl.toFixed(2)}" title="${tier?(Math.round(a.rate*100)>=100?'Journée parfaite : 100 %':`Journée réalisée à ${Math.round(a.rate*100)} %`):''}" onclick="calDay='${k}';renderCalendar();if(innerWidth<=700)setTimeout(()=>$('#calDay').scrollIntoView({behavior:'smooth',block:'start'}),30)"><div class="cd-n">${dt.getDate()}${a.journal||a.evening?'<span title="Journal écrit">✎</span>':''}</div>${big}${evh}<div class="cd-b">${b.join('')}</div>${dots?`<div class="cd-h">${dots}</div>`:''}</button>`;};
   $('#calGrid').innerHTML=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<div class="cw">${x}</div>`).join('')+'<div class="cd empty"></div>'.repeat(first)+days.map(cell).join('')
-    +`<div class="cal-leg"><span>Journée réalisée :</span>${CAL_TIERS.map(([c,l])=>`<span><i class="rt-${c}"></i>${l}</span>`).join('')}<span><i class="rt-dg perfect"></i>100 % (journée parfaite)</span><span class="cal-leg-n">selon habitudes, objectifs du jour, temps de session et sport · 🏆 grand accomplissement</span></div>`;
+    +`<div class="cal-leg"><span>Journée réalisée :</span>${CAL_TIERS.map(([c,l])=>`<span><i class="rt-${c}"></i>${l}</span>`).join('')}<span><i class="rt-dg perfect"></i>100 % (journée parfaite)</span><span class="cal-leg-n">selon habitudes, objectifs du jour, temps de session et sport · 🏆 grand accomplissement · <b class="gold">✦ événement</b> (objectif moyen ou long terme, objectif de vie, rêve)</span></div>`;
   renderCalDay();
 }
 function renderCalDay(){
@@ -5244,7 +5369,8 @@ function renderCalDay(){
   const a=dayActivity(calDay),sec=(t,c,body)=>body?`<div class="cdl" style="--c:${c}"><h4>${t}</h4>${body}</div>`:'';
   const li=(txt,ok)=>`<div class="cdi ${ok===false?'no':''}">${ok===undefined?'':ok?'<b>✓</b>':'<b>○</b>'}<span>${txt}</span></div>`;
   const parts=[
-    a.big.length?`<div class="cdl cdl-big"><h4>🏆 Grand accomplissement</h4>${a.big.map(x=>`<div class="cdi"><b>${x.ic}</b><span><b>${esc(x.t)}</b> · <span class="muted">${esc(x.l)}</span></span></div>`).join('')}</div>`:'',
+    a.big.filter(x=>x.ev).length?`<div class="cdl cdl-ev"><div class="cdl-ev-t">✦ Événement ✦</div>${a.big.filter(x=>x.ev).map(x=>`<div class="cdl-ev-i" ${x.go?`role="button" tabindex="0" onclick="${x.go}"`:''}>${x.img?`<i style="${bgStyle(x.img)}"></i>`:`<em>${x.ic}</em>`}<span><b>${esc(x.t)}</b><small>${esc(x.l)}</small></span></div>`).join('')}</div>`:'',
+    a.big.filter(x=>!x.ev).length?`<div class="cdl cdl-big"><h4>🏆 Grand accomplissement</h4>${a.big.filter(x=>!x.ev).map(x=>`<div class="cdi"><b>${x.ic}</b><span><b>${esc(x.t)}</b> · <span class="muted">${esc(x.l)}</span></span></div>`).join('')}</div>`:'',
     sec('🎯 Objectifs du jour','#f2cd78',a.prio.map(p=>li(esc(p.text),!!p.done)).join('')),
     sec('✅ Habitudes'+(a.habitAll.length&&a.habit.length===a.habitAll.length?' · journée parfaite ★':''),'#43b97f',a.habitAll.map(h=>li(`<span class="em">${h.icon}</span> ${esc(h.name)}`,!!h.log[calDay])).join('')),
     sec('🏋️ Sport','#e58a5c',a.sportDay.map(s=>{const sk=sportKind(s);return sk?li(`<span style="color:${sk[2]}">●</span> ${esc(sk[1])}`):'';}).join('')+a.sport.map(s=>{const ty=SPORT_TYPES.find(x=>x[0]===s.type)||SPORT_TYPES[6];return li(`${ty[1]} ${esc(ty[2])} · ${s.dur} min${s.note?` · <span class="muted">${esc(s.note)}</span>`:''}`);}).join('')),
@@ -6138,13 +6264,69 @@ function renderDreams(){
   /* Pas de date : un rêve n'a pas d'échéance. Les rêves réalisés sont rangés à part, plus petits, en dessous */
   const card=d=>{const src=photoSrc(d.cover,1200),pr=dreamProgress(d);
     /* Image entière et propre en haut, texte dans une bande en dessous (rien ne recouvre l'image) */
-    return `<div class="dream ${d.done?'done':''}" onclick="editDream('${d.id}')"><div class="dm">${src?`<div class="dbg" style="${bgStyle(src)}"></div><img src="${src}" alt="" loading="lazy">`:'<div class="noimg"></div>'}${d.done?'<span class="ok">✓ Réalisé</span>':''}</div><div class="dcap"><h3 class="display">${esc(d.title)}</h3>${d.why?`<p>${esc(d.why)}</p>`:''}
+    return `<div class="dream ${d.done?'done':''}" onclick="openDream('${d.id}')"><div class="dm">${src?`<div class="dbg" style="${bgStyle(src)}"></div><img src="${src}" alt="" loading="lazy">`:'<div class="noimg"></div>'}${d.done?'<span class="ok">✓ Réalisé</span>':''}</div><div class="dcap"><h3 class="display">${esc(d.title)}</h3>${d.why?`<p>${esc(d.why)}</p>`:''}
       ${pr&&!d.done?`<div class="dprog"><div class="dp-h"><span>${pr.n} objectif${pr.n>1?'s':''} relié${pr.n>1?'s':''}</span><b>${pr.pct} %</b></div><div class="dp-bar"><i style="width:${pr.pct}%"></i></div>${pr.next?`<div class="dp-next">Prochain pas : ${esc(pr.next)}</div>`:''}</div>`:''}</div></div>`;};
   const todo=S.dreams.filter(d=>!d.done),done=S.dreams.filter(d=>d.done);
   $('#dreams').innerHTML=S.dreams.length?`${todo.length?`<div class="dreams">${todo.map(card).join('')}</div>`:'<div class="sub">Tous tes rêves sont réalisés. Ajoute le suivant.</div>'}
     ${done.length?`<div class="dreams-done"><div class="dd-h"><span>✓</span><h3 class="display">Rêves réalisés</h3><span class="sub">${done.length}</span></div><div class="dreams sm">${done.map(card).join('')}</div></div>`:''}`
     :`<div class="card empty">Une Porsche, un voyage au Japon, une maison face à la mer, une admission au MIT… Ajoute ce qui te fait vraiment envie, avec une image.<br><button class="btn primary" onclick="editDream()">Ajouter mon premier rêve</button></div>`;
 }
+/* ================= Page d'un rêve (2026-12-07) : grande image, le chemin, le prix, et une fin à vivre (maintenir le bouton pour le réaliser) ================= */
+var curDream=null;
+function openDream(id){curDream=id;go('dream');}
+function renderDreamPage(){
+  const d=S.dreams.find(x=>x.id===curDream),box=$('#dreamPage');if(!d){go('motivation');return;}
+  const src=d.cover?photoSrc(d.cover,2000):'',pr=dreamProgress(d),gs=(d.goals||[]).map(id=>S.goals.find(g=>g.id===id)).filter(Boolean);
+  const price=+d.price||0,have=price?(finStats().cur||0):0,ratio=price?Math.min(1,have/price):0,pct=pr?pr.pct:null,others=S.dreams.filter(x=>x!==d);
+  const ok=x=>/^\d{4}-\d\d-\d\d$/.test(x||'');
+  const stars=Array.from({length:46},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;--t:${(2+Math.random()*4).toFixed(1)}s;--d:${(-Math.random()*6).toFixed(1)}s;--s:${(1+Math.random()*2).toFixed(1)}px"></i>`).join('');
+  const goalRow=g=>{const p=g.progress||0;return `<button class="drp-g ${p>=100?'ok':''}" onclick="openGoal('${g.id}')"><span class="drp-gi" style="${bgStyle(photoSrc(goalImgNow(g),300))}"></span><span class="drp-gm"><b>${esc(g.title)}</b><small>${esc(hzLabel(g.horizon))} · ${p>=100?'atteint ✓':p+' %'}</small><span class="drp-gb"><i style="width:${p}%"></i></span></span><span class="drp-ga">›</span></button>`;};
+  box.innerHTML=`<header class="drp-hero ${d.done?'done':''}">
+      <div class="drp-bg" style="${src?bgStyle(src):''}"></div>${src?'':'<div class="drp-nobg"></div>'}<div class="drp-veil"></div><div class="drp-stars">${stars}</div>
+      <div class="drp-top"><button class="btn ghost" onclick="go('motivation')">← Mes rêves</button><span style="flex:1"></span><button class="btn ghost" onclick="editDream('${d.id}')">⚙ Modifier</button></div>
+      <div class="drp-in">
+        <div class="drp-eye">${d.done?`💫 Rêve réalisé${ok(d.doneAt)?' le '+esc(fmtDate(d.doneAt,{day:'numeric',month:'long',year:'numeric'})):''}`:'✦ Ce qui me fait rêver'}</div>
+        <h1 class="drp-title display">${esc(d.title)}</h1>
+        ${d.why?`<p class="drp-why">« ${esc(d.why)} »</p>`:`<button class="drp-addwhy" onclick="editDream('${d.id}')">+ Écris pourquoi ce rêve compte pour toi</button>`}
+        <div class="drp-chips">${d.done?'<span class="gold">✓ Vécu</span>':''}${pct!==null&&!d.done?`<span><b>${pct} %</b> du chemin</span>`:''}${price?`<span>≈ <b>${esc(eur(price))}</b></span>`:''}${gs.length?`<span>${gs.length} objectif${gs.length>1?'s':''} pour y aller</span>`:''}</div>
+      </div>
+      ${d.done?'<div class="drp-seal" aria-hidden="true"><span>Réalisé</span></div>':''}
+      <button class="drp-down" onclick="document.querySelector('.drp-body').scrollIntoView({behavior:'smooth'})" title="Descendre">⌄</button>
+    </header>
+    <div class="drp-body">
+      <div class="drp-grid">
+        <section class="drp-card drp-path"><div class="drp-h"><span>01</span><h2 class="display">Le chemin</h2></div>
+          ${gs.length?`<div class="drp-pathin"><div class="drp-ring">${ringSVG(d.done?100:pct||0,170,13,d.done?'vécu':'du chemin')}</div>
+            <div class="drp-next">${pr&&pr.next&&!d.done?`<small>Prochain pas</small><b>${esc(pr.next)}</b>`:d.done?'<small>Le chemin</small><b>Parcouru jusqu’au bout.</b>':'<small>Tes objectifs</small><b>Tous atteints. Il ne reste plus qu’à le vivre.</b>'}</div></div>
+            <div class="drp-gl">${gs.map(goalRow).join('')}</div>`
+          :`<p class="drp-empty">Un rêve sans chemin reste un souhait. Relie-le aux objectifs qui t’en rapprochent : tu verras ta progression et ton prochain pas ici.</p><button class="btn primary" onclick="editDream('${d.id}')">Relier des objectifs</button>`}
+        </section>
+        <section class="drp-card drp-price"><div class="drp-h"><span>02</span><h2 class="display">Le prix</h2></div>
+          ${price?`<div class="drp-big display">${esc(eur(price))}</div><div class="drp-pbar"><i style="width:${(ratio*100).toFixed(1)}%"></i></div>
+            <p class="drp-pt">${d.done?'Il est à toi.':ratio>=1?`<b class="gold">C'est à ta portée.</b> Ton patrimoine (${esc(eur(have))}) le couvre.`:`Ton patrimoine en couvre <b>${Math.round(ratio*100)} %</b>. Il te manque <b>${esc(eur(price-have))}</b>.`}</p>`
+          :`<p class="drp-empty">Certains rêves n'ont pas de prix. S'il en a un, ajoute-le : tu sauras où tu en es, et il apparaîtra dans « Ce que tu peux t'offrir ».</p><button class="btn" onclick="editDream('${d.id}')">Ajouter un prix</button>`}
+        </section>
+      </div>
+      <section class="drp-finale ${d.done?'done':''}">
+        <div class="drp-fbg" style="${src?bgStyle(src):''}"></div>
+        ${d.done?`<div class="drp-fin"><div class="drp-medal">💫</div><div class="drp-eye">Le jour où tu l'as vécu</div><h2 class="display">${ok(d.doneAt)?esc(fmtDate(d.doneAt,{weekday:'long',day:'numeric',month:'long',year:'numeric'})):'Réalisé'}</h2>
+            <p>Un rêve de moins sur la liste, un souvenir de plus dans ta vie.</p><div class="drp-fa"><button class="btn primary" onclick="celebrateDream('${d.id}')">✦ Revivre ce moment</button><button class="btn" onclick="openLifeTimeline()">⟿ Voir ma frise</button><button class="btn ghost sm" onclick="undoDream('${d.id}')">Remettre en route</button></div></div>`
+        :`<div class="drp-fin"><div class="drp-eye">03 · Le jour J</div><h2 class="display">Le jour où tu le vivras</h2><p>Quand ce rêve sera devenu réalité, maintiens le bouton. Ce sera un événement, gravé dans ta frise et ton calendrier.</p>
+            <button class="drp-hold" id="drpHold" title="Maintiens le bouton (ou Entrée)"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="pg" cx="60" cy="60" r="54"/></svg><span class="hi">💫</span><span class="ht">Maintiens<br>pour le réaliser</span></button></div>`}
+      </section>
+      ${others.length?`<div class="drp-more"><div class="drp-h"><span>✦</span><h2 class="display">Tes autres rêves</h2></div><div class="drp-row">${others.map(x=>{const q=dreamProgress(x);return `<button class="drp-mini ${x.done?'done':''}" onclick="openDream('${x.id}')"><span class="mi" style="${x.cover?bgStyle(photoSrc(x.cover,600)):''}"></span><b>${esc(x.title)}</b><small>${x.done?'✓ Réalisé':q?q.pct+' % du chemin':'En route'}</small></button>`;}).join('')}</div></div>`:''}
+    </div>`;
+  /* Bouton à maintenir : l'anneau se remplit en 1,4 s, un relâchement trop tôt l'annule ; Entrée le valide directement */
+  const hb=$('#drpHold');if(hb){let t0=0,raf=0;const DUR=1400,pg=hb.querySelector('.pg');
+    const stop=()=>{cancelAnimationFrame(raf);t0=0;hb.classList.remove('on');pg.style.strokeDashoffset='';};
+    const step=now=>{const p=Math.min(1,(now-t0)/DUR);pg.style.strokeDashoffset=(339.3*(1-p)).toFixed(1);if(p>=1){stop();hb.classList.add('done');markDreamDone(d.id);return;}raf=requestAnimationFrame(step);};
+    hb.addEventListener('pointerdown',e=>{e.preventDefault();try{hb.setPointerCapture(e.pointerId);}catch(_){}hb.classList.add('on');t0=performance.now();raf=requestAnimationFrame(step);});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>hb.addEventListener(ev,()=>{if(t0)stop();}));
+    hb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();markDreamDone(d.id);}});}
+}
+function markDreamDone(id){const d=S.dreams.find(x=>x.id===id);if(!d||d.done)return;d.done=true;d.doneAt=dk();xpPop(XP_RULES.dream,'Rêve réalisé');save();bgShown=null;
+  const fx=document.querySelector('.drp-finale');if(fx)fx.classList.add('burst');setTimeout(()=>{if(cur==='dream')renderDreamPage();celebrateDream(id);},650);}
+function undoDream(id){const d=S.dreams.find(x=>x.id===id);if(!d||!confirm(`Remettre « ${d.title} » en route ? Il ne comptera plus comme réalisé.`))return;d.done=false;d.doneAt='';save();renderDreamPage();}
 /* Rêve relié à des objectifs : progression = moyenne de leurs %, prochain pas = la 1re étape non faite du 1er objectif pas encore atteint */
 function dreamProgress(d){
   const gs=(d.goals||[]).map(id=>S.goals.find(g=>g.id===id)).filter(Boolean);if(!gs.length)return null;
@@ -6165,9 +6347,9 @@ function editDream(id){
     onSave:v=>{if(!v.title)return false;const done=v.done==='1',was=!!d.done;
       const o={title:v.title,cover:v.cover,why:v.why,price:numIn(v.price)||'',done,doneAt:done?(d.doneAt||dk()):'',goals:Array.isArray(v.goals)?v.goals:(d.goals||[])};
       if(id)Object.assign(d,o);else S.dreams.push({id:uid(),...o});
-      if(done&&!was){xpPop(XP_RULES.dream,'Rêve réalisé');toast('Un rêve devenu réalité. Bravo.');}
-      save();renderDreams();bgShown=null;},
-    onDelete:id?()=>{S.dreams=S.dreams.filter(x=>x.id!==id);save();renderDreams();}:null});
+      if(done&&!was){xpPop(XP_RULES.dream,'Rêve réalisé');}
+      save();if(cur==='dream')renderDreamPage();else renderDreams();bgShown=null;const nd=id?d:S.dreams[S.dreams.length-1];if(done&&!was)setTimeout(()=>celebrateDream(nd.id),300);},
+    onDelete:id?()=>{S.dreams=S.dreams.filter(x=>x.id!==id);save();if(cur==='dream')go('motivation');else renderDreams();}:null});
 }
 function whyCount(k){const e=document.querySelector(`#v-motivation [data-n="${k}"]`);if(!e)return;const n=plainText(S[k]||'').trim().split(/\s+/).filter(Boolean).length;e.textContent=n?`${n} mot${n>1?'s':''}`:'';}
 function renderWhy(){document.querySelectorAll('#v-motivation .wcard .rte').forEach(t=>{if(document.activeElement!==t)t.innerHTML=richHtml(S[t.dataset.k]||'');whyCount(t.dataset.k);});renderLetters();renderLifeGoals();}
@@ -6192,7 +6374,7 @@ function fmtLgDate(d){try{return 'le '+new Date(d+'T12:00').toLocaleDateString('
 function addLifeGoals(txt){const ls=String(txt||'').split(/\r?\n/).map(s=>s.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);if(!ls.length)return false;ls.forEach(l=>S.lifeGoals.push({id:uid(),t:l.slice(0,160),done:false,doneAt:'',at:Date.now()}));save();return true;}
 function editLifeGoal(id,v){const g=S.lifeGoals.find(x=>x.id===id);if(!g)return;v=v.trim();if(!v){delLifeGoal(id);return;}g.t=v.slice(0,160);save();}
 function toggleLifeGoal(id){const g=S.lifeGoals.find(x=>x.id===id);if(!g)return;g.done=!g.done;g.doneAt=g.done?dk():'';save();
-  if(g.done){const r=document.querySelector(`.lg-row[data-id="${id}"]`);if(r){r.classList.add('out');r.querySelector('.check').textContent='✓';setTimeout(renderLifeGoals,380);toast('Objectif de vie réalisé. Bravo !');return;}}renderLifeGoals();}
+  if(g.done){const r=document.querySelector(`.lg-row[data-id="${id}"]`);if(r){r.classList.add('out');r.querySelector('.check').textContent='✓';setTimeout(renderLifeGoals,380);setTimeout(()=>celebrateLife(id),420);return;}celebrateLife(id);}renderLifeGoals();}
 function delLifeGoal(id){const g=S.lifeGoals.find(x=>x.id===id);if(!g||!confirm(`Supprimer « ${g.t} » ?`))return;S.lifeGoals=S.lifeGoals.filter(x=>x.id!==id);save();renderLifeGoals();}
 
 /* ================= Ma collection ================= */
@@ -7032,39 +7214,62 @@ function openYearRecap(y){
 }
 /* ----- 3. Célébration d'un objectif atteint (déclenchée quand un objectif passe à 100 %) ----- */
 function queueCelebration(id){clearTimeout(window._celebT);window._celebT=setTimeout(()=>celebrateGoal(id),500);}
+/* Un objectif est « important » à partir du moyen terme : l'atteindre devient un ÉVÉNEMENT (célébration plus grande, mis en valeur dans la frise et le calendrier).
+   Les objectifs de vie et les rêves réalisés sont toujours des événements. */
+const isBigGoal=g=>!!g&&(g.horizon==='long'||g.horizon==='moyen');
 function celebrateGoal(id){
-  const g=S.goals.find(x=>x.id===id);if(!g)return;document.querySelectorAll('.cb-ov').forEach(x=>x.remove());
+  const g=S.goals.find(x=>x.id===id);if(!g)return;
   const days=goalDays(g),dayKeys=Object.keys(days).filter(k=>days[k]>=60).sort(),stepDates=(g.steps||[]).map(s=>s.doneAt).filter(Boolean).sort();
   const first=[dayKeys[0],stepDates[0],g.created].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d||'')).sort()[0],end=/^\d{4}-/.test(g.doneAt||'')?g.doneAt:dk();
   const span=first?Math.max(1,Math.round((parse(end)-parse(first))/864e5)+1):0,work=goalWorkSec(g),nSteps=(g.steps||[]).filter(s=>s.done).length;
-  const img=photoSrc(goalImgNow(g),1800),reward=plainFirst(g.reward,220),why=plainFirst(g.why,220),hz=((H.find(h=>h[0]===g.horizon)||[])[1]||'').toLowerCase();
-  const st=(v,l,f,d)=>`<div class="cb-st" style="--d:${d}s"><b data-count="${v}" ${f?`data-fmt="${f}"`:''}>0</b><span>${l}</span></div>`;
-  const ov=document.createElement('div');ov.className='cb-ov';ov.tabIndex=-1;
-  ov.innerHTML=`<div class="cb-bg" style="${img?bgStyle(img):''}"></div><div class="cb-shade"></div><canvas class="cb-fx"></canvas>
+  const hz=((H.find(h=>h[0]===g.horizon)||[])[1]||'').toLowerCase(),big=isBigGoal(g),kids=S.goals.filter(x=>x.parent===g.id&&(x.progress||0)>=100).length;
+  const stats=[span?[span,`jour${span>1?'s':''} de route`]:null,work>=60?[work,'de travail','dur']:null,dayKeys.length?[dayKeys.length,`jour${dayKeys.length>1?'s':''} travaillé${dayKeys.length>1?'s':''}`]:null,
+    nSteps?[nSteps,`étape${nSteps>1?'s':''} franchie${nSteps>1?'s':''}`]:null,big&&kids?[kids,`sous-objectif${kids>1?'s':''} atteint${kids>1?'s':''}`]:null].filter(Boolean);
+  celebrateFx({grand:big,medal:g.horizon==='long'?'👑':'🏆',eyebrow:`Objectif ${hz} atteint`,title:g.title,img:photoSrc(goalImgNow(g),1800),stats,
+    why:plainFirst(g.why,220),reward:plainFirst(g.reward,220),date:end,see:['Voir l\'objectif',()=>openGoal(g.id)]});
+}
+function celebrateLife(id){
+  const g=(S.lifeGoals||[]).find(x=>x.id===id);if(!g)return;const n=S.lifeGoals.filter(x=>x.done).length;
+  celebrateFx({grand:true,medal:'🌟',eyebrow:'Objectif de vie réalisé',title:g.t,img:((typeof nmImages==='function'&&nmImages()[0])||{}).src||'',
+    stats:[[n,`objectif${n>1?'s':''} de vie réalisé${n>1?'s':''}`],[S.lifeGoals.length-n,`encore à vivre`]],date:g.doneAt||dk(),see:['Voir ma frise',()=>openLifeTimeline()]});
+}
+function celebrateDream(id){
+  const d=S.dreams.find(x=>x.id===id);if(!d)return;const pr=dreamProgress(d),n=S.dreams.filter(x=>x.done).length;
+  celebrateFx({grand:true,medal:'💫',eyebrow:'Un rêve devenu réalité',title:d.title,img:d.cover?photoSrc(d.cover,1800):'',
+    stats:[[n,`rêve${n>1?'s':''} réalisé${n>1?'s':''}`],pr?[pr.n,`objectif${pr.n>1?'s':''} pour y arriver`]:null].filter(Boolean),why:plainFirst(d.why,220),date:d.doneAt||dk(),see:['Voir mon rêve',()=>openDream(d.id)]});
+}
+/* Écran de célébration commun. grand = ÉVÉNEMENT : ruban doré, lumière, feu d'artifice plus long et plus dense, pluie de paillettes */
+function celebrateFx(o){
+  document.querySelectorAll('.cb-ov').forEach(x=>x.remove());
+  const st=(s,i)=>`<div class="cb-st" style="--d:${(.9+i*.15).toFixed(2)}s"><b data-count="${s[0]}" ${s[2]?`data-fmt="${s[2]}"`:''}>0</b><span>${s[1]}</span></div>`;
+  const ov=document.createElement('div');ov.className='cb-ov'+(o.grand?' cb-grand':'');ov.tabIndex=-1;
+  ov.innerHTML=`<div class="cb-bg" style="${o.img?bgStyle(o.img):''}"></div><div class="cb-shade"></div>${o.grand?'<div class="cb-rays"></div>':''}<canvas class="cb-fx"></canvas>
     ${fxSndBtn()}<button class="nm-x" data-a="x" title="Fermer (Échap)">✕</button>
-    <div class="cb-in"><div class="cb-medal">🏆</div><div class="nm-eyebrow cb-r" style="--d:.5s">Objectif ${esc(hz)} atteint</div><h1 class="nm-h cb-title cb-r" style="--d:.65s">${esc(g.title)}</h1>
-      <div class="cb-stats">${span?st(span,`jour${span>1?'s':''} de route`,'','.9'):''}${work>=60?st(work,'de travail','dur','1.05'):''}${dayKeys.length?st(dayKeys.length,`jour${dayKeys.length>1?'s':''} travaillé${dayKeys.length>1?'s':''}`,'','1.2'):''}${nSteps?st(nSteps,`étape${nSteps>1?'s':''} franchie${nSteps>1?'s':''}`,'','1.35'):''}</div>
-      ${why?`<p class="cb-why cb-r" style="--d:1.5s">« ${esc(why)} »</p>`:''}
-      ${reward?`<div class="cb-reward cb-r" style="--d:1.7s"><span>🎁 Ta récompense, tu l'as méritée</span><b>${esc(reward)}</b></div>`:''}
-      <div class="nm-btns cb-r" style="--d:1.9s"><button class="nm-btn gold" data-a="see">Voir l'objectif</button><button class="nm-btn" data-a="x">Continuer</button></div></div>`;
+    <div class="cb-in">${o.grand?`<div class="cb-event cb-r" style="--d:.15s"><span>✦ Événement ✦</span></div>`:''}<div class="cb-medal">${o.medal||'🏆'}</div><div class="nm-eyebrow cb-r" style="--d:.5s">${esc(o.eyebrow)}</div><h1 class="nm-h cb-title cb-r" style="--d:.65s">${esc(o.title)}</h1>
+      ${o.grand?`<div class="cb-date cb-r" style="--d:.8s">${esc(fmtDate(o.date||dk(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()))} · un jour à retenir</div>`:''}
+      <div class="cb-stats">${(o.stats||[]).map(st).join('')}</div>
+      ${o.why?`<p class="cb-why cb-r" style="--d:1.5s">« ${esc(o.why)} »</p>`:''}
+      ${o.reward?`<div class="cb-reward cb-r" style="--d:1.7s"><span>🎁 Ta récompense, tu l'as méritée</span><b>${esc(o.reward)}</b></div>`:''}
+      ${o.grand?`<p class="cb-mark cb-r" style="--d:1.8s">Ce moment est gravé dans ta frise et ton calendrier.</p>`:''}
+      <div class="nm-btns cb-r" style="--d:1.9s">${o.see?`<button class="nm-btn gold" data-a="see">${esc(o.see[0])}</button>`:''}<button class="nm-btn" data-a="x">Continuer</button></div></div>`;
   const hov=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
   document.body.appendChild(ov);setTimeout(()=>ov.classList.add('on'),20);ov.focus();
-  const mus=fxMusicCtl(ov);setTimeout(()=>mus.chime(),600);setTimeout(()=>fxCount(ov),900);
-  /* Feu d'artifice doré : des gerbes de particules avec gravité */
+  const mus=fxMusicCtl(ov);setTimeout(()=>mus.chime(),600);if(o.grand)setTimeout(()=>mus.chime(),1500);setTimeout(()=>fxCount(ov),900);
+  /* Feu d'artifice doré : des gerbes de particules avec gravité ; un événement en tire deux fois plus longtemps, avec une pluie de paillettes */
   const cv=ov.querySelector('.cb-fx'),cx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let parts=[],alive=true,t0=performance.now(),lastB=0;
   const size=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;};size();addEventListener('resize',size);
-  const COLS=['#f2cd78','#fff1c6','#ffd36e','#ffffff','#f5a623','#8fb2ff','#e58ae0'];
-  const burst=()=>{const x=(.15+Math.random()*.7)*cv.width,y=(.12+Math.random()*.38)*cv.height,c=COLS[Math.floor(Math.random()*COLS.length)],n=46+Math.floor(Math.random()*30);
-    for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=(1.6+Math.random()*2.6)*dpr;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c,r:(1.2+Math.random()*1.6)*dpr});}};
-  const loop=now=>{if(!alive)return;const el=now-t0;if(el<7000&&now-lastB>(el<2500?380:900)){burst();lastB=now;}
+  const COLS=['#f2cd78','#fff1c6','#ffd36e','#ffffff','#f5a623','#8fb2ff','#e58ae0'],DUR=o.grand?14000:7000;
+  const burst=()=>{const x=(.12+Math.random()*.76)*cv.width,y=(.1+Math.random()*.4)*cv.height,c=COLS[Math.floor(Math.random()*COLS.length)],n=(o.grand?70:46)+Math.floor(Math.random()*30);
+    for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=(1.6+Math.random()*(o.grand?3.4:2.6))*dpr;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c,r:(1.2+Math.random()*1.6)*dpr});}};
+  const rain=()=>{for(let i=0;i<3;i++)parts.push({x:Math.random()*cv.width,y:-10,vx:(Math.random()-.5)*.6*dpr,vy:(.6+Math.random()*1.2)*dpr,l:1.6,c:Math.random()<.7?'#f2cd78':'#fff1c6',r:(1+Math.random()*1.4)*dpr,s:1});};
+  const loop=now=>{if(!alive)return;const el=now-t0;if(el<DUR&&now-lastB>(el<2500?(o.grand?260:380):(o.grand?620:900))){burst();lastB=now;}if(o.grand&&el<DUR+4000)rain();
     cx.globalCompositeOperation='destination-out';cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(0,0,cv.width,cv.height);cx.globalCompositeOperation='lighter';
-    parts=parts.filter(p=>p.l>0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.035*dpr;p.vx*=.985;p.vy*=.985;p.l-=.011;cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();});
+    parts=parts.filter(p=>p.l>0&&p.y<cv.height+20);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.s){p.l-=.004;p.x+=Math.sin((now+p.y)/300)*.4*dpr;}else{p.vy+=.035*dpr;p.vx*=.985;p.vy*=.985;p.l-=.011;}cx.globalAlpha=Math.max(0,Math.min(1,p.l));cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();});
     cx.globalAlpha=1;requestAnimationFrame(loop);};requestAnimationFrame(loop);
   const close=()=>{if(!alive)return;alive=false;mus.close();removeEventListener('resize',size);removeEventListener('keydown',key,true);document.documentElement.style.overflow=hov;ov.classList.add('out');setTimeout(()=>ov.remove(),450);};
   const key=e=>{if(e.key==='Escape'){e.stopPropagation();close();}};addEventListener('keydown',key,true);
-  ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='x')close();else if(a==='snd')mus.toggle();else if(a==='see'){close();openGoal(g.id);}});
+  ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='x')close();else if(a==='snd')mus.toggle();else if(a==='see'){close();o.see[1]();}});
 }
-
 /* ----- 4. Mode concentration : plein écran pendant une session de travail ----- */
 function openFocus(){
   if(!S.chrono){toast('Lance d\'abord une session de travail.');return;}
@@ -7128,9 +7333,9 @@ function openLetterFx(l,done){
 function lifeEvents(){
   const ev=[],ok=d=>/^\d{4}-\d\d-\d\d$/.test(d||'');
   S.wins.forEach(w=>{if(ok(w.date))ev.push({d:w.date,ic:w.small?'✦':'⭐',t:w.text,k:'win',l:w.small?'Petite victoire':'Accomplissement'});});
-  S.goals.forEach(g=>{if(g.progress>=100&&ok(g.doneAt))ev.push({d:g.doneAt,ic:'🏆',t:g.title,k:'goal',l:'Objectif atteint',gid:g.id,img:photoSrc(goalImgNow(g),700)});});
-  (S.lifeGoals||[]).forEach(g=>{if(g.done&&ok(g.doneAt))ev.push({d:g.doneAt,ic:'🌟',t:g.t,k:'goal',l:'Objectif de vie réalisé'});});
-  S.dreams.forEach(d=>{if(d.done&&ok(d.doneAt))ev.push({d:d.doneAt,ic:'💫',t:d.title,k:'goal',l:'Rêve réalisé',img:d.cover?photoSrc(d.cover,700):''});});
+  S.goals.forEach(g=>{if(g.progress>=100&&ok(g.doneAt))ev.push({d:g.doneAt,ic:g.horizon==='long'?'👑':'🏆',t:g.title,k:'goal',l:'Objectif '+(hzLabel(g.horizon)||'').toLowerCase()+' atteint',gid:g.id,img:photoSrc(goalImgNow(g),700),ev:isBigGoal(g)});});
+  (S.lifeGoals||[]).forEach(g=>{if(g.done&&ok(g.doneAt))ev.push({d:g.doneAt,ic:'🌟',t:g.t,k:'goal',l:'Objectif de vie réalisé',ev:true});});
+  S.dreams.forEach(d=>{if(d.done&&ok(d.doneAt))ev.push({d:d.doneAt,ic:'💫',t:d.title,k:'goal',l:'Rêve réalisé',img:d.cover?photoSrc(d.cover,700):'',ev:true,did:d.id});});
   S.skills.forEach(s=>{const st=s.stages||[];if(st.length&&st.every(x=>x.done&&ok(x.doneAt)))ev.push({d:st.reduce((m,x)=>x.doneAt>m?x.doneAt:m,''),ic:'🎓',t:s.name,k:'learn',l:'Apprentissage terminé',img:s.cover?photoSrc(s.cover,700):''});});
   /* Collection : l'année écrite dans la fiche (année de lecture, de la visite...) prime sur le jour où tu l'as ajoutée.
      Si cette année correspond au jour où tu l'as cochée, on garde ce jour précis ; sinon seule l'année est connue (placée en milieu d'année). */
@@ -7204,7 +7409,7 @@ function openLifeTimeline(){
     return ms.length?`<div class="${big?'tl-img':'tlf-m'} tl-mos n${ms.length}">${ms.join('')}</div>`:media(e,big);};
   /* Petit badge en coin : avion pour un voyage, nombre d'éléments pour une pile */
   const badge=e=>e.grp?`<span class="tl-bdg">×${e.grp.length}</span>`:e.k==='trip'?`<span class="tl-bdg tl-bdg-trip" title="Voyage">✈️</span>`:'';
-  const act=e=>e.grp?`data-a="grp" data-g="${esc(e.gk)}"`:e.gk?`data-a="ungrp" data-g="${esc(e.gk)}"`:e.gid?`data-a="goal" data-id="${esc(e.gid)}"`:'';
+  const act=e=>e.grp?`data-a="grp" data-g="${esc(e.gk)}"`:e.gk?`data-a="ungrp" data-g="${esc(e.gk)}"`:e.gid?`data-a="goal" data-id="${esc(e.gid)}"`:e.did?`data-a="dream" data-id="${esc(e.did)}"`:'';
   const tipOf=e=>e.grp?`${e.t} : ${e.tip}. Clique pour les voir une par une.`:e.gk?`${e.t} · ${e.l}. Clique pour regrouper.`:`${e.t} · ${e.l}`;
   const dateOf=e=>e.yo?`en ${e.d.slice(0,4)}`:e.mo?fmtDate(e.d,{month:'long'}):fmtDate(e.d,{day:'numeric',month:'short'});
   /* Vue 100 % : grandes cartes alternées au-dessus et en dessous */
@@ -7215,7 +7420,7 @@ function openLifeTimeline(){
       if(e.star){const db=e.star==='dash';
         html+=`<div class="tl-ev tl-star ${db?'tl-star-dash':''} ${side}"><div class="tl-card">${media(e,true)}
         <div class="tl-tx"><b>${esc(e.t)}</b><small>${esc(e.l)}</small><small class="tl-star-d">${esc(fmtDate(e.d))}${db?'':' · the-analytics.fr'}</small><button class="tl-edit" data-a="birth" data-k="${db?'dash':'analytics'}" title="Changer la date">✎ date</button></div></div><i class="tl-dot"></i><span class="tl-date">${esc(date)}</span></div>`;return;}
-      html+=`<div class="tl-ev ${side} k-${e.k} imp${imp(e)} ${e.grp?'tl-grp':''}" style="--kc:${tlColor(e.k)}" ${act(e)} title="${esc(tipOf(e))}"><div class="tl-card">${mediaOf(e,true)}${badge(e)}<div class="tl-tx"><b>${esc(e.t)}</b><small>${esc(e.l)}</small></div></div><i class="tl-dot"></i><span class="tl-date">${esc(date)}</span></div>`;});
+      html+=`<div class="tl-ev ${side} k-${e.k} imp${imp(e)} ${e.grp?'tl-grp':''} ${e.ev?'tl-event':''}" style="--kc:${e.ev?'#f2cd78':tlColor(e.k)}" ${act(e)} title="${esc(tipOf(e))}"><div class="tl-card">${e.ev?'<span class="tl-evr">✦ Événement</span>':''}${mediaOf(e,true)}${badge(e)}<div class="tl-tx"><b>${esc(e.t)}</b><small>${esc(e.l)}</small></div></div><i class="tl-dot"></i><span class="tl-date">${esc(date)}</span></div>`;});
     html+=`<div class="tl-now"><i></i><b>Aujourd'hui</b><span>La suite s'écrit maintenant.</span></div>`;
     tr.innerHTML=`<div class="tl-rail"><div class="tl-arrow"><div class="tl-shaft"></div></div>${html}</div>`;
     io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');}),{root:tr,threshold:.1});
@@ -7227,14 +7432,14 @@ function openLifeTimeline(){
     const STEP=Math.max(20,Math.round((CW+12)/lanes.length));let x=70,lastY='',html='';const years=[];
     ev.forEach(e=>{const y=e.d.slice(0,4);
       if(y!==lastY){if(lastY)x+=24;lastY=y;years.push(y);html+=`<div class="tlf-year" data-y="${y}" style="left:${x}px"><b>${y}</b></div>`;x+=124;}
-      const im=imp(e),W=im===3?Math.round(CW*1.22):im===1?Math.round(CW*.88):CW,Hc=im===1?Math.round(CH*.9):CH;
+      const im=imp(e),W=e.ev?Math.round(CW*1.45):im===3?Math.round(CW*1.22):im===1?Math.round(CW*.88):CW,Hc=im===1?Math.round(CH*.9):CH;
       const mine=lanes.filter(l=>l.s===(e.k==='col'?'dn':'up'));
       let ln=mine.find(l=>l.end<=x-W/2-8);if(!ln){ln=mine.reduce((a,b)=>a.end<=b.end?a:b);x=ln.end+W/2+8;}ln.end=x+W/2;
       /* Une carte moins importante est un peu plus petite, collée côté flèche */
-      const top=ln.s==='up'?mid-AR-8-ln.k*(CH+GAP)-Hc:mid+AR+8+ln.k*(CH+GAP),c=e.star?(e.star==='dash'?'#8fb2ff':'#f2cd78'):tlColor(e.k);
+      const top=ln.s==='up'?mid-AR-8-ln.k*(CH+GAP)-Hc:mid+AR+8+ln.k*(CH+GAP),c=e.star?(e.star==='dash'?'#8fb2ff':'#f2cd78'):e.ev?'#f2cd78':tlColor(e.k);
       const lt=ln.s==='up'?top+Hc:mid,lh=ln.s==='up'?mid-(top+Hc):top-mid;
-      html+=`<i class="tlf-link" style="left:${x-1}px;top:${lt}px;height:${lh}px;--kc:${c}"></i><i class="tlf-dot ${e.star||im===3?'big':''}" style="left:${x}px;--kc:${c}"></i>
-        <div class="tlf-card ${e.star?'star':''} imp${im} ${e.grp?'grp':''}" style="left:${x-W/2}px;top:${top}px;width:${W}px;height:${Hc}px;--kc:${c}" ${act(e)} title="${esc(tipOf(e))}">${mediaOf(e,false)}${badge(e)}<div class="tlf-tx"><b>${esc(e.t)}</b><small>${esc(dateOf(e))}</small></div>${e.star?`<button class="tl-edit" data-a="birth" data-k="${e.star==='dash'?'dash':'analytics'}" title="Changer la date">✎</button>`:''}</div>`;
+      html+=`<i class="tlf-link" style="left:${x-1}px;top:${lt}px;height:${lh}px;--kc:${c}"></i><i class="tlf-dot ${e.star||im===3?'big':''} ${e.ev?'ev':''}" style="left:${x}px;--kc:${c}"></i>
+        <div class="tlf-card ${e.star?'star':''} imp${im} ${e.grp?'grp':''} ${e.ev?'ev':''}" style="left:${x-W/2}px;top:${top}px;width:${W}px;height:${Hc}px;--kc:${c}" ${act(e)} title="${esc(tipOf(e))}">${mediaOf(e,false)}${badge(e)}<div class="tlf-tx"><b>${esc(e.t)}</b><small>${esc(dateOf(e))}</small></div>${e.star?`<button class="tl-edit" data-a="birth" data-k="${e.star==='dash'?'dash':'analytics'}" title="Changer la date">✎</button>`:''}</div>`;
       x+=STEP;});
     x=Math.max(x,...lanes.map(l=>l.end))+50;
     html+=`<div class="tlf-now" style="left:${x}px"><i></i><b>Aujourd'hui</b></div>`;
@@ -7272,6 +7477,7 @@ function openLifeTimeline(){
     else if(a==='y'){const m=tr.querySelector(`[data-y="${b.dataset.y}"]`);if(m)glide(tr.scrollLeft+m.getBoundingClientRect().left-tr.getBoundingClientRect().left-60);}
     else if(a==='now')glide(tr.scrollWidth);
     else if(a==='goal'){close();openGoal(b.dataset.id);}
+    else if(a==='dream'){close();openDream(b.dataset.id);}
     else if(a==='grp'){openG.add(b.dataset.g);paint(true);}else if(a==='ungrp'){openG.delete(b.dataset.g);paint(true);}
     else if(a==='birth'){const db=b.dataset.k==='dash',sk=db?'dashBirth':'analyticsBirth';
       modal({title:db?'Date de création de mon Dashboard':'Date de création de The Analytics',fields:[{key:'d',label:'Le jour où tout a commencé',type:'date',value:S.settings[sk]||(db?DASH_BIRTH:ANALYTICS_BIRTH)}],
