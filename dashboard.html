@@ -274,6 +274,14 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .gdone-chev{margin-left:auto;color:var(--muted);font-size:20px;transition:transform .25s var(--ease)}
 .gdone[open] .gdone-chev{transform:rotate(90deg)}
 .gdone>.vb-grid{padding:4px 18px 18px}
+/* Ordre d'importance : échelle en bas de la page Objectifs (2026-12-07) */
+.imp-lad{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:38px 0 10px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);backdrop-filter:blur(18px)}
+.imp-lad-t{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);width:100%}
+.imp-step{display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) calc(var(--w)*18%),transparent);color:var(--text);font:inherit;font-size:calc(11px + var(--w)*3px);opacity:calc(.45 + var(--w)*.55);cursor:pointer;transition:transform .15s,border-color .15s,opacity .15s}
+.imp-step:hover{transform:translateY(-1px);border-color:var(--c);opacity:1}
+.imp-step b{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;font-size:12px;background:var(--c);color:#111}
+.imp-ar{font-style:normal;color:var(--muted);opacity:.6}
+@media (max-width:640px){.imp-ar{display:none}.imp-step{font-size:13px}}
 .vb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .vb-grid.big{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
 .vcard{position:relative;height:230px;border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid var(--line);transition:transform .35s var(--ease),box-shadow .35s}
@@ -2923,6 +2931,7 @@ body.web:not(.pc) .win-only{display:none!important}
   <div class="sec-h"><h2 class="display">Long, moyen et court terme</h2></div>
   <div class="filters" id="gfilters"></div>
   <div id="gboard"></div>
+  <div id="impLad"></div>
 </div></section>
 
 <!-- ===== COMPÉTENCES ===== -->
@@ -3327,6 +3336,12 @@ const libUrl=(e,w=2200)=>e.src.startsWith('W:')?`https://commons.wikimedia.org/w
 const FIN_CATS_DEF=[['pea','PEA','#d6a94a',1],['cto','Compte-titres (CTO)','#5aa2e6',1],['av','Assurance-vie','#a77be0',1],['crypto','Crypto','#e58a5c',1],['livrets','Livrets et épargne','#43b97f',1],['cash','Comptes courants','#8d97a6',1],['immo','Immobilier','#4fc3c7',0],['autre','Autres placements','#e07bb5',0]];
 const SPORT_TYPES=[['muscu','🏋️','Musculation'],['course','🏃','Course'],['velo','🚴','Vélo'],['natation','🏊','Natation'],['co','⚽','Sport collectif'],['mobilite','🧘','Mobilité'],['autre','✨','Autre']];
 const H=[['long','Long terme','5 à 10 ans'],['moyen','Moyen terme','1 à 3 ans'],['court','Court terme','les prochains mois']];
+/* Ordre d'importance choisi par Nolan (2026-12-07), affiché seulement tout en bas de la page Objectifs. [clé, icône, libellé, couleur, page, élément où aller] */
+const IMP=[['habit','✅','Habitudes','#43b97f','habits',''],['daily','🎯','Objectifs du jour','#f2cd78','goals','daily'],['petite','✦','Petites victoires','#9fb4d8','motivation','winList'],
+  ['court','🏁','Objectifs court terme','#4fc3c7','goals','hz-court'],['acc','⭐','Accomplissements','#d6a94a','motivation','winList'],['moyen','🏁','Objectifs moyen terme','#5aa2e6','goals','hz-moyen'],
+  ['vie','🌟','Objectifs de vie','#f5c542','motivation','lifeGoals'],['long','🏁','Objectifs long terme','#9b8afb','goals','hz-long'],['reve','💫','Rêves','#e0a6d8','motivation','dreams']];
+function impGo(k){const x=IMP.find(i=>i[0]===k);if(!x)return;go(x[4]);if(x[5])setTimeout(()=>{const el=document.getElementById(x[5]);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+function impLadder(){return `<div class="imp-lad" role="list" aria-label="Mon ordre d'importance"><span class="imp-lad-t">Mon ordre d'importance</span>${IMP.map(([k,ic,l,c],i)=>`<button type="button" role="listitem" class="imp-step" style="--c:${c};--w:${(1-i*.07).toFixed(2)}" onclick="impGo('${k}')" title="Aller à : ${l}"><b>${i+1}</b><span>${ic} ${l}</span></button>`).join('<i class="imp-ar">›</i>')}</div>`;}
 const CATS={'Finance':'#d6a94a','Compétences':'#5aa2e6','Business':'#a77be0','Santé':'#43b97f','Perso':'#e58a5c'};
 const COLORS=['#43b97f','#5aa2e6','#d6a94a','#a77be0','#e58a5c','#4fc3c7','#e07bb5','#8fd1a5'];
 const EMOJIS=['🏋️','💻','📖','🧠','💰','📈','🏃','🧘','💧','🥗','😴','✍️','🎯','🗣️','📵','🌅','🌐','📊','🎵','🎧','📝','🏦','🎓','🚀','📚','🤖','🗂️','🎬'];
@@ -4368,12 +4383,13 @@ function goalSource(g){
   return 'ajusté à la main';
 }
 function renderGoals(){renderDaily();
+  const il=document.getElementById('impLad');if(il)il.innerHTML=impLadder();
   /* Tous les objectifs, en grand, sans filtre ; le bouton d'ajout est discret dans l'en-tête */
   gFilter='';$('#gfilters').innerHTML='';
   /* Les objectifs terminés (100 %) quittent leur horizon et se regroupent tout en bas, dans une case ouvrable */
   const isDone=g=>(+g.progress||0)>=100,done=S.goals.filter(isDone).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
   $('#gboard').innerHTML=H.map(([h,l,sub])=>{const gs=S.goals.filter(g=>g.horizon===h&&!isDone(g));
-    return `<section class="vb-sec"><div class="vb-h"><h3 class="display">${l}</h3><span class="n">${sub} · ${gs.length}</span><button class="vb-add-s" title="Ajouter un objectif ${l.toLowerCase()}" onclick="editGoal(null,'${h}')">+</button></div>${gs.length?`<div class="vb-grid big hz-${h}">${gs.map(goalCard).join('')}</div>`:`<div class="sub">Aucun objectif ${l.toLowerCase()} en cours.</div>`}</section>`;}).join('')
+    return `<section class="vb-sec" id="hz-${h}"><div class="vb-h"><h3 class="display">${l}</h3><span class="n">${sub} · ${gs.length}</span><button class="vb-add-s" title="Ajouter un objectif ${l.toLowerCase()}" onclick="editGoal(null,'${h}')">+</button></div>${gs.length?`<div class="vb-grid big hz-${h}">${gs.map(goalCard).join('')}</div>`:`<div class="sub">Aucun objectif ${l.toLowerCase()} en cours.</div>`}</section>`;}).join('')
     +(done.length?`<details class="gdone"${goalsDoneOpen?' open':''} ontoggle="goalsDoneOpen=this.open"><summary><span class="gdone-ic">🏆</span><span class="gdone-t display">Objectifs complétés</span><span class="gdone-n">${done.length}</span><span class="gdone-chev">›</span></summary><div class="vb-grid big">${done.map(goalCard).join('')}</div></details>`:'');
 }
 var goalsDoneOpen=false;
