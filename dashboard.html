@@ -3639,9 +3639,23 @@ function load(){
   return d;
 }
 let S=load();
+/* --- Synchro entre appareils (téléphone / ordinateur) ---
+   Chaque appareil a un identifiant ; une session (chrono) est reconnue partout par son heure de départ (chronoKey).
+   Quand une session est arrêtée, sa clé est notée dans S.chronoDone : l'autre appareil voit qu'elle est finie et ne la relance
+   pas (avant, chaque appareil gardait son propre chrono et le temps était compté deux fois). */
+const DEV_ID=(()=>{let d='';try{d=localStorage.getItem('dash-dev')||'';if(!d){d='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('dash-dev',d);}}catch(e){d='d0';}return d;})();
+const chronoKey=c=>c&&c.start?String(c.start):'';
+const chronoMine=c=>!!c&&(!c.dev||c.dev===DEV_ID);
+function chronoIsDone(c,o=S){return !!(c&&o&&o.chronoDone&&o.chronoDone[chronoKey(c)]);}
+function markChronoDone(c){if(!c||!c.start)return;const d=S.chronoDone&&typeof S.chronoDone==='object'&&!Array.isArray(S.chronoDone)?S.chronoDone:(S.chronoDone={});d[chronoKey(c)]=Date.now();
+  const ks=Object.keys(d).sort((a,b)=>d[b]-d[a]);ks.slice(60).forEach(k=>delete d[k]);}
+/* Objectifs du jour : un identifiant tiré du texte (le même sur les deux appareils), pour les fusionner un par un */
+const prioId=t=>{let h=0;const s=String(t||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return 'p'+(h>>>0).toString(36);};
+function fixPrioIds(o){try{const ds=o&&o.days;if(!ds||typeof ds!=='object')return o;for(const k in ds){const p=ds[k]&&ds[k].priorities;if(Array.isArray(p))p.forEach(x=>{if(x&&typeof x==='object'&&!x.id)x.id=prioId(x.text);});}}catch(e){}return o;}
+fixPrioIds(S);
 /* Compteur de modifications : la synchronisation sait si quelque chose a changé ici pendant qu'elle attendait le serveur */
 let clEdits=0;
-function save(){clEdits++;try{syncGoals(S);}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert("Le stockage est plein. Fais une sauvegarde depuis les réglages.");}bkSchedule();try{refreshLevel();}catch(e){}try{cloudDirty();}catch(e){}try{noteChanged();}catch(e){}try{jNotice();}catch(e){}}
+function save(){clEdits++;fixPrioIds(S);try{syncGoals(S);}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert("Le stockage est plein. Fais une sauvegarde depuis les réglages.");}bkSchedule();try{refreshLevel();}catch(e){}try{cloudDirty();}catch(e){}try{noteChanged();}catch(e){}try{jNotice();}catch(e){}}
 
 /* Base locale : photos + réglages de sauvegarde */
 let PH=[],DBP=null;
@@ -4023,8 +4037,11 @@ const workItems=()=>[...S.spaces,...S.goals,...(S.free?[freeS()]:[])];
 const chronoTarget=c=>!c?null:c.free?freeS():c.gid?S.goals.find(x=>x.id===c.gid):S.spaces.find(x=>x.id===c.sid);
 const chronoName=c=>{const t=chronoTarget(c);return t?(t.name||t.title):'';};
 function stopChrono(at,silent){
-  if(!S.chrono)return;const s=chronoTarget(S.chrono),nm=chronoName(S.chrono),end=Math.max(S.chrono.start,at||Date.now()),sec=(end-S.chrono.start)/1000;
-  if(s&&sec>=1)addSpaceTime(s,S.chrono.start,end);S.chrono=null;save();
+  if(!S.chrono)return;
+  /* Déjà arrêtée sur l'autre appareil (et son temps déjà compté là-bas) : on la retire sans rien ajouter */
+  if(chronoIsDone(S.chrono)){S.chrono=null;save();paintChrono(true);return;}
+  const s=chronoTarget(S.chrono),nm=chronoName(S.chrono),end=Math.max(S.chrono.start,at||Date.now()),sec=(end-S.chrono.start)/1000;
+  if(s&&sec>=1)addSpaceTime(s,S.chrono.start,end);markChronoDone(S.chrono);S.chrono=null;save();
   if(s&&!silent)toast(`${nm} : ${fmtDur(sec)} de plus · ${fmtDur(s.totalSec)} au total`);
   paintChrono(true);
 }
@@ -4034,14 +4051,14 @@ function startSpace(id){
   launch(s.items);
   if(S.chrono&&S.chrono.sid===id){toast(`${s.name} : le chrono tourne déjà.`);return;}
   if(S.chrono)stopChrono();
-  S.chrono={sid:id,start:Date.now(),beat:Date.now()};save();
+  S.chrono={sid:id,start:Date.now(),beat:Date.now(),dev:DEV_ID};save();
   toast(`${s.name} : chrono lancé.`);paintChrono(true);
 }
 /* Bouton « Session libre » : lance, ou arrête si elle tourne déjà */
 function startFree(){
   if(S.chrono&&S.chrono.free){stopChrono();return;}
   if(S.chrono)stopChrono();
-  freeS();S.chrono={free:1,start:Date.now(),beat:Date.now()};save();
+  freeS();S.chrono={free:1,start:Date.now(),beat:Date.now(),dev:DEV_ID};save();
   toast(`${FREE_NAME} : chrono lancé.`);paintChrono(true);
 }
 function paintFree(){
@@ -4053,7 +4070,7 @@ function startGoalChrono(gid){
   const g=S.goals.find(x=>x.id===gid);if(!g)return;
   if(S.chrono&&S.chrono.gid===gid){stopChrono();return;}
   if(S.chrono)stopChrono();
-  S.chrono={gid,start:Date.now(),beat:Date.now()};save();
+  S.chrono={gid,start:Date.now(),beat:Date.now(),dev:DEV_ID};save();
   toast(`${g.title} : chrono lancé.`);paintChrono(true);
 }
 function paintChrono(full){
@@ -4101,7 +4118,7 @@ function renderSessions(){
   const f=S.free?freeS():{totalSec:0,days:{}},fr=!!(S.chrono&&S.chrono.free),tot=S.spaces.reduce((a,s)=>a+(s.totalSec||0),0)+f.totalSec;
   $('#sessions').innerHTML=S.spaces.map(s=>{const run=S.chrono&&S.chrono.sid===s.id;return `<div class="gmini"><div class="gthumb" style="${bgStyle(photoSrc(s.cover,300))};background-size:cover;background-position:center"></div><div class="mid"><div class="t">${esc(s.name)}</div><div class="sub">${fmtDur(s.totalSec||0)} au total · ${fmtDur(spaceToday(s))} aujourd'hui</div></div>${run?`<button class="btn sm primary" onclick="stopChrono()">■ <span data-live>${hms(chronoSec())}</span></button>`:`<button class="btn sm" onclick="startSpace('${s.id}')">▶ Lancer</button>`}</div>`;}).join('')
     +`<div class="gmini"><div class="gthumb" style="display:grid;place-items:center;font-size:20px">⏱</div><div class="mid"><div class="t">${FREE_NAME}</div><div class="sub">${fmtDur(f.totalSec)} au total · ${fmtDur(spaceToday(f))} aujourd'hui</div></div><button class="btn sm ${fr?'primary':''}" onclick="startFree()">${fr?`■ <span data-live>${hms(chronoSec())}</span>`:'▶ Lancer'}</button></div>`
-    +`<p class="sub" style="margin-top:10px">Temps total, toutes sessions :${fmtDur(tot)}</p>`;
+    +`<p class="sub" style="margin-top:10px">Temps total, toutes sessions :${fmtDur(tot)}</p><button class="btn sm ghost" style="margin-top:6px" onclick="fixDayTime('')">✎ Corriger le temps d'un jour</button>`;
 }
 const itemsToText=items=>items.map(i=>i.target).join('\n');
 const appsList=()=>Array.isArray(window.INSTALLED_APPS)?window.INSTALLED_APPS:[];
@@ -4592,17 +4609,35 @@ function openTimeInfo(id){
       <p class="sub">« Chrono de l’objectif » = sessions lancées depuis l'objectif ; « Session de travail » = sessions lancées depuis l'accueil. Le temps d'un sous-objectif comprend celui de ses propres sous-objectifs.</p>`:''}
     <h4 class="ti-t">14 derniers jours</h4>
     <div class="ti-days">${ds.map(x=>{const v=days[x.k]||0;return `<div class="ti-day ${x.k===today?'t':''}" title="${x.d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} : ${fmtDur(v)}"><span><i style="height:${v?Math.max(4,v/mx*100):0}%"></i></span><small>${x.d.toLocaleDateString('fr-FR',{weekday:'narrow'})}</small></div>`;}).join('')}</div>
-    <div class="mact">${goalSessionsOn(g)?`<button class="btn ${S.chrono&&S.chrono.gid===g.id?'primary':''}" onclick="this.closest('.overlay').remove();startGoalChrono('${g.id}')">${S.chrono&&S.chrono.gid===g.id?'■ Arrêter la session':'▶ Lancer une session'}</button>`:''}<span style="flex:1"></span><button class="btn ghost" onclick="this.closest('.overlay').remove()">Fermer</button></div></div>`;
+    <div class="mact">${goalSessionsOn(g)?`<button class="btn ${S.chrono&&S.chrono.gid===g.id?'primary':''}" onclick="this.closest('.overlay').remove();startGoalChrono('${g.id}')">${S.chrono&&S.chrono.gid===g.id?'■ Arrêter la session':'▶ Lancer une session'}</button>`:''}<button class="btn" onclick="this.closest('.overlay').remove();fixDayTime('${g.id}')">✎ Corriger le temps d'un jour</button><span style="flex:1"></span><button class="btn ghost" onclick="this.closest('.overlay').remove()">Fermer</button></div></div>`;
   ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.remove();});
   ov.addEventListener('keydown',e=>{if(e.key==='Escape')ov.remove();});
   document.body.appendChild(ov);
+}
+/* Corriger le temps d'un jour : on choisit le jour, puis on règle les minutes de chaque source (chrono de l'objectif, sous-objectifs,
+   sessions de travail de l'accueil reliées). Le total général est ajusté de la même différence. */
+function fixDayTime(gid,date){
+  const g=gid?S.goals.find(x=>x.id===gid):null;if(gid&&!g)return;
+  if(!date){modal({title:'Corriger le temps d’un jour',fields:[{key:'d',label:'Quel jour ?',type:'date',value:dk()}],onSave:v=>{if(!v.d)return false;setTimeout(()=>fixDayTime(gid,v.d),60);}});return;}
+  if(S.chrono&&date===dk()&&(!g||goalRunsIn(g))){toast('Arrête d’abord la session en cours, puis corrige le temps.');return;}
+  const src=[],on=x=>((x.days||{})[date]||0)>=30;
+  if(g){const goals=[],seen=new Set();const walk=x=>{if(seen.has(x.id))return;seen.add(x.id);goals.push(x);goalKids(x).forEach(walk);};walk(g);
+    goals.forEach(x=>{src.push({o:x,l:x===g?'Chrono de l’objectif':`Chrono de « ${x.title} »`});S.spaces.filter(s=>s.goal===x.id).forEach(s=>src.push({o:s,l:`Session de travail « ${s.name} »`}));});}
+  else{S.spaces.forEach(s=>src.push({o:s,l:`Session de travail « ${s.name} »`}));if(S.free)src.push({o:freeS(),l:FREE_NAME});S.goals.forEach(x=>src.push({o:x,l:`Chrono de « ${x.title} »`}));}
+  const list=src.filter((s,i)=>(g&&i===0)||on(s.o));
+  if(!list.length){toast('Aucun temps enregistré ce jour-là.');return;}
+  modal({title:`Temps du ${fmtDate(date,{weekday:'long',day:'numeric',month:'long'})}`,
+    fields:list.map((s,i)=>({key:'m'+i,label:`${s.l} (minutes)`,type:'number',step:'5',value:Math.round(((s.o.days||{})[date]||0)/60)})),
+    onSave:v=>{let ch=false;list.forEach((s,i)=>{const n=Math.max(0,Math.round(+v['m'+i]||0))*60,o=s.o;o.days=o.days||{};const old=o.days[date]||0;if(Math.abs(n-old)<1)return;
+        if(n)o.days[date]=n;else delete o.days[date];o.totalSec=Math.max(0,(o.totalSec||0)+n-old);ch=true;});
+      if(ch){save();toast('Temps corrigé.');try{refreshCur();}catch(e){}}}});
 }
 /* Supprime tout le temps enregistré par le chrono d'un objectif (pas les sessions de travail de l'accueil ni les sous-objectifs) */
 function delGoalChrono(gid,openId,btn){
   const x=S.goals.find(y=>y.id===gid);if(!x)return;
   const run=S.chrono&&S.chrono.gid===gid,t=(x.totalSec||0)+(run?chronoSec():0);
   if(!confirm(`Supprimer les ${fmtDur(t)} du chrono de « ${x.title} » ?${run?' La session en cours sera arrêtée.':''} Ce temps disparaîtra aussi des statistiques et du calendrier. C'est définitif.`))return;
-  if(run)S.chrono=null;
+  if(run){markChronoDone(S.chrono);S.chrono=null;}
   x.totalSec=0;x.days={};save();
   const ov=btn&&btn.closest('.overlay');if(ov)ov.remove();
   paintChrono(true);toast('Chrono supprimé.');openTimeInfo(openId);
@@ -7915,8 +7950,11 @@ const clStable=v=>v===undefined?'~u':JSON.stringify(v,(k,x)=>x&&typeof x==='obje
 const clEq=(a,b)=>clStable(a)===clStable(b);
 const clPlain=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const clIdList=v=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'&&x.id!=null);
+const clEmpty=v=>v===undefined||v===null||v===''||(Array.isArray(v)&&!v.length)||(clPlain(v)&&!Object.keys(v).length);
 function merge3(b,l,r){
   if(clEq(l,r))return l;if(clEq(l,b))return r;if(clEq(r,b))return l;
+  /* Nouveau des deux côtés, mais vide d'un côté (ex. la journée créée à vide en ouvrant l'accueil) : on garde le côté rempli */
+  if(b===undefined){if(clEmpty(l))return r;if(clEmpty(r))return l;}
   if(clPlain(l)&&clPlain(r)){const out={},bb=clPlain(b)?b:{};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=merge3(bb[k],l[k],r[k]);if(v!==undefined)out[k]=v;}return out;}
   if(clIdList(l)&&clIdList(r)){
     const bm=new Map((clIdList(b)?b:[]).map(x=>[x.id,x])),lm=new Map(l.map(x=>[x.id,x])),rm=new Map(r.map(x=>[x.id,x]));
@@ -7930,10 +7968,24 @@ function cloudDirty(){if(!cloudOn()||!clLogged())return;try{localStorage.setItem
 function cloudSchedule(ms=3000){if(!cloudOn()||!clLogged())return;clearTimeout(CL.timer);CL.timer=setTimeout(()=>cloudSync(),ms);}
 const clEditing=()=>{const a=document.activeElement;return !!(a&&(a.matches('input,textarea,select')||a.isContentEditable));};
 /* Applique des données reçues du compte : on les écrit comme si elles venaient d'être chargées, sans les renvoyer */
+/* Quelle session garder après avoir reçu les données de l'autre appareil */
+function chronoPick(loc,data){
+  const rem=data&&data.chrono||null,done=(data&&data.chronoDone)||{},k=c=>chronoKey(c);
+  if(loc&&done[k(loc)])loc=null;            // arrêtée sur l'autre appareil
+  const r=rem&&!done[k(rem)]?rem:null;
+  if(!loc)return {c:r};
+  if(!r||k(r)===k(loc))return {c:r&&k(r)===k(loc)&&!chronoMine(loc)?r:loc};
+  /* Deux sessions différentes : la plus récente continue ; l'autre s'arrête au départ de la nouvelle */
+  return +r.start>+loc.start?{c:r,cut:loc}:{c:loc,cut:r};
+}
 function cloudAdopt(data){
-  const chrono=S.chrono; // le chrono en cours appartient à cet appareil
+  const before=S.chrono,pick=chronoPick(before,data);
   try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
-  S=load();if(chrono)S.chrono=chrono;try{syncGoals(S);}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  S=load();fixPrioIds(S);S.chrono=pick.c||null;
+  if(pick.cut&&!chronoIsDone(pick.cut)){const t=chronoTarget(pick.cut),end=Math.max(+pick.cut.start,+pick.c.start);if(t&&end-pick.cut.start>=1000)addSpaceTime(t,+pick.cut.start,end);markChronoDone(pick.cut);clEdits++;try{localStorage.setItem(CL_DIRTY,'1');}catch(e){}cloudSchedule(1500);}
+  try{syncGoals(S);}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  const stoppedHere=before&&!S.chrono,changedC=chronoKey(before)!==chronoKey(S.chrono);
+  if(CL.ready&&changedC){try{paintChrono(true);}catch(e){}if(stoppedHere)try{toast(`Session « ${chronoName(before)||'en cours'} » arrêtée sur l'autre appareil.`);}catch(e){}}
   if(!CL.ready)return;
   try{J.snap=null;jNotice();}catch(e){}
   try{refreshLevel();}catch(e){}bgShown=null;
@@ -7969,6 +8021,7 @@ async function cloudSyncState(){
   /* Modifié des deux côtés : fusion */
   let base=null;try{base=await kvGet('cloudBase');}catch(e){}
   if(changed())return cloudSyncState();
+  fixPrioIds(base);fixPrioIds(local);fixPrioIds(remote.data);
   const merged=merge3(base,local,remote.data);
   cloudAdopt(merged);
   const up=await clRest('dash_state?user_id=eq.'+enc+'&rev=eq.'+remote.rev,{method:'PATCH',prefer:'return=representation',body:{data:merged,rev:remote.rev+1,updated_at:new Date().toISOString()}});
@@ -9095,9 +9148,11 @@ function jInit(){
   if(window.__reschedule&&helperOn()){window.__reschedule=false;save();try{scheduleReminders();}catch(e){}}
   if(!d.morningDone&&!d.skipped&&(!d.priorities.length||d.planned))openMorning();
   // Chrono resté ouvert : si le Dashboard a été fermé (ou l'ordinateur mis en veille), on compte jusqu'au dernier signe de vie
-  if(S.chrono&&Date.now()-(S.chrono.beat||S.chrono.start)>2*60*1000){const nm=chronoName(S.chrono),b=(S.chrono.beat||S.chrono.start)+30000;stopChrono(b,true);if(nm)toast(`Chrono « ${nm} » arrêté à la fermeture du Dashboard : temps enregistré.`);}
+  if(S.chrono&&chronoMine(S.chrono)&&Date.now()-(S.chrono.beat||S.chrono.start)>2*60*1000){const nm=chronoName(S.chrono),b=(S.chrono.beat||S.chrono.start)+30000;stopChrono(b,true);if(nm)toast(`Chrono « ${nm} » arrêté à la fermeture du Dashboard : temps enregistré.`);}
   paintChrono(true);
   setInterval(()=>{if(!S.chrono)return;const now=Date.now();
+    /* Session lancée sur l'autre appareil : on l'affiche seulement, c'est lui qui surveille sa mise en veille */
+    if(!chronoMine(S.chrono)){paintChrono(false);return;}
     if(now-(S.chrono.beat||now)>10*60*1000){stopChrono((S.chrono.beat||now)+30000,true);toast('Chrono arrêté pendant la mise en veille : temps enregistré.');return;}
     if(now-(S.chrono.beat||0)>=30000){S.chrono.beat=now;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
     paintChrono(false);},1000);
