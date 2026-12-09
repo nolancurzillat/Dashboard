@@ -2276,6 +2276,11 @@ body.web:not(.pc) .paste-or{display:none}
 /* Soulignage : trait plus épais quand le texte souligné est en gras */
 .rte u{text-underline-offset:.16em}
 .rte b u,.rte strong u,.rte u:has(b,strong),.rte [style*="font-weight"] u,.rte u[style*="font-weight"]{text-decoration-thickness:.13em}
+/* Soulignage toujours de la couleur du texte : quand la couleur est posée À L'INTÉRIEUR du souligné, le trait du parent restait blanc.
+   Le texte coloré redessine son propre trait, au même endroit et de la même épaisseur, par-dessus celui du parent. */
+.rte [style*="underline"],.whysnip u,.whysnip [style*="underline"]{text-underline-offset:.16em}
+.rte :is(u,[style*="underline"]) :is([style*="color"],font[color]),.whysnip :is(u,[style*="underline"]) :is([style*="color"],font[color]){text-decoration-line:underline;text-underline-offset:.16em}
+.rte :is(b,strong,[style*="font-weight"]) :is(u,[style*="underline"]) :is([style*="color"],font[color]),.rte :is(u,[style*="underline"]):is(:has(b,strong,[style*="font-weight"]),[style*="font-weight"]) :is([style*="color"],font[color]){text-decoration-thickness:.13em}
 .dp-synth .rte{min-height:160px}
 .dp-path .note .rte{min-height:90px}
 /* Résumés d'Apprentissage : une vraie fiche de lecture, aérée et lisible */
