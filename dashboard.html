@@ -2351,7 +2351,7 @@ button.vc-time{font:inherit;color:var(--gold2);font-weight:600;background:none;b
 .gt-time:hover{border-color:var(--gold)}
 .gt-time.on{background:var(--gold);color:#16120a}
 /* Photos des cartes (objectifs, rêves, compétences, page d'un objectif) : elles remplissent leur cadre, plus de grands bords flous */
-.vcard .rv-img,.skcard .rv-img,.dp-hero .rv-img{background-size:cover!important;background-position:center!important}
+.vcard .rv-img,.gcard .rv-img,.skcard .rv-img,.dp-hero .rv-img{background-size:cover!important;background-position:center!important}
 .vb-grid.big.hz-moyen .rv::before{display:none}
 .dream .dm img{object-fit:cover}
 .dream .dm .dbg{display:none}
@@ -2798,6 +2798,90 @@ body.cl-locked>*:not(.cl-gate):not(#aurora){display:none!important}
   .vb-grid.big.hz-moyen .vc-t{font-size:24px}
 }
 @media(max-width:700px){.vb-grid.big .vcard .vm{height:190px}}
+/* ===== Objectifs, nouvelle mise en page (2026-12-11) : carte des horizons, rail « du rêve à l'action », cases avec anneau ===== */
+.hz-map{display:flex;align-items:stretch;gap:10px;margin:4px 0 6px}
+.hz-tile{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:center;padding:16px 18px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg,color-mix(in srgb,var(--hc) 15%,#10141d),#0c0f16 72%);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .25s var(--ease),border-color .25s}
+.hz-tile:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--hc) 50%,transparent)}
+.hz-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:18px;color:var(--hc);background:color-mix(in srgb,var(--hc) 15%,transparent);border:1px solid color-mix(in srgb,var(--hc) 35%,transparent)}
+.hz-tx{min-width:0}.hz-tx b{display:block;font-size:16.5px;font-weight:600}.hz-tx small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-num{text-align:right}.hz-num b{display:block;font-size:28px;line-height:1;font-weight:700;color:var(--hc);font-variant-numeric:tabular-nums}.hz-num small{font-size:11px;color:var(--muted)}
+.hz-bar{grid-column:1/-1;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}.hz-bar i{display:block;height:100%;border-radius:9px;background:var(--hc)}
+.hz-avg{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:-2px}
+.hz-arrow{align-self:center;color:rgba(255,255,255,.3);font-size:20px;flex:none}
+#gboard .gz{position:relative;padding-left:60px;margin-top:36px}
+#gboard .gz::before{content:'';position:absolute;left:21px;top:46px;bottom:-36px;width:2px;border-radius:2px;background:linear-gradient(var(--hc),rgba(255,255,255,.07))}
+#gboard .gz:last-of-type::before{bottom:0;background:linear-gradient(var(--hc),transparent)}
+.gz-h{display:flex;align-items:center;gap:14px;margin-bottom:16px;min-height:44px;flex-wrap:wrap}
+.gz-dot{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--hc);background:#0d1118;border:2px solid var(--hc);box-shadow:0 0 0 5px color-mix(in srgb,var(--hc) 12%,transparent),0 0 24px color-mix(in srgb,var(--hc) 35%,transparent)}
+.gz-tt h3{font-size:25px;font-weight:600;margin:0;letter-spacing:-.3px;line-height:1.15}
+.gz-sub{font-size:13px;color:var(--muted)}
+.gz-n{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--hc);padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--hc) 12%,transparent);border:1px solid color-mix(in srgb,var(--hc) 30%,transparent);white-space:nowrap}
+.gc-grid{display:grid;gap:18px}
+.gc-long{grid-template-columns:1fr}
+.gc-moyen{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+.gc-court,.gc-done-grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.gcard{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:22px;overflow:hidden;cursor:pointer;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 11%,#11151e),#0b0e15 62%);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .3s var(--ease),box-shadow .3s,border-color .3s}
+.gcard:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 22px 50px rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
+.gm{position:relative;height:200px;flex:none;overflow:hidden}
+.gm::after{content:'';position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(transparent,rgba(8,10,15,.6));pointer-events:none}
+.gc-ring{position:absolute;right:14px;bottom:14px;z-index:2;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(8,11,17,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.gc-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.gc-ring b{position:relative;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
+.gc-ring b small{font-size:10px;font-weight:600;opacity:.7;margin-left:1px}
+.gc-done{position:absolute;top:12px;right:12px;z-index:2;padding:4px 11px;border-radius:999px;background:var(--green);color:#06140d;font-weight:700;font-size:11.5px}
+.gc-body{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px;flex:1;min-width:0}
+.gc-tags{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.gc-par{font-size:11.5px;color:var(--muted);padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc-t{font-size:21px;font-weight:600;line-height:1.22;letter-spacing:-.2px;margin:0}
+.gc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
+.gc-meta .gc-src::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.gc-kids{display:flex;flex-direction:column;gap:6px;margin-top:4px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+.gc-kids-t{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.gc-kid{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;align-items:center;gap:10px;padding:7px 11px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:.2s}
+.gc-kid:hover{border-color:color-mix(in srgb,var(--c) 45%,transparent);background:rgba(255,255,255,.06)}
+.gc-kid span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc-kid i{height:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.gc-kid u{display:block;height:100%;border-radius:9px;background:var(--c);text-decoration:none}
+.gc-kid b{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.gc-more{font-size:12px;color:var(--muted);padding-left:4px}
+.gc-step{align-self:flex-start;margin-top:auto}
+.gc-line{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}
+.gc-line i{display:block;height:100%;width:calc(var(--p) * 1%);background:var(--c);box-shadow:0 0 12px var(--c)}
+.gc-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:130px;padding:16px;border-radius:22px;border:1.5px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.015);color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer;transition:.2s}
+.gc-add span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px;border:1px solid currentColor}
+.gc-add:hover{border-color:var(--hc);color:var(--hc);background:color-mix(in srgb,var(--hc) 6%,transparent)}
+.gc-grid .gc-add{flex-direction:row;min-height:70px;grid-column:1/-1}
+.gz-add{font:inherit;font-size:12.5px;font-weight:600;padding:5px 13px;border-radius:999px;color:var(--text,#fff);background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.22);cursor:pointer;transition:.2s;white-space:nowrap}
+.gz-add:hover{border-color:var(--hc);color:var(--hc);background:color-mix(in srgb,var(--hc) 10%,transparent)}
+.gc-court .gm,.gc-done-grid .gm{height:140px}
+.gc-court .gc-t,.gc-done-grid .gc-t{font-size:17.5px}
+.gc-court .gc-kids,.gc-done-grid .gc-kids{display:none}
+.gc-court .gc-ring,.gc-done-grid .gc-ring{width:52px;height:52px}
+.gc-court .gc-ring b,.gc-done-grid .gc-ring b{font-size:13.5px}
+.gc-court .gc-body,.gc-done-grid .gc-body{padding:13px 15px 17px;gap:7px}
+.gdone>.gc-grid{padding:4px 18px 18px}
+@media(min-width:901px){
+  .gc-long .gcard{flex-direction:row;min-height:300px}
+  .gc-long .gm{width:min(46%,640px);height:auto}
+  .gc-long .gm::after{top:0;left:auto;width:35%;height:auto;background:linear-gradient(90deg,transparent,rgba(11,14,21,.45))}
+  .gc-long .gc-body{padding:26px 32px 30px;gap:11px;justify-content:center}
+  .gc-long .gc-t{font-size:clamp(26px,2.2vw,34px)}
+  .gc-long .gc-ring{width:84px;height:84px;right:18px;bottom:18px}
+  .gc-long .gc-ring b{font-size:21px}
+  .gc-moyen .gm{height:220px}
+}
+@media(max-width:1000px){.hz-map{flex-direction:column}.hz-arrow{display:none}}
+@media(max-width:700px){
+  .gc-moyen,.gc-court,.gc-done-grid{grid-template-columns:1fr}
+  #gboard .gz{padding-left:46px}
+  #gboard .gz::before{left:16px;top:40px}
+  .gz-dot{width:34px;height:34px;font-size:14px;top:4px}
+  .gz-tt h3{font-size:21px}
+  .gz-n{margin-left:0}
+  .gc-kid{grid-template-columns:minmax(0,1fr) 56px 40px;gap:8px}
+  .gm{height:180px}
+  .gc-court .gm,.gc-done-grid .gm{height:150px}
+}
 /* Rêves : image en haut (16/10, entière), texte dans une bande sous l'image */
 .dream{aspect-ratio:auto!important;display:flex;flex-direction:column;background:#0b0f16}
 .dream .dm{position:relative;aspect-ratio:16/10;overflow:hidden;flex:none}
@@ -4534,10 +4618,18 @@ function renderGoals(){renderDaily();
   gFilter='';$('#gfilters').innerHTML='';
   /* Les objectifs terminés (100 %) quittent leur horizon et se regroupent tout en bas, dans une case ouvrable */
   const isDone=g=>(+g.progress||0)>=100,done=S.goals.filter(isDone).sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
-  $('#gboard').innerHTML=H.map(([h,l,sub])=>{const gs=S.goals.filter(g=>g.horizon===h&&!isDone(g));
-    return `<section class="vb-sec" id="hz-${h}"><div class="vb-h"><h3 class="display">${l}</h3><span class="n">${sub} · ${gs.length}</span><button class="vb-add-s" title="Ajouter un objectif ${l.toLowerCase()}" onclick="editGoal(null,'${h}')">+</button></div>${gs.length?`<div class="vb-grid big hz-${h}">${gs.map(goalCard).join('')}</div>`:`<div class="sub">Aucun objectif ${l.toLowerCase()} en cours.</div>`}</section>`;}).join('')
-    +(done.length?`<details class="gdone"${goalsDoneOpen?' open':''} ontoggle="goalsDoneOpen=this.open"><summary><span class="gdone-ic">🏆</span><span class="gdone-t display">Objectifs complétés</span><span class="gdone-n">${done.length}</span><span class="gdone-chev">›</span></summary><div class="vb-grid big">${done.map(goalCard).join('')}</div></details>`:'');
+  /* Vue d'ensemble des 3 horizons (cliquables), puis chaque horizon relié par un rail : du rêve (long terme) à l'action (court terme) */
+  const act=h=>S.goals.filter(g=>g.horizon===h&&!isDone(g)),avg=gs=>gs.length?Math.round(gs.reduce((a,g)=>a+(+g.progress||0),0)/gs.length):0;
+  const map=`<div class="hz-map">${H.map(([h,l,sub])=>{const gs=act(h),[c,ic,t]=HZ_UI[h]||['#888','•',''],a=avg(gs);
+    return `<button type="button" class="hz-tile" style="--hc:${c}" onclick="document.getElementById('hz-${h}').scrollIntoView({behavior:'smooth',block:'start'})" title="Aller à : ${l}"><span class="hz-ic">${ic}</span><span class="hz-tx"><b>${l}</b><small>${sub} · ${t}</small></span><span class="hz-num"><b>${gs.length}</b><small>en cours</small></span><span class="hz-bar"><i style="width:${a}%"></i></span><span class="hz-avg">${gs.length?`${a} % d'avancement moyen`:'Aucun objectif pour l’instant'}</span></button>`;}).join('<span class="hz-arrow" aria-hidden="true">→</span>')}</div>`;
+  $('#gboard').innerHTML=map+H.map(([h,l,sub])=>{const gs=act(h),[c,ic,t]=HZ_UI[h]||['#888','•',''];
+    return `<section class="vb-sec gz" id="hz-${h}" style="--hc:${c}"><div class="gz-h"><span class="gz-dot" aria-hidden="true">${ic}</span><div class="gz-tt"><h3 class="display">${l}</h3><span class="gz-sub">${sub} · ${t}</span></div><span class="gz-n">${gs.length} en cours${gs.length?` · ${avg(gs)} %`:''}</span><button type="button" class="gz-add" onclick="editGoal(null,'${h}')" title="Ajouter un objectif à ${l.toLowerCase()}">+ Ajouter</button></div><div class="gc-grid gc-${h}">${gs.length?gs.map(g=>goalCard(g)).join(''):`<button type="button" class="gc-add" onclick="editGoal(null,'${h}')"><span>+</span>Aucun objectif à ${l.toLowerCase()} en cours : en créer un</button>`}</div></section>`;}).join('')
+    +(done.length?`<details class="gdone"${goalsDoneOpen?' open':''} ontoggle="goalsDoneOpen=this.open"><summary><span class="gdone-ic">🏆</span><span class="gdone-t display">Objectifs complétés</span><span class="gdone-n">${done.length}</span><span class="gdone-chev">›</span></summary><div class="gc-grid gc-done-grid">${done.map(g=>goalCard(g)).join('')}</div></details>`:'');
 }
+/* Couleur, symbole et rôle de chaque horizon */
+const HZ_UI={long:['#d6a94a','✦','le cap à tenir'],moyen:['#7aa7ff','◆','les grandes étapes'],court:['#5fcf9f','●','les prochains pas']};
+/* Anneau de progression d'un objectif */
+function gRing(p,c){const r=25,C=2*Math.PI*r;return `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="5"/><circle cx="30" cy="30" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*p/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 30 30)"/></svg><b>${p}<small>%</small></b>`;}
 var goalsDoneOpen=false;
 /* Temps de travail d'un objectif : sessions des espaces qui lui sont liés, plus celles de ses sous-objectifs */
 /* Temps propre (chrono de l'objectif + espaces liés, y compris le chrono en cours) + tous ses sous-objectifs, qui s'additionnent */
@@ -4654,13 +4746,21 @@ const goalHasTime=g=>goalWorkSec(g)>=30||goalRunsIn(g);
 /* Une session tourne-t-elle sur cet objectif ou sur un de ses sous-objectifs (à n'importe quel niveau) ? */
 function goalRunsIn(g){const c=S.chrono;if(!c||!c.gid)return false;let x=S.goals.find(y=>y.id===c.gid),n=0;while(x&&n++<30){if(x.id===g.id)return true;x=x.parent&&S.goals.find(y=>y.id===x.parent);}return false;}
 function goalCard(g){
-  const c=CATS[g.cat]||'#888',man=isManual(g),st=g.steps||[];
-  return `<div class="vcard" style="--c:${c}" onclick="openGoal('${g.id}')"><div class="vm ${imgFmtClass(g)}">${revealHtml(goalImgNow(g),g.progress,g.id)}</div>
-    <div class="vc-ov"><div class="plate"><span class="chip" style="--c:${c}">${esc(g.cat)}</span><div class="vc-t display">${esc(g.title)}</div>${g.parent&&goalName(g.parent)?`<div class="vc-p">↑ ${esc(goalName(g.parent))}</div>`:''}
-    <div class="vc-p">${g.progress} % · ${esc(goalSource(g))}${goalHasTime(g)?` · <button class="vc-time" title="Voir le détail du temps" onclick="event.stopPropagation();openTimeInfo('${g.id}')">⏱ <span data-live-goal="${g.id}">${fmtDur(goalWorkSec(g))}</span></button>`:''}</div><div class="thin"><i style="width:${g.progress}%"></i></div></div></div>
-    ${!goalSessionsOn(g)?'':S.chrono&&S.chrono.gid===g.id?`<button class="vc-run on" onclick="event.stopPropagation();startGoalChrono('${g.id}')" title="Arrêter la session">■ <span data-live>${hms(chronoSec())}</span></button>`:`<button class="vc-run" onclick="event.stopPropagation();startGoalChrono('${g.id}')" title="Lancer une session : le chrono démarre, son temps s'ajoute à cet objectif et aux objectifs plus larges">▶ Session</button>`}
-    ${man?`<div class="vc-step stepper" onclick="event.stopPropagation()"><button onclick="bump('${g.id}',-10)">−</button><span>${g.progress}%</span><button onclick="bump('${g.id}',10)">+</button></div>`:''}
-    ${g.progress===100?'<span class="vc-done">✓ Atteint</span>':''}</div>`;
+  const c=CATS[g.cat]||'#888',man=isManual(g),p=Math.max(0,Math.min(100,+g.progress||0)),par=g.parent&&goalName(g.parent),kids=goalKids(g);
+  const kidsHtml=kids.length?`<div class="gc-kids"><span class="gc-kids-t">Sous-objectifs</span>${kids.slice(0,4).map(k=>`<button type="button" class="gc-kid" style="--c:${CATS[k.cat]||'#888'}" onclick="event.stopPropagation();openGoal('${k.id}')" title="Ouvrir : ${esc(k.title)}"><span>${esc(k.title)}</span><i><u style="width:${+k.progress||0}%"></u></i><b>${+k.progress||0} %</b></button>`).join('')}${kids.length>4?`<span class="gc-more">et ${kids.length-4} autre${kids.length-4>1?'s':''}</span>`:''}</div>`:'';
+  return `<article class="gcard ${p>=100?'is-done':''}" style="--c:${c};--p:${p}" onclick="openGoal('${g.id}')">
+    <div class="gm ${imgFmtClass(g)}">${revealHtml(goalImgNow(g),p,g.id)}
+      <div class="gc-ring" title="${p} % atteint">${gRing(p,c)}</div>
+      ${!goalSessionsOn(g)?'':S.chrono&&S.chrono.gid===g.id?`<button class="vc-run on" onclick="event.stopPropagation();startGoalChrono('${g.id}')" title="Arrêter la session">■ <span data-live>${hms(chronoSec())}</span></button>`:`<button class="vc-run" onclick="event.stopPropagation();startGoalChrono('${g.id}')" title="Lancer une session : le chrono démarre, son temps s'ajoute à cet objectif et aux objectifs plus larges">▶ Session</button>`}
+      ${p>=100?'<span class="gc-done">✓ Atteint</span>':''}</div>
+    <div class="gc-body">
+      <div class="gc-tags"><span class="chip" style="--c:${c}">${esc(g.cat)}</span>${par?`<span class="gc-par" title="Sert l'objectif : ${esc(par)}">↑ ${esc(par)}</span>`:''}</div>
+      <h4 class="gc-t display">${esc(g.title)}</h4>
+      <div class="gc-meta"><span class="gc-src">${esc(goalSource(g))}</span>${goalHasTime(g)?`<button class="vc-time" title="Voir le détail du temps" onclick="event.stopPropagation();openTimeInfo('${g.id}')">⏱ <span data-live-goal="${g.id}">${fmtDur(goalWorkSec(g))}</span></button>`:''}</div>
+      ${kidsHtml}
+      ${man?`<div class="gc-step stepper" onclick="event.stopPropagation()"><button onclick="bump('${g.id}',-10)">−</button><span>${p}%</span><button onclick="bump('${g.id}',10)">+</button></div>`:''}
+    </div>
+    <span class="gc-line" aria-hidden="true"><i></i></span></article>`;
 }
 function bump(id,n){const g=S.goals.find(x=>x.id===id);const before=g.progress;g.mode=g.mode||'auto';g.manual=Math.max(0,Math.min(100,(g.manual||0)+n));save();if(g.progress===100&&before<100)toast('Objectif atteint : '+g.title);if(cur==='goals')renderGoals();if(cur==='goal')renderGoalPage();if(drawerOpen())renderMiniGoals();}
 function editGoal(id,hz,par){
