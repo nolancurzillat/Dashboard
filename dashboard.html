@@ -3357,7 +3357,7 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
    Astuce : la carte .hprio ne crée plus de contexte d'empilement (pas de transform ni de z-index) ; elle est centrée par la grille
    de la scène. Ses enfants se rangent donc avec les planètes : disque du soleil z 4, planètes de derrière z 2 / de devant z 6, texte z 8. */
 .ring-stage{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center}
-#v-home .h4 .ring-stage .hprio{position:relative;left:auto;top:auto;transform:none;z-index:auto;background:none;box-shadow:none;animation:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;isolation:auto;filter:none;opacity:1}
+#v-home .h4 .ring-stage .hprio{position:relative;left:auto;top:auto;transform:none;z-index:auto;min-width:0;max-width:none;background:none;box-shadow:none;animation:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;isolation:auto;filter:none;opacity:1}
 #v-home .h4 .ring-stage .hprio.alldone{box-shadow:none}
 .ring-stage .hprio>*:not(.sun-body):not(.sun-prom){position:relative;z-index:8}
 .ring-stage .hprio .sun-corona,.ring-stage .hprio .sun-grain{display:none}
@@ -3453,6 +3453,28 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .ring-stage.bh-shake .orb-planet.rg i{animation:plShake .9s ease-out}
 @keyframes plShake{20%{transform:translateX(-6px) scale(.94)}45%{transform:translateX(5px)}70%{transform:translateX(-2px)}}
 @media(prefers-reduced-motion:reduce){.sun-flares i::before,.bh-disk::before,.bh-lens{animation:none}}
+/* ===== Astre v5 : tout le spectacle est dessiné dans le canvas .cel-cv (voir celLoop) ===== */
+.cel-cv{position:absolute;pointer-events:none;z-index:3;transition:opacity .6s}
+/* Texte du soleil proportionnel à sa taille (petits écrans) */
+@media(min-width:1001px) and (max-height:860px){#v-home .h4 .ring-stage .hprio .ptxt{font-size:13px}#v-home .h4 .ring-stage .hprio .ch h2{font-size:10px}#v-home .h4 .ring-stage .hprio{padding:30px 24px}}
+#v-home .ring-stage .hprio>.sun-flares,#v-home .ring-stage .hprio>.bh,#v-home .ring-stage .hprio>.sn-flash,#v-home .ring-stage .hprio>.sn-wave{display:none}
+/* Géante rouge : l'étoile gonfle par à-coups, rougit et s'assombrit (2,8 s) */
+#v-home .ring-stage .hprio.bh-s>.sun-body{animation:snSwell 2.8s ease-in forwards}
+@keyframes snSwell{0%{transform:scale(1);filter:none}25%{transform:scale(1.07)}35%{transform:scale(1.03)}55%{transform:scale(1.14);filter:hue-rotate(-10deg) saturate(1.3)}65%{transform:scale(1.1)}100%{transform:scale(1.26);filter:hue-rotate(-24deg) saturate(1.6) brightness(.78)}}
+/* Effondrement du cœur : en 0,8 s, l'étoile se contracte en un point aveuglant */
+#v-home .ring-stage .hprio.bh-c>.sun-body{animation:snCollapse2 .85s cubic-bezier(.7,0,.95,.6) forwards}
+@keyframes snCollapse2{0%{transform:scale(1.26);filter:hue-rotate(-24deg) saturate(1.6) brightness(.78)}60%{transform:scale(.3);filter:brightness(2.4)}100%{transform:scale(.015);filter:brightness(6);box-shadow:0 0 40px 20px #fff,0 0 120px 60px rgba(255,210,150,.9)}}
+#v-home .ring-stage .hprio.bh-x>.sun-body{opacity:0;transform:scale(0);animation:none}
+#v-home .h4 .ring-stage .hprio.bh-run .ch,#v-home .h4 .ring-stage .hprio.bh-run #prio,#v-home .h4 .ring-stage .hprio.bh-run .winmsg{opacity:0!important;transition:opacity .5s}
+/* Pendant la séquence, la lune ne s'affiche pas (le trou noir est le même la nuit) */
+#v-home .ring-stage .hprio.bh-run.is-moon>.sun-body{background:radial-gradient(circle at 46% 44%,#fff3b8 0%,#ffc93a 45%,#f2780c 84%,#a83a04 100%)}
+/* Flash plein écran de la supernova et secousse de l'accueil */
+.sn-screen{position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:radial-gradient(circle at var(--x) var(--y),rgba(255,255,248,.97),rgba(255,236,200,.7) 18%,rgba(255,170,80,.28) 45%,rgba(255,90,30,.08) 70%,transparent 90%);animation:snScreen 2s ease-out forwards}
+@keyframes snScreen{0%{opacity:0}6%{opacity:1}30%{opacity:.75}100%{opacity:0}}
+#v-home .h4-grid.sn-shake{animation:heroShake 1.2s cubic-bezier(.3,.6,.4,1)}
+@keyframes heroShake{0%{transform:translate(0)}8%{transform:translate(-9px,5px)}16%{transform:translate(8px,-6px)}26%{transform:translate(-6px,4px)}38%{transform:translate(5px,-3px)}52%{transform:translate(-3px,2px)}70%{transform:translate(2px,-1px)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.sn-screen,#v-home .h4-grid.sn-shake{animation:none;opacity:0}}
 @media(max-width:1000px){.ring-stage{display:block}#v-home .h4 .ring-stage .hprio{margin:0 auto}}
 .ring-stage .orb-planet.rg{cursor:zoom-in}
 @media(max-width:1000px){
@@ -4565,19 +4587,171 @@ function h4WorkToday(){const k=dk(),day=o=>((o&&o.days)||{})[k]||0;
    du jour sont faits. Le passage au trou noir est animé seulement s'il se produit sous tes yeux (un objectif coché) :
    le soleil s'effondre, explose (supernova, deux ondes de choc qui secouent les planètes) puis le trou noir apparaît.
    À l'ouverture de l'accueil avec tout déjà fait, le trou noir est affiché directement. ===== */
-const CEL={sawOpen:false,timers:[]};
+/* Rendu en canvas (2026-12-12, demande de Nolan : « beaucoup plus réaliste ») : un seul canvas (.cel-cv) posé dans la scène
+   dessine, selon CEL.mode :
+   - 'sun'  : des protubérances / boucles de plasma réalistes au bord du soleil (arcs magnétiques à plusieurs filaments,
+              gouttes de plasma qui retombent, certaines qui se détachent comme une éjection) ;
+   - 'seq'  : la mort de l'étoile (≈ 8,5 s) : elle gonfle en géante rouge, son cœur s'effondre (matière aspirée vers le centre),
+              supernova (flash, ondes de choc, des milliers de débris), puis les débris tombent en spirale et forment le disque
+              d'accrétion autour du trou noir qui grandit ;
+   - 'bh'   : le trou noir : ombre noire, anneau de photons, disque d'accrétion incliné en particules (plus brillant du côté qui
+              vient vers nous : effet Doppler), et l'image déviée de l'arrière du disque qui passe au-dessus et en dessous
+              (lentille gravitationnelle, comme dans Interstellar). Il est plus grand que le soleil, son disque déborde de la scène.
+   Le canvas est au niveau 3 (derrière le disque du soleil) pour les éruptions, 4 pour le trou noir (les planètes de devant
+   passent dessus), 7 pendant l'explosion. Le texte des objectifs reste toujours au niveau 8. */
+const CEL={sawOpen:false,timers:[],mode:'sun',t0:0};
+const CV={el:null,ctx:null,raf:0,dpr:1,w:0,h:0,last:0,loops:[],debris:[],infall:[],disk:[],lens:[],lay:null};
+const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+function celCanvas(){
+  const st=document.querySelector('.ring-stage');if(!st)return null;
+  if(!CV.el||!st.contains(CV.el)){const c=document.createElement('canvas');c.className='cel-cv';c.setAttribute('aria-hidden','true');st.appendChild(c);CV.el=c;CV.ctx=c.getContext('2d');CV.w=CV.h=0;}
+  return st;
+}
+function celLayout(){
+  const st=celCanvas();if(!st)return null;const h=st.querySelector('.hprio');if(!h)return null;
+  const sr=st.getBoundingClientRect(),hr=h.getBoundingClientRect(),vw=document.documentElement.clientWidth;
+  if(!sr.width||!hr.width)return null;
+  const ex=Math.max(0,Math.min(200,sr.left-2,vw-sr.right-2)),ey=170,W=Math.round(sr.width+2*ex),H=Math.round(sr.height+2*ey),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(W!==CV.w||H!==CV.h||dpr!==CV.dpr){CV.w=W;CV.h=H;CV.dpr=dpr;const c=CV.el;c.style.left=-ex+'px';c.style.top=-ey+'px';c.style.width=W+'px';c.style.height=H+'px';c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);CV.disk=[];CV.lens=[];}
+  const R=hr.width/2;return CV.lay={cx:hr.left+R-sr.left+ex,cy:hr.top+hr.height/2-sr.top+ey,R,Rs:R*1.1,small:W<700};
+}
+function celStart(){if(!CV.raf&&cur==='home'&&!document.hidden){CV.last=0;CV.raf=requestAnimationFrame(celLoop);}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)celStart();});
+function celLoop(now){
+  CV.raf=0;if(cur!=='home'||document.hidden||!document.querySelector('.ring-stage'))return;
+  const L=celLayout();if(!L)return;const dt=CV.last?Math.min(.05,(now-CV.last)/1000):0;CV.last=now;
+  const c=CV.ctx;c.setTransform(CV.dpr,0,0,CV.dpr,0,0);c.clearRect(0,0,CV.w,CV.h);c.globalCompositeOperation='lighter';
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(CEL.mode==='moon'){CV.el.style.opacity=0;return;}
+  CV.el.style.opacity=1;
+  if(CEL.mode==='sun'){CV.el.style.zIndex=5;celFlares(c,L,reduce?0:dt,1);}
+  else if(CEL.mode==='bh'){CV.el.style.zIndex=4;celBH(c,L,reduce?0:dt,1,L.Rs,1);}
+  else if(CEL.mode==='seq')celSeq(c,L,dt,(now-CEL.t0)/1000);
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  CV.raf=requestAnimationFrame(celLoop);
+}
+/* ---------- Protubérances solaires ---------- */
+function bz(a,b,c2,d,t){const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c2+t*t*t*d;}
+function celFlares(c,L,dt,power){
+  const target=Math.round(4+power*2.5);
+  while(CV.loops.length<target){
+    const big=Math.random()<.25*power;
+    CV.loops.push({a:Math.random()*Math.PI*2,w:.05+Math.random()*.07*(big?1.6:1),h:(.1+Math.random()*.12)*(big?1.7:1)*Math.min(1.8,power),life:5+Math.random()*6,age:-Math.random()*3,
+      erupt:Math.random()<.22,n:3+((Math.random()*3)|0),drops:Array.from({length:5},()=>({s:Math.random(),v:.15+Math.random()*.25})),hue:Math.random()});
+  }
+  const {cx,cy,R}=L;
+  CV.loops=CV.loops.filter(l=>{
+    l.age+=dt;if(l.age<0)return true;const p=l.age/l.life;if(p>=1)return false;
+    const grow=smooth(0,.35,p),fade=1-smooth(.72,1,p),lift=l.erupt?Math.max(0,p-.5)*2*R*.55:0,H=l.h*R*grow,al=fade*grow;
+    const dir=t=>[Math.cos(t),Math.sin(t)],pt=(ang,r)=>{const d=dir(ang);return [cx+d[0]*r,cy+d[1]*r];};
+    for(let k=0;k<l.n;k++){
+      const v=(k/(l.n-1||1)-.5),hk=H*(1+v*.35),wk=l.w*(1+v*.25);
+      const p0=pt(l.a-wk,R*.97),p3=pt(l.a+wk,R*.97),p1=pt(l.a-wk*.95,R+hk*1.45+lift),p2=pt(l.a+wk*.95,R+hk*1.45+lift);
+      c.beginPath();c.moveTo(p0[0],p0[1]);c.bezierCurveTo(p1[0],p1[1],p2[0],p2[1],p3[0],p3[1]);
+      c.strokeStyle=`rgba(255,${90+(l.hue*60|0)},${20+(l.hue*30|0)},${.22*al})`;c.lineWidth=10;c.stroke();
+      c.strokeStyle=`rgba(255,${120+(l.hue*60|0)},${40+(l.hue*30|0)},${.45*al})`;c.lineWidth=4.5;c.stroke();
+      c.strokeStyle=`rgba(255,${200+(l.hue*55|0)},${120+(l.hue*60|0)},${.9*al})`;c.lineWidth=1.4+Math.abs(v)*1.2;c.stroke();
+      if(k===0)l.drops.forEach(d=>{d.s=(d.s+d.v*dt)%1;const s=d.s,x=bz(p0[0],p1[0],p2[0],p3[0],s),y=bz(p0[1],p1[1],p2[1],p3[1],s);
+        c.fillStyle=`rgba(255,235,190,${.9*al})`;c.fillRect(x-1,y-1,2,2);});
+    }
+    return true;
+  });
+}
+/* ---------- Trou noir ---------- */
+function celBHInit(L){
+  const N=L.small?900:1800,M=L.small?420:800;CV.disk=[];CV.lens=[];
+  for(let i=0;i<N;i++){const r=L.Rs*(1.5+2.3*Math.pow(Math.random(),1.7));CV.disk.push({r,th:Math.random()*Math.PI*2,s:.9+Math.random()*1.9,b:.45+Math.random()*.55});}
+  for(let i=0;i<M;i++){const top=Math.random()<.78;CV.lens.push({top,rho:L.Rs*(top?1.04+.5*Math.pow(Math.random(),2):1.02+.1*Math.random()),ph:Math.random()*Math.PI*2,s:.5+Math.random()*1.2,b:.3+Math.random()*.7});}
+}
+function diskCol(t){/* t : 0 bord intérieur (blanc chaud) → 1 bord extérieur (rouge) */
+  return t<.35?[255,246-t*120,225-t*300]:[255-(t-.35)*60,204-(t-.35)*190,120-(t-.35)*130];}
+function celBH(c,L,dt,aDisk,Rs,aLens){
+  if(!CV.disk.length)celBHInit(L);
+  const {cx,cy}=L,tilt=.2,roll=-.13,cr=Math.cos(roll),sr=Math.sin(roll),R0=L.Rs*1.5;
+  const P=(r,th)=>{const x=r*Math.cos(th),y=r*Math.sin(th)*tilt;return [cx+x*cr-y*sr,cy+x*sr+y*cr];};
+  /* lueur de fond du disque (deux moitiés), puis particules arrière */
+  const glow=(front)=>{c.save();c.translate(cx,cy);c.rotate(roll);c.beginPath();c.rect(-L.Rs*5,front?0:-L.Rs*5,L.Rs*10,L.Rs*5);c.clip();c.scale(1,tilt);
+    const g=c.createRadialGradient(0,0,R0*.95,0,0,L.Rs*3.9);g.addColorStop(0,`rgba(255,240,210,${.9*aDisk})`);g.addColorStop(.22,`rgba(255,180,90,${.6*aDisk})`);g.addColorStop(.6,`rgba(220,80,25,${.25*aDisk})`);g.addColorStop(1,'rgba(120,20,0,0)');
+    c.fillStyle=g;c.beginPath();c.arc(0,0,L.Rs*3.9,0,Math.PI*2);c.arc(0,0,R0*.95,0,Math.PI*2,true);c.fill();c.restore();};
+  const dots=(front)=>{for(const p of CV.disk){if((Math.sin(p.th)>0)!==front)continue;const t=(p.r-R0)/(L.Rs*2.3),col=diskCol(Math.min(1,t)),dop=1+.85*(-Math.cos(p.th)),[x,y]=P(p.r,p.th);
+      c.globalAlpha=Math.min(1,p.b*dop*.95*aDisk*(1-t*.45));c.fillStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;c.fillRect(x,y,p.s,p.s);}c.globalAlpha=1;};
+  for(const p of CV.disk)p.th+=dt*1.1*Math.pow(R0/p.r,1.5);
+  glow(false);dots(false);
+  /* lentille : l'arrière du disque vu au-dessus et (finement) en dessous de l'ombre */
+  if(aLens>0){for(const q of CV.lens){q.ph+=dt*.9*Math.pow(L.Rs*1.04/q.rho,1.5);const y0=Math.sin(q.ph),ang=q.top?Math.PI+Math.abs(q.ph%Math.PI):Math.abs(q.ph%Math.PI);
+      const x=cx+Math.cos(ang)*q.rho,y=cy+Math.sin(ang)*q.rho*.97,dop=1+.7*(-Math.cos(ang)),t=(q.rho-L.Rs)/(L.Rs*.55),col=diskCol(Math.min(1,t*.8));
+      c.globalAlpha=Math.min(1,q.b*dop*.9*aLens*(q.top?1:.7));c.fillStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;c.fillRect(x,y,q.s,q.s);}
+    c.globalAlpha=1;c.save();c.translate(cx,cy);c.scale(1,.97);const g=c.createRadialGradient(0,0,Rs,0,0,Rs*1.55);g.addColorStop(0,`rgba(255,235,190,${.8*aLens})`);g.addColorStop(.22,`rgba(255,170,80,${.4*aLens})`);g.addColorStop(1,'rgba(255,100,30,0)');
+    c.fillStyle=g;c.beginPath();c.arc(0,0,Rs*1.55,Math.PI,0);c.arc(0,0,Rs,0,Math.PI,true);c.fill();c.restore();}
+  /* l'ombre (horizon) et l'anneau de photons */
+  if(Rs>1){c.globalCompositeOperation='source-over';const g=c.createRadialGradient(cx,cy,Rs*.6,cx,cy,Rs*1.04);g.addColorStop(0,'#000');g.addColorStop(.92,'#000');g.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=g;c.beginPath();c.arc(cx,cy,Rs*1.04,0,Math.PI*2);c.fill();c.globalCompositeOperation='lighter';
+    c.strokeStyle=`rgba(255,240,215,${.9*aLens})`;c.lineWidth=1.6;c.beginPath();c.arc(cx,cy,Rs*1.015,0,Math.PI*2);c.stroke();
+    c.strokeStyle=`rgba(255,190,110,${.25*aLens})`;c.lineWidth=7;c.stroke();}
+  glow(true);dots(true);
+}
+/* ---------- La séquence ---------- */
+function celSeq(c,L,dt,t){
+  const h=document.querySelector('.ring-stage .hprio'),{cx,cy,R}=L;
+  /* 1. géante rouge : l'étoile gonfle, les protubérances se déchaînent (0 → 2,8 s) */
+  if(t<3.1){CV.el.style.zIndex=5;celFlares(c,Object.assign({},L,{R:R*(1+.26*smooth(0,2.8,t))*(t>2.8?1-smooth(2.8,3.05,t):1)}),dt,1+t*.9);}
+  /* 2. effondrement du cœur : la matière est aspirée vers le centre (2,8 → 3,6 s) */
+  if(t>2.7&&t<3.7){if(CV.infall.length<(L.small?160:320))for(let i=0;i<12;i++){const a=Math.random()*Math.PI*2,r=R*(1.1+Math.random()*.9);CV.infall.push({a,r,v:R*(2+Math.random()*3)});}
+    CV.el.style.zIndex=7;c.lineWidth=1.2;for(const p of CV.infall){const r0=p.r;p.r=Math.max(0,p.r-p.v*dt*(1+(R/(p.r+5))));p.v*=1+dt*2.5;
+      c.strokeStyle=`rgba(255,${180+(p.r/R*40|0)},120,${Math.min(.8,p.r/R)})`;c.beginPath();c.moveTo(cx+Math.cos(p.a)*r0,cy+Math.sin(p.a)*r0);c.lineTo(cx+Math.cos(p.a)*(p.r+6),cy+Math.sin(p.a)*(p.r+6));c.stroke();}
+    CV.infall=CV.infall.filter(p=>p.r>2);
+    const k=smooth(3.0,3.6,t);const g=c.createRadialGradient(cx,cy,0,cx,cy,R*(.2+k*.4));g.addColorStop(0,`rgba(255,255,255,${k})`);g.addColorStop(1,'rgba(255,220,180,0)');c.fillStyle=g;c.fillRect(cx-R,cy-R,R*2,R*2);}
+  /* 3. supernova (3,6 s) : flash, ondes de choc, débris */
+  if(t>=3.6&&!CEL.boom){CEL.boom=1;const N=L.small?900:2000;CV.debris=[];
+    for(let i=0;i<N;i++){const jet=Math.random()<.14,a=jet?(Math.random()<.5?-1.25:1.9)+(Math.random()-.5)*.35:Math.random()*Math.PI*2,sp=R*(jet?4+Math.random()*4:.8+Math.pow(Math.random(),.6)*4.2);
+      CV.debris.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,s:.8+Math.random()*2.2,heat:.6+Math.random()*.4,b:.4+Math.random()*.6,sw:(Math.random()<.5?-1:1)*(.6+Math.random()*.8)});}
+    celScreenFlash(L);}
+  if(t>=3.6){CV.el.style.zIndex=t<5.4?7:4;const te=t-3.6;
+    /* naissance du trou noir et du disque, sous les débris */
+    const Rs=L.Rs*smooth(4.6,7.6,t),aD=smooth(5.0,8.0,t),aL=smooth(6.0,8.4,t);if(aD>0||Rs>1)celBH(c,L,dt,aD,Rs,aL);
+    /* flash */
+    const fl=Math.max(0,1-te/1.3);if(fl>0){const g=c.createRadialGradient(cx,cy,0,cx,cy,R*(1+te*6));g.addColorStop(0,`rgba(255,255,250,${fl})`);g.addColorStop(.3,`rgba(255,230,190,${.75*fl})`);g.addColorStop(.7,`rgba(255,140,60,${.25*fl})`);g.addColorStop(1,'rgba(255,80,20,0)');c.fillStyle=g;c.fillRect(0,0,CV.w,CV.h);}
+    /* deux ondes de choc */
+    [[0,'255,235,200'],[.22,'150,190,255']].forEach(([d,col])=>{const tt=te-d;if(tt<=0||tt>2.4)return;const rr=R*(.3+Math.pow(tt,.55)*3.6),a=Math.max(0,1-tt/2.4);c.strokeStyle=`rgba(${col},${.7*a})`;c.lineWidth=2+6*a;c.beginPath();c.arc(cx,cy,rr,0,Math.PI*2);c.stroke();c.strokeStyle=`rgba(${col},${.15*a})`;c.lineWidth=22*a;c.stroke();});
+    /* débris : s'éloignent, ralentissent, puis retombent en spirale vers le trou noir (à partir de 5,6 s) */
+    const pull=smooth(5.4,7.4,t);
+    for(const p of CV.debris){
+      const drag=Math.exp(-1.25*dt);p.vx*=drag;p.vy*=drag;
+      if(pull>0){const dx=cx-p.x,dy=cy-p.y,d=Math.hypot(dx,dy)+1;const g=pull*R*R*9/(d*d+R*R*.6);p.vx+=(dx/d*g-dy/d*g*.9*p.sw)*dt*3;p.vy+=(dy/d*g+dx/d*g*.9*p.sw)*dt*3*.55;}
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.heat=Math.max(0,p.heat-dt*.32);
+      const d=Math.hypot(p.x-cx,(p.y-cy)/.6);if(pull>0&&d<L.Rs*1.4)p.b*=Math.exp(-dt*6);
+      const ht=p.heat,col=ht>.6?[255,250-(1-ht)*120,235-(1-ht)*360]:ht>.25?[255,190-(.6-ht)*300,80-(.6-ht)*150]:[200-(.25-ht)*300,70-(.25-ht)*100,90+(.25-ht)*400];
+      const a=p.b*Math.min(1,.4+ht)*(1-smooth(7.6,8.6,t));if(a<.02)continue;
+      /* chaque débris laisse une courte traînée dans le sens de sa vitesse */
+      const cs=`rgb(${Math.max(0,col[0])|0},${Math.max(0,col[1])|0},${Math.max(0,col[2])|0})`,k=.045;
+      c.globalAlpha=a;c.strokeStyle=cs;c.lineWidth=p.s;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*k,p.y-p.vy*k);c.stroke();
+      c.globalAlpha=a*.25;c.lineWidth=p.s*3.5;c.stroke();}
+    c.globalAlpha=1;
+    /* nébuleuse rémanente, voile coloré qui s'estompe */
+    const nb=smooth(4.0,5.0,t)*(1-smooth(6.5,8.6,t));if(nb>0){const g=c.createRadialGradient(cx,cy,R*.5,cx,cy,R*3.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,`rgba(255,110,90,${.12*nb})`);g.addColorStop(.75,`rgba(120,110,255,${.1*nb})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,CV.w,CV.h);}
+  }
+  if(t>=8.8){CEL.mode='bh';CV.debris=[];CV.infall=[];CEL.boom=0;}
+}
+function celScreenFlash(L){
+  const cv=CV.el.getBoundingClientRect(),x=cv.left+L.cx,y=cv.top+L.cy,f=document.createElement('div');f.className='sn-screen';f.style.setProperty('--x',x+'px');f.style.setProperty('--y',y+'px');document.body.appendChild(f);setTimeout(()=>f.remove(),2200);
+  const g=document.querySelector('#v-home .h4-grid');if(g){g.classList.remove('sn-shake');void g.offsetWidth;g.classList.add('sn-shake');setTimeout(()=>g.classList.remove('sn-shake'),1300);}
+  document.querySelector('.ring-stage')?.classList.add('bh-shake');setTimeout(()=>document.querySelector('.ring-stage')?.classList.remove('bh-shake'),1200);
+}
 function paintCelestial(){
   const h=document.querySelector('.ring-stage .hprio');if(!h)return;
   const hr=new Date().getHours(),night=hr>=20||hr<7,all=h.classList.contains('alldone');
   h.classList.toggle('is-moon',night);
-  if(!all){CEL.timers.forEach(clearTimeout);CEL.timers=[];h.classList.remove('is-bh','bh-c','bh-x');CEL.sawOpen=true;return;}
-  if(h.classList.contains('is-bh')||h.classList.contains('bh-c')||h.classList.contains('bh-x'))return;
-  if(!CEL.sawOpen||matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('is-bh');return;}
-  const st=h.closest('.ring-stage'),T=(f,ms)=>CEL.timers.push(setTimeout(f,ms));
-  h.classList.add('bh-c');                                   /* 1. effondrement (1,5 s) */
-  T(()=>{h.classList.remove('bh-c');h.classList.add('bh-x');st&&st.classList.add('bh-shake');},1450);  /* 2. explosion */
-  T(()=>{h.classList.add('is-bh');},1900);                    /* 3. le trou noir grandit dans la lumière qui retombe */
-  T(()=>{h.classList.remove('bh-x');st&&st.classList.remove('bh-shake');},3300);
+  if(!all){CEL.timers.forEach(clearTimeout);CEL.timers=[];h.classList.remove('is-bh','bh-s','bh-c','bh-x','bh-run');CEL.sawOpen=true;CEL.boom=0;CV.debris=[];CEL.mode=night?'moon':'sun';celStart();return;}
+  if(CEL.mode==='seq'||CEL.mode==='bh'){celStart();return;}
+  if(!CEL.sawOpen||matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('is-bh');CEL.mode='bh';celStart();return;}
+  const T=(f,ms)=>CEL.timers.push(setTimeout(f,ms));
+  CEL.mode='seq';CEL.t0=performance.now();CEL.boom=0;CV.debris=[];CV.infall=[];
+  h.classList.add('bh-run','bh-s');                              /* géante rouge */
+  T(()=>{h.classList.remove('bh-s');h.classList.add('bh-c');},2800); /* effondrement */
+  T(()=>{h.classList.remove('bh-c');h.classList.add('bh-x');},3600); /* supernova : l'étoile disparaît */
+  T(()=>{h.classList.add('is-bh');},6200);
+  T(()=>{h.classList.remove('bh-run','bh-x');},8200);               /* le texte réapparaît sur le trou noir */
+  celStart();
 }
 function paintH4(){
   try{paintHomeHabits();}catch(e){}
@@ -4881,6 +5055,8 @@ function orbTick(now,once){
     /* Planètes : la face éclairée regarde le soleil (au centre) */
     if(ring){el.style.setProperty('--lx',(50-30*Math.cos(a)).toFixed(1)+'%');el.style.setProperty('--ly',(50-30*d).toFixed(1)+'%');}});
   if(!once)ORB.raf=requestAnimationFrame(orbTick);
+  /* filet de sécurité : relance le dessin du soleil / trou noir s'il s'est arrêté (onglet caché au chargement...) */
+  if(ring&&!once){try{if(!CV.raf&&CEL.mode!=='moon')celStart();}catch(e){}}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ORB.raf){ORB.last=0;ORB.raf=requestAnimationFrame(orbTick);}});
 /* ===== (inutilisé) Carrousel 3D de l'accueil, première version du 2026-12-12 ===== */
