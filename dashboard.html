@@ -2678,6 +2678,37 @@ button.vc-time{font:inherit;color:var(--gold2);font-weight:600;background:none;b
 .libgrid .lt .lt-a button{width:26px;height:26px;border-radius:8px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;cursor:pointer;display:grid;place-items:center}
 .libgrid .lt .lt-a button:hover{background:rgba(229,105,92,.9)}
 .libgrid .lt .lt-a button.lt-desc:hover{background:rgba(90,162,255,.9)}
+.libgrid .lt .lt-a button.lt-home:hover,.libgrid .lt .lt-a button.lt-home.on{background:var(--gold);color:#16120a}
+/* Galerie : section « Sur l'accueil » et fenêtre de choix des images */
+.hp-card{margin-bottom:26px;border-color:color-mix(in srgb,var(--gold) 38%,var(--line));background:linear-gradient(160deg,rgba(214,169,74,.08),transparent 60%),var(--card)}
+.hp-note{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.hp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.hp-it{position:relative;aspect-ratio:4/3;border-radius:12px;background-size:cover;background-position:center;border:1px solid var(--line)}
+.hp-it button{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:13px;opacity:0;transition:.2s;cursor:pointer}
+.hp-it:hover button{opacity:1}.hp-it button:hover{background:rgba(229,105,92,.95)}
+@media(hover:none){.hp-it button{opacity:1}}
+.hp-more{aspect-ratio:4/3;border-radius:12px;border:1.5px dashed var(--line2);background:rgba(255,255,255,.02);color:var(--muted);font-size:26px;cursor:pointer;transition:.2s}
+.hp-more:hover{border-color:var(--gold);color:var(--gold2)}
+.hp-ov .modal.hp-box{width:min(1100px,96vw);max-width:none;max-height:92vh;display:flex;flex-direction:column}
+.hp-top{display:flex;align-items:flex-start;gap:12px}.hp-top h3{margin:0}
+.hp-sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.hp-count{margin-left:auto;padding:6px 13px;border-radius:999px;font-weight:700;font-size:13px;background:var(--gold);color:#16120a;white-space:nowrap}
+.hp-tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none;flex:none}
+.hp-tabs::-webkit-scrollbar{display:none}
+.hp-tabs button{white-space:nowrap;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+.hp-tabs button:hover{border-color:var(--gold)}.hp-tabs small{opacity:.6}
+.hp-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 8px 0}
+.hp-gh{display:flex;align-items:center;gap:12px;margin:16px 0 8px}
+.hp-gh b{font-size:14px}
+.hp-all{font:inherit;font-size:12px;color:var(--gold2);background:none;border:0;cursor:pointer;padding:0;text-decoration:underline dotted;text-underline-offset:3px}
+.hp-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.hp-p{position:relative;aspect-ratio:4/3;border-radius:11px;border:2px solid transparent;background-color:#0a0d12;background-size:cover;background-position:center;cursor:pointer;padding:0;transition:transform .15s,border-color .15s,box-shadow .15s}
+.hp-p:hover{transform:scale(1.03)}
+.hp-p i{position:absolute;top:6px;right:6px;z-index:1;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;background:rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.75);color:transparent}
+.hp-p.on{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.hp-p.on::after{content:'';position:absolute;inset:0;border-radius:9px;background:rgba(214,169,74,.18)}
+.hp-p.on i{background:var(--gold);border-color:var(--gold);color:#16120a}
+@media(max-width:700px){.hp-pick,.hp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hp-ov{padding:8px!important}.hp-ov .modal.hp-box{width:100%;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:16px 14px}.hp-box .mact{flex-wrap:wrap;gap:8px}.hp-box .hp-none{order:3;width:100%}}
 .lbox .lb-cap b{display:block;max-width:min(760px,86vw);margin:0 auto 6px;font-size:16px;font-weight:500;line-height:1.5;color:#fff;white-space:pre-wrap}
 .lbox button.lb-ed{bottom:auto;top:18px;right:auto;left:18px;width:auto;padding:0 16px;font-size:14px}
 .libgrid .lt.mine{outline:2px solid rgba(214,169,74,.55);outline-offset:-2px}
@@ -3248,6 +3279,7 @@ body.web:not(.pc) .win-only{display:none!important}
 <!-- ===== GALERIE ===== -->
 <section class="view" id="v-gallery"><div class="page">
   <div class="ph"><div><div class="eyebrow">Ce que je construis</div><h1 class="display">Ma galerie</h1><p>Ces images défilent en fond sur l'accueil. Choisis à quel moment de la journée chacune apparaît.</p></div></div>
+  <div id="homePickSec"></div>
   <div class="sec-h"><h2 class="display">Mes thèmes</h2><span class="sub">Ajoute tes images dans le bon thème, retire celles qui ne te parlent pas (✕), clique sur une image pour la voir en grand.</span></div>
   <div id="libsec"></div>
   <div class="sec-h"><h2 class="display">Mes autres photos</h2><span class="sub">Les photos sans thème. Choisis à quel moment de la journée chacune apparaît.</span></div>
@@ -4060,6 +4092,9 @@ function renderBanners(){
 }
 /* Images de fond : tes photos (selon le moment de la journée) + les images incluses des thèmes choisis */
 function bgList(){
+  /* Images choisies à la main (section « Sur l'accueil » de la galerie) : si il y en a, ce sont les seules qui défilent */
+  const picks=homePickItems();
+  if(picks.length){const k=x=>(bgSeen0.has(x.id)?1:0)+bgRandOf(x.id);return picks.map(x=>({id:x.id,src:x.src,label:x.label})).sort((a,b)=>k(a)-k(b));}
   const m=momentNow(),all=sortedPhotos().filter(p=>!p.hidden);
   const allOk=all.filter(p=>!p.cat||S.settings.libCats.includes(p.cat));let mine=allOk.filter(p=>p.moment===m);mine=mine.concat(allOk.filter(p=>!p.moment));
   const dreamItems=S.dreams.filter(d=>!d.done&&d.cover).map(d=>({id:'dream:'+d.id,src:photoSrc(d.cover,2400),label:d.title,dream:true}));
@@ -7759,14 +7794,59 @@ function galTiles(c){
   return mine.concat(libVisible(c).map(e=>({kind:'lib',id:e.id,src:libUrl(e,2400),thumb:libUrl(e,400),label:e.label})));
 }
 function renderGallery(){
+  $('#homePickSec').innerHTML=homePickHtml();
   $('#libsec').innerHTML=LIB_CATS.map(([c,l])=>{const on=S.settings.libCats.includes(c),t=galTiles(c),nh=LIB.filter(e=>e.cat===c&&libHidden().includes(e.id)).length;
     return `<div class="card" style="margin-bottom:14px"><div class="ch" style="margin-bottom:0"><h2 style="color:var(--text);text-transform:none;letter-spacing:0;font-size:15px">${l} <span class="sub" style="font-weight:400">${t.length}</span></h2><div class="acts">${nh?`<button class="btn sm ghost" onclick="restoreLib('${c}')">Rétablir ${nh} image${nh>1?'s':''} retirée${nh>1?'s':''}</button>`:''}<button class="btn sm ${on?'primary':''}" onclick="toggleLibCat('${c}')">${on?"✓ Sur l'accueil":"Afficher sur l'accueil"}</button></div></div>
-      <div class="libgrid ${on?'':'off'}"><div class="lt-add" onclick="addToCat('${c}')">+ Ajouter une image</div>${t.map((x,i)=>`<div class="lt ${x.kind==='mine'?'mine':''}" style="${bgStyle(x.thumb)}" onclick="openLbox('${c}',${i})"><span>${esc(x.label)}</span><div class="lt-a">${x.kind==='mine'?`<button class="lt-desc" title="${x.cap?'Modifier la description':'Ajouter une description'}" onclick="event.stopPropagation();capPhoto('${x.id}')">✎</button>`:''}<button title="Voir en grand" onclick="event.stopPropagation();openLbox('${c}',${i})">⤢</button><button title="${x.kind==='mine'?'Supprimer ma photo':'Retirer cette image'}" onclick="event.stopPropagation();removeTile('${x.kind}','${x.id}')">✕</button></div></div>`).join('')}</div></div>`;}).join('');
+      <div class="libgrid ${on?'':'off'}"><div class="lt-add" onclick="addToCat('${c}')">+ Ajouter une image</div>${t.map((x,i)=>`<div class="lt ${x.kind==='mine'?'mine':''}" style="${bgStyle(x.thumb)}" onclick="openLbox('${c}',${i})"><span>${esc(x.label)}</span><div class="lt-a"><button class="lt-home ${homePicks().includes(x.id)?'on':''}" title="${homePicks().includes(x.id)?'Retirer de l’accueil':'Ajouter à la section « Sur l’accueil »'}" onclick="event.stopPropagation();toggleHomePick('${x.id}')">🏠</button>${x.kind==='mine'?`<button class="lt-desc" title="${x.cap?'Modifier la description':'Ajouter une description'}" onclick="event.stopPropagation();capPhoto('${x.id}')">✎</button>`:''}<button title="Voir en grand" onclick="event.stopPropagation();openLbox('${c}',${i})">⤢</button><button title="${x.kind==='mine'?'Supprimer ma photo':'Retirer cette image'}" onclick="event.stopPropagation();removeTile('${x.kind}','${x.id}')">✕</button></div></div>`).join('')}</div></div>`;}).join('');
   const list=galMine();
   paintHiddenPhotos();
   $('#gal').innerHTML=`<div class="ph-item lt-add" style="min-height:120px;display:grid;place-items:center;border:1px dashed var(--line2);cursor:pointer;color:var(--muted)" onclick="addToCat('')">+ Ajouter une photo</div>`+list.map(p=>`<div class="ph-item"><img src="${p.src}" alt="" style="cursor:zoom-in" onclick="openLbox('',${list.indexOf(p)})">${p.featured?'<span class="star">★ À la une</span>':''}${p.moment?`<span class="mom">${esc((MOMENTS.find(m=>m[0]===p.moment)||['',''])[1])}</span>`:''}<div class="ov" style="pointer-events:none">${p.caption?`<div class="cap">${esc(p.caption)}</div>`:''}<select style="pointer-events:auto" onchange="momentPhoto('${p.id}',this.value)" title="Moment de la journée">${MOMENTS.map(([v,l])=>`<option value="${v}"${(p.moment||'')===v?' selected':''}>Affichée : ${l.toLowerCase()}</option>`).join('')}</select><div class="acts" style="pointer-events:auto"><button class="btn sm" onclick="featPhoto('${p.id}')">${p.featured?'Retirer de la une':'★ À la une'}</button><button class="btn sm" onclick="capPhoto('${p.id}')">${p.caption?'✎ Description':'+ Description'}</button><button class="btn sm" onclick="hidePhoto('${p.id}',true)" title="La retirer de la galerie et du fond d'accueil, sans la supprimer">Masquer</button><button class="btn sm danger" onclick="delPhoto('${p.id}')">Supprimer</button></div></div></div>`).join('');
 }
 const galMine=()=>sortedPhotos().filter(p=>!p.cat&&!p.hidden);
+/* ===== Galerie : section « Sur l'accueil » : les images choisies à la main (S.settings.homePicks, identifiants de tes photos ou d'images incluses).
+   Si la liste n'est pas vide, l'accueil n'affiche qu'elles ; vide, il reprend les thèmes cochés. ===== */
+const homePicks=()=>Array.isArray(S.settings.homePicks)?S.settings.homePicks:(S.settings.homePicks=[]);
+function homePickItem(id){
+  const p=PH.find(x=>x.id===id&&!x.hidden);if(p)return {id,src:p.src,thumb:p.src,label:p.caption||''};
+  const e=LIB.find(x=>x.id===id);if(e&&!libHidden().includes(id))return {id,src:libUrl(e,2400),thumb:libUrl(e,400),label:e.label};
+  return null;}
+const homePickItems=()=>homePicks().map(homePickItem).filter(Boolean);
+function homePicksChanged(msg){save();bgShown=null;pIdx=0;if(cur==='gallery')renderGallery();if(msg)toast(msg);}
+function homePickHtml(){
+  const it=homePickItems();
+  return `<div class="card hp-card"><div class="ch" style="margin-bottom:0"><h2 style="color:var(--text);text-transform:none;letter-spacing:0;font-size:17px">🏠 Sur l'accueil <span class="sub" style="font-weight:400">${it.length}</span></h2>
+    <div class="acts">${it.length?`<button class="btn sm ghost" onclick="clearHomePicks()">Tout retirer</button>`:''}<button class="btn sm" onclick="importHomePicks()" title="Importer de nouvelles images depuis ton ordinateur ou ton téléphone">⬆ Importer</button><button class="btn sm primary" onclick="openHomePicker()">+ Choisir des images</button></div></div>
+    <p class="hp-note">${it.length?"Seules ces images défilent sur l'accueil. Retire-les toutes pour revenir aux thèmes cochés plus bas.":"Choisis toi-même les images qui défilent sur l'accueil : clique sur « Choisir des images » et sélectionne-en autant que tu veux. Tant que cette section est vide, l'accueil montre les thèmes cochés plus bas."}</p>
+    ${it.length?`<div class="hp-grid">${it.map(x=>`<div class="hp-it" style="${bgStyle(x.thumb)}" title="${esc(x.label)}"><button onclick="removeHomePick('${x.id}')" title="Retirer de l'accueil">✕</button></div>`).join('')}<button class="hp-more" onclick="openHomePicker()">+</button></div>`:''}</div>`;
+}
+function removeHomePick(id){S.settings.homePicks=homePicks().filter(x=>x!==id);homePicksChanged();}
+function toggleHomePick(id){const a=homePicks(),on=a.includes(id);S.settings.homePicks=on?a.filter(x=>x!==id):a.concat(id);homePicksChanged(on?'Retirée de l’accueil.':'Ajoutée à l’accueil.');}
+function clearHomePicks(){if(!confirm("Retirer toutes les images de la section « Sur l'accueil » ? L'accueil reprendra les thèmes cochés. Les images restent dans ta galerie."))return;S.settings.homePicks=[];homePicksChanged('Section vidée : l’accueil reprend les thèmes.');}
+function importHomePicks(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;
+  i.onchange=async()=>{const ids=await addPhotos([...i.files],'');if(!ids.length)return;S.settings.homePicks=homePicks().concat(ids.filter(id=>!homePicks().includes(id)));homePicksChanged(`${ids.length} image${ids.length>1?'s':''} ajoutée${ids.length>1?'s':''} à l’accueil.`);};i.click();}
+/* Fenêtre de choix : toutes les images de la galerie, groupées par thème ; un clic sélectionne ou désélectionne, « Valider » enregistre */
+function openHomePicker(){
+  const sel=new Set(homePicks());
+  const groups=[['Mes photos',galMine().map(p=>({id:p.id,thumb:p.src,label:p.caption||''}))]].concat(LIB_CATS.map(([c,l])=>[l,galTiles(c).map(x=>({id:x.id,thumb:x.thumb,label:x.label}))])).filter(g=>g[1].length);
+  const ov=document.createElement('div');ov.className='overlay hp-ov';
+  ov.innerHTML=`<div class="modal hp-box"><div class="hp-top"><div><h3>Images de l'accueil</h3><p class="hp-sub">Clique sur toutes les images que tu veux voir, puis « Valider ».</p></div><span class="hp-count"></span></div>
+    ${groups.length>1?`<div class="hp-tabs">${groups.map((g,i)=>`<button type="button" data-j="${i}">${esc(g[0])} <small>${g[1].length}</small></button>`).join('')}</div>`:''}
+    <div class="hp-scroll">${groups.length?groups.map((g,i)=>`<section id="hpg-${i}"><div class="hp-gh"><b>${esc(g[0])}</b><button type="button" class="hp-all" data-g="${i}"></button></div><div class="hp-pick">${g[1].map(x=>`<button type="button" class="hp-p" data-id="${esc(x.id)}" style="${bgStyle(x.thumb)}" title="${esc(x.label)}"><i>✓</i></button>`).join('')}</div></section>`).join(''):`<p class="hp-sub">Ta galerie est vide : utilise « Importer » pour ajouter des images.</p>`}</div>
+    <div class="mact"><button type="button" class="btn ghost hp-none">Tout désélectionner</button><span style="flex:1"></span><button type="button" class="btn hp-cancel">Annuler</button><button type="button" class="btn primary hp-ok">Valider</button></div></div>`;
+  const paint=()=>{ov.querySelectorAll('.hp-p').forEach(b=>b.classList.toggle('on',sel.has(b.dataset.id)));
+    ov.querySelectorAll('.hp-all').forEach(b=>{const ids=groups[+b.dataset.g][1].map(x=>x.id);b.textContent=ids.every(id=>sel.has(id))?'Tout désélectionner':'Tout sélectionner';});
+    ov.querySelector('.hp-count').textContent=`${sel.size} sélectionnée${sel.size>1?'s':''}`;};
+  const close=()=>{ov.remove();removeEventListener('keydown',key,true);};
+  const key=e=>{if(e.key==='Escape'){e.stopPropagation();close();}else if(e.key==='Enter'&&!e.target.closest('textarea')){e.preventDefault();ok();}};
+  const ok=()=>{const old=homePicks();S.settings.homePicks=old.filter(id=>sel.has(id)).concat([...sel].filter(id=>!old.includes(id)));close();homePicksChanged(sel.size?`${sel.size} image${sel.size>1?'s':''} sur l’accueil.`:'Section vide : l’accueil reprend les thèmes.');};
+  ov.addEventListener('click',e=>{const p=e.target.closest('.hp-p'),a=e.target.closest('.hp-all'),t=e.target.closest('.hp-tabs button');
+    if(p){sel.has(p.dataset.id)?sel.delete(p.dataset.id):sel.add(p.dataset.id);paint();}
+    else if(a){const ids=groups[+a.dataset.g][1].map(x=>x.id),all=ids.every(id=>sel.has(id));ids.forEach(id=>all?sel.delete(id):sel.add(id));paint();}
+    else if(t){const s=ov.querySelector('#hpg-'+t.dataset.j),sc=ov.querySelector('.hp-scroll');if(s&&sc)sc.scrollTo({top:s.offsetTop-sc.offsetTop,behavior:'smooth'});}
+    else if(e.target.closest('.hp-none')){sel.clear();paint();}
+    else if(e.target.closest('.hp-cancel'))close();else if(e.target.closest('.hp-ok'))ok();});
+  addEventListener('keydown',key,true);document.body.appendChild(ov);paint();
+}
 /* Images masquées (importées pour un objectif, un rêve, une collection…) : repliées en bas de la galerie, avec « Afficher dans la galerie » */
 function paintHiddenPhotos(){
   let box=$('#galHidden');if(!box){box=document.createElement('div');box.id='galHidden';$('#gal').insertAdjacentElement('afterend',box);}
