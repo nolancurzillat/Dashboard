@@ -3250,9 +3250,16 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 @media(max-width:1000px){.orb-portal{width:62%;height:76%}.orb-ring{width:90%}}
 /* Grille : bandeau (salutation + citation) au-dessus du cadran et du carrousel ; la mission du jour prend toute la hauteur à droite */
 @media(min-width:1001px){
-  .h4-grid{grid-template-areas:"head head side" "hud stage side";grid-template-rows:auto minmax(0,1fr);row-gap:clamp(10px,1.8vh,20px)}
+  .h4-grid{grid-template-areas:"head head stage" "hud side stage";grid-template-rows:auto minmax(0,1fr);row-gap:clamp(10px,1.8vh,20px)}
   .h4-head{grid-area:head}.h4-hud{grid-area:hud}.h4-stage{grid-area:stage}.h4-side{grid-area:side}
+  /* L'image n'est plus au centre (demande de Nolan) : la mission du jour prend le milieu, objectifs et tâches côte à côte ;
+     l'image passe dans la colonne de droite, plus étroite, sur toute la hauteur */
+  .h4-grid{grid-template-columns:minmax(260px,.8fr) minmax(0,1.75fr) minmax(280px,1fr)}
+  .h4-side{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:12px 16px}
+  .h4-side-h{grid-column:1/-1}
+  #v-home .h4 .h4-side .hprio,#v-home .h4 .h4-side .htasks{min-height:0;height:100%;overflow:auto}
 }
+@media(max-width:1000px){.h4-side{order:2}.h4-stage{order:3}}
 @media(min-width:1001px){#v-home .h4 .hprio{flex:0 1 auto}#v-home .h4 .htasks{flex:1 1 auto;min-height:150px}}
 @media(max-width:1000px){
   .h4-head{flex-direction:column;align-items:flex-start;gap:12px}
