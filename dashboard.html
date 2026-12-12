@@ -3305,6 +3305,52 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
   .ring-stage .orb-planet.rg{width:clamp(70px,22vw,110px)}
 }
 @media(prefers-reduced-motion:reduce){.ring-stage .hprio,.ring-stage .hprio .sun-corona,.ring-stage .hprio .sun-grain{animation:none}}
+/* ===== Soleil v2 (plus petit, plus réaliste) : photosphère claire avec assombrissement du bord, couronne courte et fine ===== */
+#v-home .h4 .ring-stage .hprio{height:min(80%,330px);padding:clamp(34px,4vh,48px) clamp(30px,3.2vh,40px);
+  background:radial-gradient(circle at 46% 44%,#fff3b8 0%,#ffe27a 22%,#ffc93a 45%,#ffa51c 66%,#f2780c 84%,#c94a06 96%,#a83a04 100%);
+  box-shadow:0 0 0 1px rgba(255,240,190,.7),0 0 18px 4px rgba(255,200,80,.75),0 0 50px 14px rgba(255,160,40,.42),0 0 110px 34px rgba(255,120,20,.18),inset 0 0 40px 8px rgba(190,70,0,.45);
+  animation:sunPulse2 7s ease-in-out infinite}
+@keyframes sunPulse2{50%{box-shadow:0 0 0 1px rgba(255,240,190,.8),0 0 22px 6px rgba(255,205,90,.85),0 0 60px 18px rgba(255,160,40,.48),0 0 120px 40px rgba(255,120,20,.2),inset 0 0 40px 8px rgba(190,70,0,.45)}}
+.ring-stage .hprio .sun-corona{inset:-13%;filter:blur(1.2px);animation-duration:160s;
+  background:repeating-conic-gradient(from 0deg,rgba(255,225,140,.55) 0deg .7deg,transparent .7deg 4.3deg),repeating-conic-gradient(from 2deg,rgba(255,190,90,.3) 0deg .5deg,transparent .5deg 2.9deg),radial-gradient(circle closest-side,rgba(255,200,90,.55) 78%,transparent 100%);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 78%,#000 80.5%,rgba(0,0,0,.35) 90%,transparent 100%);mask:radial-gradient(circle closest-side,transparent 78%,#000 80.5%,rgba(0,0,0,.35) 90%,transparent 100%)}
+/* Granulation et taches solaires discrètes */
+.ring-stage .hprio .sun-grain{opacity:.5;mix-blend-mode:multiply;
+  background:radial-gradient(circle at 70% 30%,rgba(150,60,0,.45) 0 5px,transparent 7px),radial-gradient(circle at 74% 34%,rgba(150,60,0,.3) 0 3px,transparent 5px),
+    radial-gradient(circle at 30% 40%,rgba(220,120,20,.35) 0 1.5px,transparent 2.5px) 0 0/9px 9px,radial-gradient(circle at 70% 60%,rgba(200,100,10,.3) 0 1.5px,transparent 2.5px) 4px 4px/8px 8px}
+/* Texte foncé sur la photosphère claire */
+#v-home .h4 .ring-stage .hprio .ch h2{color:#5a1c00!important;text-shadow:none;font-weight:800;opacity:1}
+.ring-stage .hprio .ch .btn{background:rgba(120,40,0,.14);border-color:rgba(120,40,0,.35);color:#6b2300}
+.ring-stage .hprio .prow .sub{display:none}
+.ring-stage .hprio #prio{text-shadow:none!important}
+.ring-stage .hprio .prow{border-color:rgba(120,40,0,.16)!important}
+.ring-stage .hprio .prow .t,.ring-stage .hprio .prow .tx,.ring-stage .hprio .prow span,.ring-stage .hprio .prow div{color:#3d1400!important}
+.ring-stage .hprio .prow.done .t,.ring-stage .hprio .prow.done span{color:rgba(61,20,0,.55)!important}
+.ring-stage .hprio .prow .check{border-color:rgba(110,35,0,.45)!important;background:rgba(255,255,255,.25)}
+.ring-stage .hprio .pnum{color:rgba(110,35,0,.35)!important}
+.ring-stage .hprio .pbar span,.ring-stage .hprio .pbar i{background:rgba(110,35,0,.18)}
+/* ===== Planètes v2 : vraie impression de sphère qui tourne ===== */
+.ring-stage .orb-planet.rg i{background-size:auto 135%;background-repeat:no-repeat;animation:plSpin var(--spin,46s) ease-in-out infinite alternate;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 18px 2px var(--atm,rgba(120,180,255,.45)),0 22px 34px -10px rgba(0,0,0,.7)}
+@keyframes plSpin{from{background-position:0% 50%}to{background-position:100% 50%}}
+.ring-stage .orb-planet.rg::after{
+  background:radial-gradient(circle at var(--lx,32%) var(--ly,28%),rgba(255,245,220,.55) 0,rgba(255,225,180,.16) 18%,transparent 36%),
+             radial-gradient(circle at var(--lx,32%) var(--ly,28%),transparent 38%,rgba(2,4,16,.28) 62%,rgba(0,0,8,.72) 92%),
+             radial-gradient(circle closest-side,transparent 86%,var(--atm,rgba(150,200,255,.5)) 98%,transparent 100%)}
+/* Ombre portée sous chaque planète, qui suit sa profondeur */
+.ring-stage .orb-planet.rg{filter:brightness(var(--dim,1)) drop-shadow(0 18px 16px rgba(0,0,0,.35))}
+/* Légende : il ne reste que les deux flèches */
+#v-home .h4 .hfl-cap{gap:14px}
+/* Petite case « Habitudes du jour » sous les tâches */
+#v-home .h4 .hhab{margin-top:12px;padding:14px 16px}
+.hhab .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hh-list{display:flex;flex-wrap:wrap;gap:7px}
+.hh-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 11px 5px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:rgba(255,255,255,.82);font:inherit;font-size:12.5px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.hh-chip b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.hh-chip:hover{transform:translateY(-1px);border-color:var(--hc)}
+.hh-chip.on{background:color-mix(in srgb,var(--hc) 30%,transparent);border-color:var(--hc);color:#fff}
+.hh-chip.on b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5)}
+@media(max-width:1000px){#v-home .h4 .ring-stage .hprio{height:auto;width:80%}}
 .ring-stage .orb-planet.rg{cursor:zoom-in}
 @media(max-width:1000px){
   #v-home .h4 .hflow{height:auto}
@@ -3509,6 +3555,7 @@ body.web:not(.pc) .win-only{display:none!important}
             <div class="tlist" id="tlist"></div>
             <label class="tadd"><span class="tplus">+</span><input id="tinput" placeholder="Ajouter une tâche, puis Entrée" maxlength="200" autocomplete="off"></label>
           </div>
+          <div class="glass hhab" id="hhab"></div>
         </div>
       </div>
       <div class="sp-title"><span>Sessions de travail</span><button type="button" class="sp-free" id="spFree" onclick="startFree()"></button></div>
@@ -4409,6 +4456,7 @@ function h4WorkToday(){const k=dk(),day=o=>((o&&o.days)||{})[k]||0;
   try{if(S.free)t+=day(freeS());}catch(e){}
   if(S.chrono)t+=chronoSec();return t;}
 function paintH4(){
+  try{paintHomeHabits();}catch(e){}
   const ring=document.querySelector('.h4-ring');if(!ring)return;
   const tk=ring.querySelector('.h4-ticks');
   if(!tk.childElementCount)tk.innerHTML=[...Array(60)].map((_,i)=>{const a=i/60*2*Math.PI,big=i%5===0,r1=big?93:95,r2=99;return `<line x1="${(100+r1*Math.sin(a)).toFixed(2)}" y1="${(100-r1*Math.cos(a)).toFixed(2)}" x2="${(100+r2*Math.sin(a)).toFixed(2)}" y2="${(100-r2*Math.cos(a)).toFixed(2)}" class="${big?'b':''}"/>`;}).join('');
@@ -4576,13 +4624,22 @@ function paintFlow(list){
   if(st.dataset.sig!==sig){st.dataset.sig=sig;
     st.querySelectorAll('.orb-planet').forEach(el=>{el.dataset.k='';el.classList.add('out');setTimeout(()=>el.remove(),600);});
     const ATM=['rgba(120,180,255,.5)','rgba(255,170,110,.45)','rgba(140,230,200,.42)','rgba(200,150,255,.45)'];
-    ids.forEach((it,j)=>{const el=document.createElement('button');el.type='button';el.className='orb-planet rg'+(j%3===1?' ringed':'');el.style.setProperty('--atm',ATM[j%4]);el.dataset.k=it.id;
+    ids.forEach((it,j)=>{const el=document.createElement('button');el.type='button';el.className='orb-planet rg'+(j%3===1?' ringed':'');el.style.setProperty('--atm',ATM[j%4]);el.style.setProperty('--spin',(32+((j*11)%5)*8)+'s');el.dataset.k=it.id;
       el.dataset.a=(j*2*Math.PI/m-Math.PI/2).toFixed(4);el.title=(it.label||'Image')+' : voir en grand';
       el.innerHTML=`<i style="${bgStyle(it.src)}"></i>`;st.appendChild(el);});
     orbTick(performance.now(),true);}
   if(!ORB.raf){ORB.last=0;ORB.raf=requestAnimationFrame(orbTick);}
   try{h4Ambient(list[i0].src);}catch(e){}
-  cap.innerHTML=n>1?`<button class="hfl-nav" title="Images précédentes" onclick="pIdx--;renderBg(false)">‹</button><span class="hfl-t">${capLabel(list[i0])}</span><span class="hfl-n">${i0+1} / ${n}</span><button class="hfl-nav" title="Images suivantes" onclick="renderBg(true)">›</button>`:`<span class="hfl-t">${capLabel(list[i0])}</span>`;
+  cap.innerHTML=n>1?`<button class="hfl-nav" title="Changer les images" onclick="pIdx-=Math.min(8,bgList().length);renderBg(false)">‹</button><button class="hfl-nav" title="Changer les images" onclick="pIdx+=Math.min(8,bgList().length);renderBg(false)">›</button>`:'';
+  paintHomeHabits();
+}
+/* Petite case « Habitudes du jour » sous les tâches : une pastille par habitude, un clic la coche ou la décoche */
+function paintHomeHabits(){
+  const B=$('#hhab');if(!B)return;const k=dk();
+  if(!S.habits.length){B.innerHTML=`<div class="ch"><h2 style="color:rgba(255,255,255,.7)">Habitudes du jour</h2></div><button class="btn sm" onclick="go('habits')">+ Créer une habitude</button>`;return;}
+  const d=S.habits.filter(h=>h.log[k]).length;
+  B.innerHTML=`<div class="ch"><h2 style="color:rgba(255,255,255,.7)">Habitudes du jour</h2><span class="tcount">${d}/${S.habits.length}</span></div>
+    <div class="hh-list">${S.habits.map(h=>`<button type="button" class="hh-chip ${h.log[k]?'on':''}" style="--hc:${h.color}" title="${esc(h.name)}" onclick="toggleHabit('${h.id}','${k}');paintH4()"><span>${h.icon}</span><b>${esc(h.name)}</b></button>`).join('')}</div>`;
 }
 function paintFlowDuo(list){
   const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
