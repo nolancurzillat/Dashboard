@@ -3187,6 +3187,34 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 @media(min-width:1001px) and (max-height:760px){.h4-stats{display:none}#v-home .h4 .hquote blockquote{-webkit-line-clamp:1}}
 .h4-stage{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .hfl-card{height:88%;max-width:64%}
+/* ===== Orbite : portail aux bords vivants + images en planètes ===== */
+#v-home .h4 .h4-stage{overflow:visible;-webkit-mask-image:none;mask-image:none}
+.orb-stage{perspective:none}
+.orb-stage::after{display:none}
+.orb-ring{position:absolute;left:50%;top:50%;width:86%;height:80%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,255,255,.13);box-shadow:0 0 30px rgba(140,180,255,.08) inset;pointer-events:none}
+.orb-ring.r2{width:96%;height:92%;border:1px dashed rgba(242,205,120,.14);animation:orbSpin 120s linear infinite}
+@keyframes orbSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.orb-portal{position:absolute;left:50%;top:50%;z-index:4;width:62%;height:88%;overflow:hidden;cursor:zoom-in;isolation:isolate;
+  transform:translate(-50%,-50%) translate(calc(var(--px,0)*-14px),calc(var(--py,0)*-10px));transition:transform .6s var(--ease);
+  border:1.5px solid rgba(255,255,255,.2);background:#04071a;
+  box-shadow:0 0 0 8px rgba(242,205,120,.05),0 0 0 9px rgba(255,255,255,.06),0 30px 80px rgba(0,0,0,.55),0 0 70px rgba(120,160,255,.28);
+  animation:orbMorph 20s ease-in-out infinite}
+@keyframes orbMorph{0%,100%{border-radius:34% 66% 63% 37%/40% 36% 64% 60%}25%{border-radius:64% 36% 38% 62%/60% 66% 34% 40%}50%{border-radius:44% 56% 30% 70%/34% 56% 44% 66%}75%{border-radius:30% 70% 60% 40%/64% 34% 66% 36%}}
+.orb-layer img{left:5%;top:5%;width:90%;height:90%}
+.orb-layer{position:absolute;inset:0;z-index:1}
+.orb-fill{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.55) saturate(1.35)}
+.orb-layer img{position:absolute;left:8%;top:8%;width:84%;height:84%;object-fit:contain;transform:translate(calc(var(--px,0)*12px),calc(var(--py,0)*9px));transition:transform .6s var(--ease);filter:drop-shadow(0 12px 30px rgba(0,0,0,.45))}
+.orb-layer.in{z-index:2;clip-path:circle(0% at var(--ox,50%) var(--oy,50%));transition:clip-path 1.2s cubic-bezier(.65,.05,.25,1)}
+.orb-layer.in.go{clip-path:circle(150% at var(--ox,50%) var(--oy,50%))}
+.orb-glow{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(110% 80% at 28% 12%,rgba(255,255,255,.13),transparent 48%),radial-gradient(closest-side,transparent 72%,rgba(4,7,26,.5))}
+.orb-planet{position:absolute;left:0;top:0;width:clamp(56px,6.8vw,112px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;will-change:transform;filter:brightness(var(--dim,1));transition:opacity .55s ease,filter .3s;animation:orbIn .7s ease both}
+.orb-planet i{position:absolute;inset:0;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 0 0 6px rgba(242,205,120,.1),0 12px 30px rgba(0,0,0,.55),0 0 26px rgba(140,180,255,.35);transition:transform .35s var(--ease)}
+.orb-planet::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(70% 55% at 32% 22%,rgba(255,255,255,.35),transparent 60%),radial-gradient(closest-side,transparent 70%,rgba(0,0,20,.35));pointer-events:none}
+.orb-planet:hover{filter:brightness(1.12)}.orb-planet:hover i{transform:scale(1.14)}
+.orb-planet.out{opacity:0;pointer-events:none}
+@keyframes orbIn{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.orb-portal,.orb-ring.r2{animation:none}.orb-layer.in{transition:none}}
+@media(max-width:1000px){.orb-portal{width:62%;height:76%}.orb-ring{width:90%}}
 /* Grille : bandeau (salutation + citation) au-dessus du cadran et du carrousel ; la mission du jour prend toute la hauteur à droite */
 @media(min-width:1001px){
   .h4-grid{grid-template-areas:"head head side" "hud stage side";grid-template-rows:auto minmax(0,1fr);row-gap:clamp(10px,1.8vh,20px)}
@@ -4403,10 +4431,74 @@ function renderBg(advance){
     f.querySelector('figcaption').innerHTML=capLabel(q);});
   bgMarkSeen([0,1,2].slice(0,Math.min(3,list.length)).map(k=>list[(pIdx+k)%list.length].id),list.length);
 }
-/* ===== Carrousel 3D de l'accueil (2026-12-12) : l'image actuelle de face, jusqu'à deux voisines de chaque côté, inclinées
-   en perspective avec un reflet sur le « sol ». Un clic sur une voisine la fait venir au centre (rotation animée),
-   un clic sur l'image du centre l'ouvre en grand. Les cartes sont réutilisées d'un appel à l'autre pour que le mouvement soit fluide. */
+/* ===== Accueil : « Orbite » (2026-12-12, remplace le carrousel 3D que Nolan n'a pas aimé).
+   L'image actuelle vit dans un portail aux bords vivants (forme qui ondule lentement) ; les 6 images suivantes sont de petites
+   planètes qui tournent autour sur une ellipse : celles de devant passent devant le portail et grossissent, celles de derrière
+   passent derrière, plus petites et plus sombres (effet 3D). Un clic sur une planète l'ouvre dans le portail avec une
+   révélation circulaire qui part de la planète ; un clic sur le portail ouvre l'image en grand. La souris fait légèrement
+   bouger le portail (parallaxe) et survoler la scène met l'orbite en pause. Glisser du doigt sur téléphone. ===== */
+const ORB={n:6,a:{},t:0,last:0,raf:0,hover:false,from:null};
 function paintFlow(list){
+  const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
+  if(!st.__orb){st.__orb=1;st.classList.add('orb-stage');
+    st.innerHTML=`<div class="orb-ring" aria-hidden="true"></div><div class="orb-ring r2" aria-hidden="true"></div><div class="orb-portal" title="Voir en grand"><div class="orb-glow" aria-hidden="true"></div></div>`;
+    st.querySelector('.orb-portal').addEventListener('click',()=>{const x=bgList()[((pIdx%Math.max(1,bgList().length))+bgList().length)%Math.max(1,bgList().length)];if(x)showFullImage(x.src,x.label);});
+    st.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')ORB.hover=true;});st.addEventListener('pointerleave',()=>{ORB.hover=false;st.style.setProperty('--px','0');st.style.setProperty('--py','0');});
+    st.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=st.getBoundingClientRect();st.style.setProperty('--px',((e.clientX-r.left)/r.width-.5).toFixed(3));st.style.setProperty('--py',((e.clientY-r.top)/r.height-.5).toFixed(3));});
+    let x0=null;st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+    st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){st.__swiped=Date.now();if(dx<0)renderBg(true);else{pIdx--;renderBg(false);}}},{passive:true});
+    st.addEventListener('click',e=>{if(Date.now()-(st.__swiped||0)<400){e.stopPropagation();e.preventDefault();}},true);}
+  const portal=st.querySelector('.orb-portal');
+  if(!n){portal.querySelectorAll('.orb-layer').forEach(x=>x.remove());st.querySelectorAll('.orb-planet').forEach(x=>x.remove());cap.innerHTML=`<button class="btn sm" onclick="go('gallery')">+ Ajouter des images</button>`;return;}
+  const i0=((pIdx%n)+n)%n,p=list[i0];
+  /* Le portail : nouvelle couche révélée en cercle depuis la planète cliquée (ou depuis le centre) */
+  const curL=portal.querySelector('.orb-layer:last-of-type');
+  if(!curL||curL.dataset.k!==p.id){
+    const L=document.createElement('div');L.className='orb-layer';L.dataset.k=p.id;
+    L.innerHTML=`<span class="orb-fill" style="${bgStyle(p.src)}"></span><img alt="" src="${esc(p.src)}">`;
+    const o=ORB.from||{x:50,y:50};ORB.from=null;L.style.setProperty('--ox',o.x+'%');L.style.setProperty('--oy',o.y+'%');
+    if(curL){L.classList.add('in');portal.appendChild(L);requestAnimationFrame(()=>requestAnimationFrame(()=>L.classList.add('go')));
+      setTimeout(()=>{portal.querySelectorAll('.orb-layer').forEach(x=>{if(x!==L)x.remove();});L.classList.remove('in','go');},1300);}
+    else portal.appendChild(L);
+  }
+  /* Les planètes : les 6 images suivantes ; une planète déjà en orbite garde sa place, une nouvelle prend la place libérée */
+  const want=[];for(let k=1;k<=Math.min(ORB.n,n-1);k++)want.push({it:list[(i0+k)%n],k});
+  const olds=[...st.querySelectorAll('.orb-planet')],free=[];
+  olds.forEach(el=>{if(!want.some(w=>w.it.id===el.dataset.k)){free.push(+el.dataset.a);el.classList.add('out');setTimeout(()=>el.remove(),600);el.dataset.k='';}});
+  const used=olds.filter(el=>el.dataset.k).map(el=>+el.dataset.a);
+  want.forEach(({it,k},j)=>{let el=olds.find(x=>x.dataset.k===it.id);
+    if(!el){el=document.createElement('button');el.type='button';el.className='orb-planet';el.dataset.k=it.id;
+      el.innerHTML=`<i style="${bgStyle(it.src)}"></i>`;
+      /* Place libérée par la planète partie, sinon l'angle le plus éloigné des planètes déjà en orbite */
+      const gap=(u,c)=>Math.abs((((u-c)%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI);
+      let a=free.length?free.shift():null;
+      if(a===null){let best=0,bd=-1;for(let s=0;s<24;s++){const c=s*Math.PI/12,dd=used.length?Math.min(...used.map(u=>gap(u,c))):Math.PI-c;if(dd>bd){bd=dd;best=c;}}a=best;}
+      used.push(a);el.dataset.a=a;
+      el.onclick=e=>{e.stopPropagation();const pr=portal.getBoundingClientRect(),r=el.getBoundingClientRect();
+        ORB.from={x:Math.round(((r.left+r.width/2)-pr.left)/pr.width*100),y:Math.round(((r.top+r.height/2)-pr.top)/pr.height*100)};
+        const L2=bgList(),ix=L2.findIndex(y=>y.id===el.dataset.k);if(ix>=0){pIdx=ix;renderBg(false);}};
+      st.appendChild(el);}
+    el.title=(it.label||'Image')+' : l’ouvrir';});
+  orbTick(performance.now(),true);if(!ORB.raf)ORB.raf=requestAnimationFrame(orbTick);
+  cap.innerHTML=`${n>1?`<button class="hfl-nav" title="Image précédente" onclick="pIdx--;renderBg(false)">‹</button>`:''}<span class="hfl-t">${capLabel(p)}</span>${n>1?`<span class="hfl-n">${i0+1} / ${n}</span><button class="hfl-nav" title="Image suivante" onclick="renderBg(true)">›</button>`:''}`;
+}
+/* Mouvement des planètes (≈ un tour en 80 s), arrêté hors de l'accueil ou quand l'onglet est caché */
+function orbTick(now,once){
+  const st=document.querySelector('.orb-stage');if(!once)ORB.raf=0;
+  if(!st||cur!=='home'||document.hidden){return;}
+  const dt=ORB.last?Math.min(100,now-ORB.last):0;ORB.last=now;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!ORB.hover&&!still&&!once)ORB.t+=dt*2*Math.PI/80000;
+  const W=st.clientWidth,Hh=st.clientHeight,cx=W/2,cy=Hh/2,rx=W*.43,ry=Hh*.40;
+  st.querySelectorAll('.orb-planet').forEach(el=>{if(!el.dataset.k&&el.classList.contains('out'))return;
+    const a=+el.dataset.a+ORB.t,d=Math.sin(a),sc=.62+.38*(d+1)/2;
+    el.style.transform=`translate(${(cx+rx*Math.cos(a)).toFixed(1)}px,${(cy+ry*d).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`;
+    el.style.zIndex=d>0?6:2;el.style.setProperty('--dim',(0.5+0.5*(d+1)/2).toFixed(2));});
+  if(!once)ORB.raf=requestAnimationFrame(orbTick);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ORB.raf){ORB.last=0;ORB.raf=requestAnimationFrame(orbTick);}});
+/* ===== (inutilisé) Carrousel 3D de l'accueil, première version du 2026-12-12 ===== */
+function paintFlow3D(list){
   const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
   /* Glisser du doigt (téléphone) : vers la gauche = image suivante, vers la droite = précédente */
   if(!st.__sw){st.__sw=1;let x0=null;st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
