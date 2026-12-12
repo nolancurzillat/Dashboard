@@ -3264,7 +3264,47 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
   box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08),0 0 50px rgba(242,205,120,.12)}
 .ring-stage .orb-planet.rg{width:clamp(74px,6.6vw,124px);aspect-ratio:4/3;border-radius:14px}
 .ring-stage{margin-bottom:10px}
-.ring-stage .orb-planet.rg i,.ring-stage .orb-planet.rg::after{border-radius:14px}
+/* ===== Le soleil : la case des objectifs devient un astre rond, chaud et rayonnant ===== */
+#v-home .h4 .ring-stage .hprio{width:auto;height:min(96%,420px);aspect-ratio:1;max-height:none;overflow:visible;border:0;border-radius:50%;
+  box-sizing:border-box;padding:clamp(40px,4.6vh,58px) clamp(34px,3.6vh,48px);display:flex;flex-direction:column;justify-content:center;backdrop-filter:none;
+  background:radial-gradient(circle at 42% 36%,#d4591a 0%,#a8340e 38%,#7c1d0a 66%,#c2410c 84%,#f59e0b 94%,#fde68a 100%);
+  box-shadow:0 0 0 2px rgba(253,230,138,.55),0 0 38px 10px rgba(255,170,50,.55),0 0 110px 36px rgba(255,120,30,.32),0 0 220px 70px rgba(255,90,20,.14),inset -26px -30px 60px rgba(60,6,0,.55),inset 18px 16px 40px rgba(255,210,120,.28);
+  animation:sunPulse 6s ease-in-out infinite}
+@keyframes sunPulse{50%{box-shadow:0 0 0 2px rgba(253,230,138,.7),0 0 48px 14px rgba(255,180,60,.62),0 0 130px 44px rgba(255,120,30,.36),0 0 240px 80px rgba(255,90,20,.16),inset -26px -30px 60px rgba(60,6,0,.55),inset 18px 16px 40px rgba(255,210,120,.32)}}
+.ring-stage .hprio .sun-corona{position:absolute;inset:-24%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,200,90,.38) 0deg 2.2deg,transparent 2.2deg 9deg),repeating-conic-gradient(from 4deg,rgba(255,150,40,.22) 0deg 1.4deg,transparent 1.4deg 6deg);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 64%,#000 68%,rgba(0,0,0,.5) 82%,transparent 100%);mask:radial-gradient(circle closest-side,transparent 64%,#000 68%,rgba(0,0,0,.5) 82%,transparent 100%);
+  animation:sunSpin 90s linear infinite;filter:blur(.6px)}
+.ring-stage .hprio .sun-grain{position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:0;opacity:.35;mix-blend-mode:overlay;
+  background:radial-gradient(circle at 30% 40%,rgba(255,220,150,.5) 0 2px,transparent 3px) 0 0/14px 14px,radial-gradient(circle at 70% 60%,rgba(80,10,0,.5) 0 2px,transparent 3px) 7px 7px/12px 12px;animation:sunSpin 240s linear infinite reverse}
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+.ring-stage .hprio>*:not(.sun-corona):not(.sun-grain){position:relative;z-index:1}
+.ring-stage .hprio .ch{flex-direction:column;align-items:center;gap:3px;margin-bottom:4px;text-align:center}
+.ring-stage .hprio .ch .btn{padding:3px 10px;font-size:11px;min-height:0}
+#v-home .h4 .ring-stage .hprio .prow{padding:5px 0}
+.ring-stage .hprio .ch h2{color:#fff3d6!important;text-shadow:0 1px 8px rgba(90,20,0,.7)}
+.ring-stage .hprio .ch .btn{background:rgba(60,10,0,.35);border-color:rgba(255,220,150,.45);color:#fff3d6}
+.ring-stage .hprio .prow{border-color:rgba(255,220,160,.18)}
+.ring-stage .hprio .prow .t,.ring-stage .hprio #prio{text-shadow:0 1px 6px rgba(70,12,0,.6)}
+.ring-stage .hprio .pbar{width:72%;margin:8px auto 0}
+#v-home .h4 .ring-stage .hprio #prio{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:none}
+#v-home .h4 .ring-stage .hprio.alldone{box-shadow:0 0 0 2px rgba(255,240,170,.9),0 0 60px 18px rgba(255,210,80,.7),0 0 160px 60px rgba(255,170,40,.4),inset -26px -30px 60px rgba(60,6,0,.5)}
+/* ===== Les planètes : images rondes, ombrées comme des sphères, éclairées du côté du soleil, certaines avec un anneau ===== */
+.ring-stage .orb-planet.rg{width:clamp(96px,9.2vw,170px);aspect-ratio:1;border-radius:50%}
+.ring-stage .orb-planet.rg i{border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 22px 2px var(--atm,rgba(120,180,255,.45)),0 14px 30px rgba(0,0,0,.55)}
+.ring-stage .orb-planet.rg::after{border-radius:50%;
+  background:radial-gradient(circle at var(--lx,32%) var(--ly,28%),rgba(255,240,210,.5) 0,rgba(255,220,170,.12) 22%,transparent 42%),
+             radial-gradient(circle at var(--lx,32%) var(--ly,28%),transparent 38%,rgba(2,4,16,.55) 68%,rgba(0,0,8,.88) 92%)}
+.ring-stage .orb-planet.rg.ringed::before{content:'';position:absolute;left:-34%;right:-34%;top:38%;height:24%;border-radius:50%;z-index:2;pointer-events:none;
+  border:3px solid rgba(240,215,170,.6);box-shadow:0 0 10px rgba(240,215,170,.35),inset 0 0 6px rgba(240,215,170,.3);transform:rotate(-16deg);
+  -webkit-mask:linear-gradient(transparent 0 50%,#000 50% 100%);mask:linear-gradient(transparent 0 50%,#000 50% 100%)}
+.ring-stage .orb-planet.rg.ringed i{outline:0}
+.ring-stage .orb-planet.rg:hover i{transform:scale(1.08)}
+@media(max-width:1000px){
+  #v-home .h4 .ring-stage .hprio{width:84%;height:auto;padding:17% 14% 14%}
+  .ring-stage .orb-planet.rg{width:clamp(70px,22vw,110px)}
+}
+@media(prefers-reduced-motion:reduce){.ring-stage .hprio,.ring-stage .hprio .sun-corona,.ring-stage .hprio .sun-grain{animation:none}}
 .ring-stage .orb-planet.rg{cursor:zoom-in}
 @media(max-width:1000px){
   #v-home .h4 .hflow{height:auto}
@@ -3450,6 +3490,7 @@ body.web:not(.pc) .win-only{display:none!important}
           <!-- Carrousel 3D : l'image principale de face, les voisines inclinées en perspective (paintFlow) -->
           <div class="hflow" id="hflow"><div class="hfl-stage">
             <div class="glass hprio">
+              <span class="sun-corona" aria-hidden="true"></span><span class="sun-grain" aria-hidden="true"></span>
               <div class="ch"><h2 style="color:rgba(255,255,255,.7)">Mes objectifs du jour</h2><div class="acts"><button class="btn sm" onclick="openMorning(1)">Modifier</button></div></div>
               <div id="prio"></div>
               <div class="pbar" id="pbar"></div>
@@ -4534,7 +4575,8 @@ function paintFlow(list){
   const sig=ids.map(x=>x.id).join('|');
   if(st.dataset.sig!==sig){st.dataset.sig=sig;
     st.querySelectorAll('.orb-planet').forEach(el=>{el.dataset.k='';el.classList.add('out');setTimeout(()=>el.remove(),600);});
-    ids.forEach((it,j)=>{const el=document.createElement('button');el.type='button';el.className='orb-planet rg';el.dataset.k=it.id;
+    const ATM=['rgba(120,180,255,.5)','rgba(255,170,110,.45)','rgba(140,230,200,.42)','rgba(200,150,255,.45)'];
+    ids.forEach((it,j)=>{const el=document.createElement('button');el.type='button';el.className='orb-planet rg'+(j%3===1?' ringed':'');el.style.setProperty('--atm',ATM[j%4]);el.dataset.k=it.id;
       el.dataset.a=(j*2*Math.PI/m-Math.PI/2).toFixed(4);el.title=(it.label||'Image')+' : voir en grand';
       el.innerHTML=`<i style="${bgStyle(it.src)}"></i>`;st.appendChild(el);});
     orbTick(performance.now(),true);}
@@ -4653,7 +4695,9 @@ function orbTick(now,once){
   st.querySelectorAll('.orb-planet').forEach(el=>{if(!el.dataset.k&&el.classList.contains('out'))return;
     const a=+el.dataset.a+ORB.t,d=Math.sin(a),sc=.62+.38*(d+1)/2;
     el.style.transform=`translate(${(cx+rx*Math.cos(a)).toFixed(1)}px,${(cy+ry*d).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`;
-    el.style.zIndex=d>0?6:2;el.style.setProperty('--dim',(0.5+0.5*(d+1)/2).toFixed(2));});
+    el.style.zIndex=d>0?6:2;el.style.setProperty('--dim',(0.5+0.5*(d+1)/2).toFixed(2));
+    /* Planètes : la face éclairée regarde le soleil (au centre) */
+    if(ring){el.style.setProperty('--lx',(50-30*Math.cos(a)).toFixed(1)+'%');el.style.setProperty('--ly',(50-30*d).toFixed(1)+'%');}});
   if(!once)ORB.raf=requestAnimationFrame(orbTick);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ORB.raf){ORB.last=0;ORB.raf=requestAnimationFrame(orbTick);}});
