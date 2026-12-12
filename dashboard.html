@@ -3094,8 +3094,8 @@ body.cl-locked>#jarvis{display:none}
 #v-home .h4 .hwrap{max-width:1760px;padding-left:clamp(20px,2.6vw,44px);padding-right:clamp(20px,2.6vw,44px)}
 .h4-grid{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(0,2.15fr) minmax(300px,.95fr);gap:clamp(18px,2.2vw,34px);align-items:stretch}
 /* Cadran */
-.h4-hud{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;gap:clamp(6px,1.3vh,14px)}
-.h4-clock{position:relative;width:min(100%,clamp(170px,31vh,300px));aspect-ratio:1;flex:none}
+.h4-hud{display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;min-width:0;gap:clamp(8px,1.4vh,16px)}
+.h4-clock{position:relative;width:min(100%,clamp(140px,23vh,250px));aspect-ratio:1;flex:none;margin:8px 0}
 .h4-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .h4-ring circle{fill:none}
 .h4-ticks line{stroke:rgba(255,255,255,.16);stroke-width:.8}.h4-ticks line.b{stroke:rgba(255,255,255,.42);stroke-width:1.5}
@@ -3116,12 +3116,16 @@ body.cl-locked>#jarvis{display:none}
 .h4-lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .h4-lg .d i{background:var(--gold2);box-shadow:0 0 8px var(--gold2)}.h4-lg .o i{background:#43d18f;box-shadow:0 0 8px #43d18f}
 .h4-lg b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
-.h4-msg{margin:6px 0 0;font-size:13.5px;font-weight:600;color:var(--gold2)}.h4-msg.win{color:#7ee8b2}
-#v-home .h4 .hgreet{font-size:clamp(20px,2.9vh,30px);margin:2px 0 0;line-height:1.15}
-#v-home .h4 .hquote{margin:0;max-width:380px}
-#v-home .h4 .hquote blockquote{font-size:clamp(13.5px,1.85vh,17.5px);line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* Bandeau du haut : salutation et phrase du jour à gauche, citation à droite */
+.h4-head{display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(20px,4vw,70px);flex:none}
+.h4-hello{min-width:0}
+#v-home .h4 .hgreet{font-size:clamp(26px,3.9vh,42px);margin:0;line-height:1.1;letter-spacing:-.5px;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+.h4-msg{margin:6px 0 0;font-size:clamp(13.5px,1.7vh,15.5px);font-weight:600;color:var(--gold2)}.h4-msg.win{color:#7ee8b2}
+.h4-msg::before{content:'';display:inline-block;width:22px;height:2px;margin-right:10px;vertical-align:4px;background:currentColor;border-radius:2px}
+#v-home .h4 .hquote{margin:0;max-width:min(46%,620px);text-align:right}
+#v-home .h4 .hquote blockquote{font-size:clamp(14px,1.9vh,18px);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #v-home .h4 .hquote cite{display:block;margin-top:4px}
-#v-home .h4 .hquote .qbtns{justify-content:center;margin-top:8px}
+#v-home .h4 .hquote .qbtns{justify-content:flex-end;margin-top:6px}
 .h4-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:380px}
 .h4-st{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:9px 12px;border-radius:14px;background:linear-gradient(150deg,rgba(255,255,255,.085),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-top-color:rgba(255,255,255,.18);color:inherit;font:inherit;text-align:left;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 button.h4-st{cursor:pointer;transition:transform .25s var(--ease),border-color .25s}
@@ -3129,8 +3133,26 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .h4-st b{font-size:clamp(16px,2.3vh,21px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
 .h4-st span{font-size:11.5px;line-height:1.25;color:rgba(255,255,255,.6)}
 .h4-jour b{color:var(--gold2)}.h4-fire b{color:#ffb27a}.h4-time b{color:#93c8ff}.h4-hab b{color:#7ee8b2}
-/* Scène : l'image en grand, entière (jamais rognée), ses bords remplis par sa version floutée */
+/* Scène : carrousel 3D (les anciennes règles de mosaïque plus bas ne servent plus, la mosaïque est masquée) */
 .h4-stage{position:relative;min-width:0;min-height:0;display:flex}
+#v-home .h4 .hmosaic{display:none!important}
+.hflow{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.hfl-stage{position:relative;flex:1;min-height:0;perspective:1500px;perspective-origin:50% 45%;transform-style:preserve-3d}
+.hfl-card{position:absolute;left:50%;top:46%;height:84%;aspect-ratio:4/3;max-width:60%;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:18px;overflow:hidden;background:#04071a;cursor:pointer;
+  box-shadow:0 30px 60px rgba(0,0,0,.5);transition:transform 1s cubic-bezier(.2,.75,.2,1),opacity .9s ease,filter .9s ease;filter:brightness(.62) saturate(.85)}
+/* Lueur au « sol » sous l'image du centre (pas de -webkit-box-reflect : en 3D il faisait disparaître la carte centrale) */
+.hfl-stage::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(242,205,120,.22),transparent);filter:blur(6px);pointer-events:none}
+.hfl-card.on{filter:none;border-color:rgba(255,255,255,.32);box-shadow:0 34px 70px rgba(0,0,0,.55),0 0 0 1px rgba(242,205,120,.18)}
+.hfl-card:not(.on):hover{filter:brightness(.85)}
+.hfl-fill{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.5) saturate(1.3)}
+.hfl-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hfl-cap{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;min-height:38px;padding-top:6px;position:relative;z-index:20}
+.hfl-t{min-width:0;max-width:60%;font-size:14px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.hfl-t .t{font-size:inherit;color:inherit}
+.hfl-n{font-size:12px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
+.hfl-nav{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:.2s;backdrop-filter:blur(10px)}
+.hfl-nav:hover{border-color:var(--gold2);color:var(--gold2)}
+@media(prefers-reduced-motion:reduce){.hfl-card{transition:opacity .3s}}
 #v-home .h4 .hmosaic{display:block;position:relative;flex:1;min-height:0;gap:0}
 #v-home .h4 .hmosaic .hframe{position:absolute;inset:0 0 30px 0;padding:12px;border-radius:30px;min-height:0!important;max-width:none}
 #v-home .h4 .hframe .hf-mat{border-radius:20px;background:#04071a;isolation:isolate}
@@ -3162,7 +3184,22 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
   #v-home .h4 .htasks{flex:1 1 42%;padding:clamp(12px,1.6vh,18px) 18px}
   #v-home .h4 .tlist{flex:1 1 auto;min-height:0;max-height:none}
 }
-@media(min-width:1001px) and (max-height:760px){.h4-stats{display:none}#v-home .h4 .hquote blockquote{-webkit-line-clamp:2}}
+@media(min-width:1001px) and (max-height:760px){.h4-stats{display:none}#v-home .h4 .hquote blockquote{-webkit-line-clamp:1}}
+.h4-stage{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.hfl-card{height:88%;max-width:64%}
+/* Grille : bandeau (salutation + citation) au-dessus du cadran et du carrousel ; la mission du jour prend toute la hauteur à droite */
+@media(min-width:1001px){
+  .h4-grid{grid-template-areas:"head head side" "hud stage side";grid-template-rows:auto minmax(0,1fr);row-gap:clamp(10px,1.8vh,20px)}
+  .h4-head{grid-area:head}.h4-hud{grid-area:hud}.h4-stage{grid-area:stage}.h4-side{grid-area:side}
+}
+@media(min-width:1001px){#v-home .h4 .hprio{flex:0 1 auto}#v-home .h4 .htasks{flex:1 1 auto;min-height:150px}}
+@media(max-width:1000px){
+  .h4-head{flex-direction:column;align-items:flex-start;gap:12px}
+  #v-home .h4 .hquote{max-width:none;text-align:left}
+  #v-home .h4 .hquote .qbtns{justify-content:flex-start}
+  .hflow{height:min(78vw,470px)}
+  .hfl-card{height:78%;max-width:70%}
+}
 @media(max-width:1000px){
   .h4-grid{display:flex;flex-direction:column;gap:22px}
   .h4-clock{width:min(74vw,280px)}
@@ -3226,6 +3263,20 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .j-strip button,.j-sugg button{border-radius:6px;border-color:color-mix(in srgb,var(--o) 32%,transparent);background:color-mix(in srgb,var(--o) 8%,transparent)}
 .j-strip button:hover,.j-sugg button:hover{border-color:var(--o);background:color-mix(in srgb,var(--o) 16%,transparent)}
 #jarvis.min .j-tip{border-radius:8px;border-color:rgba(90,184,255,.45);background:rgba(4,12,26,.96);font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:12px}
+/* Ouvert : interface agrandie (grand réacteur, en-tête façon console, pastille « EN LIGNE ») */
+#jarvis:not(.min) .j-head{position:relative}
+#jarvis:not(.min) .j-head::after{content:'● EN LIGNE';position:absolute;top:-8px;left:26px;padding:1px 9px;border:1px solid color-mix(in srgb,var(--o) 55%,transparent);border-radius:3px;background:#050c1b;font:600 9.5px/1.5 ui-monospace,'Cascadia Mono',Consolas,monospace;letter-spacing:1.8px;color:var(--o);pointer-events:none}
+#jarvis.s-think:not(.min) .j-head::after{content:'● ANALYSE'}#jarvis.s-rec:not(.min) .j-head::after{content:'● ÉCOUTE'}#jarvis.s-talk:not(.min) .j-head::after{content:'● PAROLE'}
+@media(min-width:701px){
+  #jarvis:not(.min){width:470px;max-height:min(700px,calc(100vh - 80px))}
+  #jarvis:not(.min) .j-head{padding:14px 14px 12px;background:radial-gradient(170px 120px at 66px 50%,color-mix(in srgb,var(--o) 17%,transparent),transparent 70%);border-bottom:1px solid color-mix(in srgb,var(--o) 18%,transparent)}
+  #jarvis:not(.min) .j-head>.j-orb{width:96px;height:96px;margin:12px}
+  #jarvis:not(.min) .j-name b{font-size:16px;letter-spacing:4.5px}
+  #jarvis:not(.min) .j-st{font-size:12.5px}
+  #jarvis:not(.min) .j-strip{padding:12px 14px}
+  #jarvis:not(.min) .j-body{font-size:15.5px;min-height:130px;padding:16px 18px}
+  #jarvis:not(.min) .j-in{padding:12px 14px 14px}
+}
 /* Grande fenêtre de conversation, même habillage */
 #aiPanel{background:repeating-linear-gradient(0deg,rgba(110,195,255,.03) 0 1px,transparent 1px 4px),radial-gradient(90% 40% at 100% 0,rgba(90,184,255,.12),transparent 70%),linear-gradient(170deg,#06101f,#03070f);border-left:1px solid rgba(90,184,255,.35);box-shadow:-18px 0 50px rgba(0,0,0,.5),-1px 0 24px rgba(90,184,255,.12)}
 .ai-head{border-bottom-color:rgba(90,184,255,.22)}
@@ -3278,6 +3329,10 @@ body.web:not(.pc) .win-only{display:none!important}
     <div class="hwrap">
       <div class="htop"><div class="banners" id="hbanners"></div><button class="drawbtn" onclick="openDrawer()">▦ Mes widgets</button></div>
       <div class="h4-grid">
+        <header class="h4-head">
+          <div class="h4-hello"><div class="hgreet display" id="hgreet"></div><p class="h4-msg" id="h4msg"></p></div>
+          <div class="hquote" id="hquote"></div>
+        </header>
         <aside class="h4-hud">
           <div class="h4-clock">
             <svg class="h4-ring" viewBox="0 0 200 200" aria-hidden="true">
@@ -3289,12 +3344,12 @@ body.web:not(.pc) .win-only{display:none!important}
             <div class="h4-ctr"><div class="htime display" id="htime"></div><div class="hdate" id="hdate"></div></div>
           </div>
           <div class="h4-legend" id="h4legend"></div>
-          <div class="hgreet display" id="hgreet"></div>
-          <div class="hquote" id="hquote"></div>
           <div class="h4-stats" id="h4stats"></div>
         </aside>
         <div class="h4-stage">
-          <div class="hmosaic" id="hmosaic">
+          <!-- Carrousel 3D : l'image principale de face, les voisines inclinées en perspective (paintFlow) -->
+          <div class="hflow" id="hflow"><div class="hfl-stage"></div><div class="hfl-cap"></div></div>
+          <div class="hmosaic" id="hmosaic" hidden>
             <figure class="hframe" id="hframe"><div class="hf-mat"><img id="hfImg" alt=""></div><figcaption id="pcapt"></figcaption></figure>
             <figure class="hsm" id="hsm1" onclick="hsmPick(1)" title="Afficher en grand"><div class="hf-mat"><img alt=""></div><figcaption></figcaption></figure>
             <figure class="hsm" id="hsm2" onclick="hsmPick(2)" title="Afficher en grand"><div class="hf-mat"><img alt=""></div><figcaption></figcaption></figure>
@@ -4227,7 +4282,8 @@ function paintH4(){
   ring.classList.toggle('won',tot>0&&o+h===tot);
   const left=it.length-o;
   const msg=!it.length?'Fixe tes objectifs du jour pour lancer la journée.':left===0?'Journée gagnée, tous tes objectifs sont faits.':dayPc>=85?`Dernière ligne droite : encore ${left} objectif${left>1?'s':''}.`:`Encore ${left} objectif${left>1?'s':''} pour gagner ta journée.`;
-  $('#h4legend').innerHTML=`<div class="h4-lg"><span class="d"><i></i>Journée <b>${Math.round(dayPc)} %</b></span><span class="o"><i></i>Objectifs et habitudes <b>${o+h}/${tot}</b></span></div><p class="h4-msg ${left===0&&it.length?'win':''}">${msg}</p>`;
+  $('#h4legend').innerHTML=`<div class="h4-lg"><span class="d"><i></i>Journée <b>${Math.round(dayPc)} %</b></span><span class="o"><i></i>Objectifs et habitudes <b>${o+h}/${tot}</b></span></div>`;
+  const hm=$('#h4msg');if(hm){hm.textContent=msg;hm.classList.toggle('win',left===0&&!!it.length);}
   const st=dailyStats(),w=h4WorkToday();
   $('#h4stats').innerHTML=[
     ['jour',`Jour ${dayNumber()}`,'de ton parcours',''],
@@ -4327,7 +4383,7 @@ function renderBg(advance){
   const list=bgList();
   const fr=$('#hframe'),img=$('#hfImg');
   if(!list.length){fr.classList.add('empty');img.removeAttribute('src');bgShown=null;const mo0=$('#hmosaic');if(mo0)mo0.classList.add('solo');
-    $('#pcapt').innerHTML=`<button class="btn sm" onclick="go('gallery')">+ Ajouter des images</button>`;return;}
+    $('#pcapt').innerHTML=`<button class="btn sm" onclick="go('gallery')">+ Ajouter des images</button>`;paintFlow([]);return;}
   fr.classList.remove('empty');
   if(advance)pIdx++;
   pIdx=((pIdx%list.length)+list.length)%list.length;
@@ -4337,6 +4393,8 @@ function renderBg(advance){
     const n=new Image();n.onload=()=>{if(bgShown!==p.id)return;img.src=p.src;img.classList.remove('out');h4Ambient(p.src);};n.onerror=()=>{img.classList.remove('out');};n.src=p.src;
     const nx=list[(pIdx+1)%list.length];if(nx&&nx.src.startsWith('http'))new Image().src=nx.src;}
   $('#pcapt').innerHTML=`${capLabel(p)}${list.length>1?`<span class="pnav"><button onclick="pIdx--;renderBg(false)">‹</button><button onclick="renderBg(true)">›</button></span>`:''}`;
+  /* Accueil v4 : carrousel 3D à la place de la mosaïque */
+  if($('#hflow')){paintFlow(list);bgMarkSeen([-1,0,1].slice(0,Math.min(3,list.length)).map(k=>list[((pIdx+k)%list.length+list.length)%list.length].id),list.length);return;}
   /* Mosaïque : les deux petits cadres montrent les deux images suivantes (dès qu'il y en a au moins 3) */
   const mo=$('#hmosaic');if(!mo)return;
   mo.classList.toggle('solo',list.length<3);
@@ -4344,6 +4402,34 @@ function renderBg(advance){
     if(f.dataset.shown!==q.id){f.dataset.shown=q.id;im.classList.add('out');const n2=new Image();n2.onload=()=>{if(f.dataset.shown!==q.id)return;im.src=q.src;im.classList.remove('out');};n2.onerror=()=>im.classList.remove('out');n2.src=q.src;}
     f.querySelector('figcaption').innerHTML=capLabel(q);});
   bgMarkSeen([0,1,2].slice(0,Math.min(3,list.length)).map(k=>list[(pIdx+k)%list.length].id),list.length);
+}
+/* ===== Carrousel 3D de l'accueil (2026-12-12) : l'image actuelle de face, jusqu'à deux voisines de chaque côté, inclinées
+   en perspective avec un reflet sur le « sol ». Un clic sur une voisine la fait venir au centre (rotation animée),
+   un clic sur l'image du centre l'ouvre en grand. Les cartes sont réutilisées d'un appel à l'autre pour que le mouvement soit fluide. */
+function paintFlow(list){
+  const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
+  /* Glisser du doigt (téléphone) : vers la gauche = image suivante, vers la droite = précédente */
+  if(!st.__sw){st.__sw=1;let x0=null;st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+    st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){st.__swiped=Date.now();if(dx<0)renderBg(true);else{pIdx--;renderBg(false);}}},{passive:true});
+    st.addEventListener('click',e=>{if(Date.now()-(st.__swiped||0)<400){e.stopPropagation();e.preventDefault();}},true);}
+  if(!n){st.innerHTML='';cap.innerHTML=`<button class="btn sm" onclick="go('gallery')">+ Ajouter des images</button>`;return;}
+  const L=Math.min(2,Math.floor((n-1)/2)),R=Math.min(2,n-1-L),keep=new Set();
+  for(let o=-L;o<=R;o++){
+    const it=list[((pIdx+o)%n+n)%n],k=it.id;keep.add(k);
+    let c=[...st.children].find(x=>x.dataset.k===k&&!x.dataset.gone);
+    if(!c){c=document.createElement('button');c.type='button';c.className='hfl-card';c.dataset.k=k;
+      c.innerHTML=`<span class="hfl-fill" style="${bgStyle(it.src)}"></span><img alt="" loading="lazy" src="${esc(it.src)}">`;
+      c.style.opacity='0';c.style.transform=`translate(-50%,-50%) translateX(${o>0?160:-160}%) translateZ(-500px) rotateY(${o>0?-55:55}deg)`;
+      c.onclick=()=>{const d=+c.dataset.o;if(d){pIdx+=d;renderBg(false);}else{const x=bgList().find(y=>y.id===c.dataset.k);if(x)showFullImage(x.src,x.label);}};
+      st.appendChild(c);void c.offsetWidth;}
+    const a=Math.abs(o),sx=o===0?0:Math.sign(o)*(a===1?62:108);
+    c.dataset.o=o;c.title=o?'Afficher au centre':'Voir en grand';c.classList.toggle('on',o===0);
+    c.style.zIndex=10-a;c.style.opacity=a===0?1:a===1?.9:.5;
+    c.style.transform=`translate(-50%,-50%) translateX(${sx}%) translateZ(${-a*230}px) rotateY(${-o*38}deg)`;
+  }
+  [...st.children].forEach(c=>{if(!keep.has(c.dataset.k)&&!c.dataset.gone){c.dataset.gone='1';c.style.opacity='0';c.style.pointerEvents='none';setTimeout(()=>c.remove(),900);}});
+  const p=list[((pIdx%n)+n)%n];
+  cap.innerHTML=`${n>1?`<button class="hfl-nav" title="Image précédente" onclick="pIdx--;renderBg(false)">‹</button>`:''}<span class="hfl-t">${capLabel(p)}</span>${n>1?`<span class="hfl-n">${((pIdx%n)+n)%n+1} / ${n}</span><button class="hfl-nav" title="Image suivante" onclick="renderBg(true)">›</button>`:''}`;
 }
 /* Légende d'une image : un rêve est signalé par une petite étiquette dorée */
 const capLabel=p=>p.dream?`<span class="t"><b class="dtag">✦ Rêve</b> ${esc(p.label)}</span>`:p.label?`<span class="t">${esc(p.label)}</span>`:'<span class="t"></span>';
@@ -9490,6 +9576,10 @@ function jInit(){
   el.addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j==='ask')return;if(el.__drag){el.__drag=false;return;}jDo(b.dataset.j,b.dataset.v);});
   /* Échap dans la fenêtre : on la réduit en sphère */
   el.addEventListener('keydown',e=>{if(e.key==='Escape'&&!J.pref.min&&!J.pip&&!J.rec){e.preventDefault();jDo('min');}});
+  /* Clic en dehors de la fenêtre ouverte : elle se referme en sphère (sauf pendant l'écoute du micro, en fenêtre détachée,
+     ou si le clic vise la grande conversation, une fenêtre ou une image en grand) */
+  document.addEventListener('pointerdown',e=>{if(!J.el||J.pref.min||J.pip||J.rec)return;const t=e.target;
+    if(J.el.contains(t)||(t.closest&&t.closest('#aiPanel,#aibtn,.overlay,.lbox,.imgview')))return;jDo('min');},true);
   el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=J.q('.j-in input'),v=i.value.trim();if(!v||AI.busy||!clLogged())return;if(J.rec)jMicStop();i.value='';J.note=null;aiSend(v);});
   jWatch(window);
   /* Caresse : plusieurs allers-retours de la souris sur son visage */
