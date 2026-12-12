@@ -4633,29 +4633,41 @@ function celLoop(now){
 /* ---------- Protubérances solaires ---------- */
 function bz(a,b,c2,d,t){const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c2+t*t*t*d;}
 function celFlares(c,L,dt,power){
-  const target=Math.round(4+power*2.5);
+  /* Petites éruptions façon photo (2026-12-12, Nolan trouvait les grosses boucles « un peu trop ») :
+     beaucoup de filaments très fins, clairs et transparents, qui restent collés au bord du soleil
+     (hauteur 2 à 8 % du rayon), chaque éruption faite de 2 à 4 brins légèrement décalés et ondulants,
+     plus quelques étincelles qui s'échappent. power > 1 (géante rouge) les rend un peu plus nombreuses et hautes. */
+  const target=Math.round(9+power*4);
   while(CV.loops.length<target){
-    const big=Math.random()<.25*power;
-    CV.loops.push({a:Math.random()*Math.PI*2,w:.05+Math.random()*.07*(big?1.6:1),h:(.1+Math.random()*.12)*(big?1.7:1)*Math.min(1.8,power),life:5+Math.random()*6,age:-Math.random()*3,
-      erupt:Math.random()<.22,n:3+((Math.random()*3)|0),drops:Array.from({length:5},()=>({s:Math.random(),v:.15+Math.random()*.25})),hue:Math.random()});
+    const n=2+((Math.random()*3)|0);
+    CV.loops.push({a:Math.random()*Math.PI*2,w:.025+Math.random()*.06,h:(.02+Math.random()*.06)*Math.min(2.2,power),life:3+Math.random()*5,age:-Math.random()*4,
+      open:Math.random()<.3,dirn:Math.random()<.5?-1:1,
+      strands:Array.from({length:n},()=>({dw:(Math.random()-.5)*.5,dh:(Math.random()-.5)*.6,ph:Math.random()*6.28,sp:.6+Math.random()*1.4})),hue:Math.random(),t:0});
   }
   const {cx,cy,R}=L;
+  const pt=(ang,r)=>[cx+Math.cos(ang)*r,cy+Math.sin(ang)*r];
   CV.loops=CV.loops.filter(l=>{
-    l.age+=dt;if(l.age<0)return true;const p=l.age/l.life;if(p>=1)return false;
-    const grow=smooth(0,.35,p),fade=1-smooth(.72,1,p),lift=l.erupt?Math.max(0,p-.5)*2*R*.55:0,H=l.h*R*grow,al=fade*grow;
-    const dir=t=>[Math.cos(t),Math.sin(t)],pt=(ang,r)=>{const d=dir(ang);return [cx+d[0]*r,cy+d[1]*r];};
-    for(let k=0;k<l.n;k++){
-      const v=(k/(l.n-1||1)-.5),hk=H*(1+v*.35),wk=l.w*(1+v*.25);
-      const p0=pt(l.a-wk,R*.97),p3=pt(l.a+wk,R*.97),p1=pt(l.a-wk*.95,R+hk*1.45+lift),p2=pt(l.a+wk*.95,R+hk*1.45+lift);
+    l.age+=dt;l.t+=dt;if(l.age<0)return true;const p=l.age/l.life;if(p>=1)return false;
+    const grow=smooth(0,.3,p),al=grow*(1-smooth(.65,1,p)),H=l.h*R*(.4+.6*grow);
+    for(const s of l.strands){
+      const wob=Math.sin(l.t*s.sp+s.ph),wk=l.w*(1+s.dw),hk=H*(1+s.dh+.15*wob);
+      let p0,p1,p2,p3;
+      if(l.open){/* filament ouvert : part du bord et s'enroule le long du limbe */
+        p0=pt(l.a,R*.985);p1=pt(l.a+l.dirn*wk*.3,R+hk*1.6);p2=pt(l.a+l.dirn*wk*1.1,R+hk*1.3+wob*R*.006);p3=pt(l.a+l.dirn*wk*1.6,R+hk*.5);
+      }else{
+        p0=pt(l.a-wk,R*.985);p3=pt(l.a+wk,R*.985);p1=pt(l.a-wk*.7+wob*.004,R+hk*1.35);p2=pt(l.a+wk*.7-wob*.004,R+hk*1.35);
+      }
       c.beginPath();c.moveTo(p0[0],p0[1]);c.bezierCurveTo(p1[0],p1[1],p2[0],p2[1],p3[0],p3[1]);
-      c.strokeStyle=`rgba(255,${90+(l.hue*60|0)},${20+(l.hue*30|0)},${.22*al})`;c.lineWidth=10;c.stroke();
-      c.strokeStyle=`rgba(255,${120+(l.hue*60|0)},${40+(l.hue*30|0)},${.45*al})`;c.lineWidth=4.5;c.stroke();
-      c.strokeStyle=`rgba(255,${200+(l.hue*55|0)},${120+(l.hue*60|0)},${.9*al})`;c.lineWidth=1.4+Math.abs(v)*1.2;c.stroke();
-      if(k===0)l.drops.forEach(d=>{d.s=(d.s+d.v*dt)%1;const s=d.s,x=bz(p0[0],p1[0],p2[0],p3[0],s),y=bz(p0[1],p1[1],p2[1],p3[1],s);
-        c.fillStyle=`rgba(255,235,190,${.9*al})`;c.fillRect(x-1,y-1,2,2);});
+      c.strokeStyle=`rgba(255,${120+(l.hue*60|0)},${30+(l.hue*30|0)},${.24*al})`;c.lineWidth=3;c.stroke();
+      c.strokeStyle=`rgba(255,${205+(l.hue*40|0)},${110+(l.hue*60|0)},${.75*al})`;c.lineWidth=.9;c.stroke();
     }
     return true;
   });
+  /* étincelles : petits points qui quittent le bord et s'éteignent */
+  if(!CV.sparks)CV.sparks=[];
+  if(dt>0&&Math.random()<dt*6*power&&CV.sparks.length<60){const a=Math.random()*Math.PI*2;CV.sparks.push({a,r:R*(1+Math.random()*.02),v:R*(.02+Math.random()*.06),life:1.5+Math.random()*2,age:0,s:.6+Math.random()*1.1});}
+  CV.sparks=CV.sparks.filter(k=>{k.age+=dt;k.r+=k.v*dt;k.a+=dt*.02;if(k.age>=k.life)return false;const [x,y]=pt(k.a,k.r),a=(1-k.age/k.life)*.75;
+    c.fillStyle=`rgba(255,210,140,${a})`;c.fillRect(x,y,k.s,k.s);return true;});
 }
 /* ---------- Trou noir ---------- */
 function celBHInit(L){
