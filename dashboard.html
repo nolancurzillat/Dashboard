@@ -3351,6 +3351,38 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .hh-chip.on{background:color-mix(in srgb,var(--hc) 30%,transparent);border-color:var(--hc);color:#fff}
 .hh-chip.on b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5)}
 @media(max-width:1000px){#v-home .h4 .ring-stage .hprio{height:auto;width:80%}}
+/* ===== Soleil v3 (photo réaliste) + planètes qui passent DEVANT le soleil mais DERRIÈRE le texte =====
+   Astuce : la carte .hprio ne crée plus de contexte d'empilement (pas de transform ni de z-index) ; elle est centrée par la grille
+   de la scène. Ses enfants se rangent donc avec les planètes : disque du soleil z 4, planètes de derrière z 2 / de devant z 6, texte z 8. */
+.ring-stage{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center}
+#v-home .h4 .ring-stage .hprio{position:relative;left:auto;top:auto;transform:none;z-index:auto;background:none;box-shadow:none;animation:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;isolation:auto;filter:none;opacity:1}
+#v-home .h4 .ring-stage .hprio.alldone{box-shadow:none}
+.ring-stage .hprio>*:not(.sun-body):not(.sun-prom){position:relative;z-index:8}
+.ring-stage .hprio .sun-corona,.ring-stage .hprio .sun-grain{display:none}
+#v-home .ring-stage .hprio>.sun-body{position:absolute;inset:0;z-index:4;border-radius:50%;overflow:hidden;pointer-events:none;
+  background:radial-gradient(circle closest-side,transparent 72%,rgba(255,214,110,.35) 88%,rgba(255,236,170,.85) 97%,#fff3c4 100%),
+             radial-gradient(circle at 50% 50%,#ff9a1f 0%,#ff8a12 55%,#ff9c22 82%,#ffb63a 100%);
+  box-shadow:0 0 0 2px rgba(255,236,170,.75),0 0 22px 7px rgba(255,196,70,.8),0 0 64px 22px rgba(255,140,25,.45),0 0 140px 52px rgba(255,95,10,.18);
+  animation:sunGlow 7s ease-in-out infinite}
+@keyframes sunGlow{50%{box-shadow:0 0 0 2px rgba(255,240,180,.85),0 0 28px 9px rgba(255,200,80,.88),0 0 76px 26px rgba(255,140,25,.5),0 0 150px 58px rgba(255,95,10,.2)}}
+/* Plasma : deux couches de bruit (feTurbulence) jaune et rouge sombre, qui tournent très lentement, plus quelques éruptions claires */
+.ring-stage .sun-tex{position:absolute;inset:-12%;border-radius:50%;animation:sunSpin 260s linear infinite;
+  background:
+    radial-gradient(circle at 38% 44%,rgba(255,255,235,.95) 0,rgba(255,240,170,.55) 3%,transparent 8%),
+    radial-gradient(circle at 70% 36%,rgba(255,250,220,.8) 0,rgba(255,230,150,.4) 2%,transparent 5.5%),
+    radial-gradient(circle at 63% 66%,rgba(255,250,220,.7) 0,transparent 4%),
+    radial-gradient(circle at 46% 74%,rgba(255,250,220,.6) 0,transparent 3%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.028' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .88 0 0 0 0 .45 0 0 0 1.6 -.72'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") center/cover,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='4' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .78 0 0 0 0 .24 0 0 0 0 0 0 0 0 1.5 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") center/cover}
+/* Protubérance : petit arc de plasma qui sort du bord en haut à gauche */
+#v-home .ring-stage .hprio>.sun-prom{position:absolute;z-index:3;left:-6%;top:-4%;width:36%;height:30%;border-radius:50%;pointer-events:none;
+  border:7px solid transparent;border-top-color:rgba(214,70,14,.85);border-left-color:rgba(214,70,14,.55);transform:rotate(-24deg);filter:blur(1.6px) drop-shadow(0 0 6px rgba(255,120,30,.7));opacity:.85}
+/* Texte : foncé, avec un léger halo clair pour rester lisible même quand une planète passe derrière */
+#v-home .h4 .ring-stage .hprio .ch h2{color:#4a1500!important}
+.ring-stage .hprio .ch,.ring-stage .hprio #prio,.ring-stage .hprio .pbar{text-shadow:0 0 6px rgba(255,210,120,.9),0 0 2px rgba(255,220,140,.9)!important}
+.ring-stage .hprio .prow .check{background:rgba(255,235,190,.55)}
+/* Les planètes de devant gardent leur clic, mais jamais au-dessus du texte (z 6 < 8) */
+@media(max-width:1000px){.ring-stage{display:block}#v-home .h4 .ring-stage .hprio{margin:0 auto}}
 .ring-stage .orb-planet.rg{cursor:zoom-in}
 @media(max-width:1000px){
   #v-home .h4 .hflow{height:auto}
@@ -3536,7 +3568,7 @@ body.web:not(.pc) .win-only{display:none!important}
           <!-- Carrousel 3D : l'image principale de face, les voisines inclinées en perspective (paintFlow) -->
           <div class="hflow" id="hflow"><div class="hfl-stage">
             <div class="glass hprio">
-              <span class="sun-corona" aria-hidden="true"></span><span class="sun-grain" aria-hidden="true"></span>
+              <span class="sun-prom" aria-hidden="true"></span><span class="sun-body" aria-hidden="true"><span class="sun-tex"></span></span>
               <div class="ch"><h2 style="color:rgba(255,255,255,.7)">Mes objectifs du jour</h2><div class="acts"><button class="btn sm" onclick="openMorning(1)">Modifier</button></div></div>
               <div id="prio"></div>
               <div class="pbar" id="pbar"></div>
