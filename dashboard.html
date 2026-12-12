@@ -3187,6 +3187,38 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 @media(min-width:1001px) and (max-height:760px){.h4-stats{display:none}#v-home .h4 .hquote blockquote{-webkit-line-clamp:1}}
 .h4-stage{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .hfl-card{height:88%;max-width:64%}
+/* ===== Citation agrandie et centrée dans le bandeau ===== */
+@media(min-width:1001px){
+  .h4-head{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:clamp(20px,3vw,50px)}
+  #v-home .h4 .hquote{justify-self:center;max-width:min(100%,820px);text-align:center}
+  #v-home .h4 .hquote blockquote{font-size:clamp(18px,2.9vh,28px);line-height:1.35}
+  #v-home .h4 .hquote cite{margin-top:8px;font-size:14.5px}
+  #v-home .h4 .hquote cite::after{content:"";display:inline-block;width:22px;height:1px;background:var(--gold);vertical-align:middle;margin-left:10px}
+  #v-home .h4 .hquote .qbtns{justify-content:center}
+}
+/* ===== Lamelles : l'image découpée en bandes décalées ===== */
+.sl-stage{perspective:1400px}
+.sl-stage::after{display:none}
+.sl-halo{position:absolute;left:12%;right:12%;top:10%;bottom:10%;background-size:cover;background-position:center;filter:blur(60px) saturate(1.5) brightness(.75);opacity:.55;border-radius:50%;pointer-events:none;transition:background-image .8s}
+.sl-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);cursor:zoom-in}
+.sl-set{position:absolute;inset:0}
+.sl-b{position:absolute;top:0;height:100%;border-radius:7px;background-repeat:no-repeat;
+  box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12) inset;
+  transform:translate(calc(var(--px,0)*var(--k)*26px),calc(var(--oy) + var(--py,0)*var(--k)*18px));
+  transition:transform .9s cubic-bezier(.2,.8,.2,1) var(--d),opacity .6s ease var(--d),filter .9s ease var(--d);transform-origin:50% 50%}
+.sl-b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(0,0,0,.25));pointer-events:none}
+.sl-set.in .sl-b{opacity:0;transform:translate(0,calc(var(--oy) + 60px)) rotateY(-80deg) scale(.9);filter:brightness(2)}
+.sl-set.out .sl-b{opacity:0;transform:translate(0,calc(var(--oy) - 50px)) rotateY(80deg) scale(.92);pointer-events:none}
+.sl-box:hover .sl-b{box-shadow:0 22px 50px rgba(0,0,0,.5),0 0 0 1px rgba(242,205,120,.35) inset}
+.hfl-cap:has(.sl-strip){gap:18px;flex-wrap:wrap;justify-content:center}
+.sl-cap-row{display:flex;align-items:center;gap:10px;justify-content:center}
+.sl-strip{display:flex;gap:5px;justify-content:center;align-items:center;padding-left:16px;border-left:1px solid rgba(255,255,255,.15)}
+.sl-mini{width:clamp(18px,1.4vw,24px);height:clamp(30px,4vh,40px);padding:0;border:1px solid rgba(255,255,255,.22);border-radius:6px;background-size:cover;background-position:center;cursor:pointer;opacity:.6;filter:saturate(.7);transition:opacity .25s,transform .25s var(--ease),filter .25s;animation:slMini .6s ease both;animation-delay:var(--d)}
+.sl-mini:nth-child(even){transform:translateY(5px)}
+.sl-mini:hover{opacity:1;filter:none;transform:translateY(-4px) scale(1.08)}
+@keyframes slMini{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.sl-b{transition:none}}
+@media(max-width:700px){.sl-strip{border-left:0;padding-left:0}}
 /* ===== Orbite : portail aux bords vivants + images en planètes ===== */
 #v-home .h4 .h4-stage{overflow:visible;-webkit-mask-image:none;mask-image:none}
 .orb-stage{perspective:none}
@@ -4437,8 +4469,49 @@ function renderBg(advance){
    passent derrière, plus petites et plus sombres (effet 3D). Un clic sur une planète l'ouvre dans le portail avec une
    révélation circulaire qui part de la planète ; un clic sur le portail ouvre l'image en grand. La souris fait légèrement
    bouger le portail (parallaxe) et survoler la scène met l'orbite en pause. Glisser du doigt sur téléphone. ===== */
-const ORB={n:6,a:{},t:0,last:0,raf:0,hover:false,from:null};
+/* ===== Accueil : « Lamelles » (2026-12-12, remplace l'orbite). L'image est découpée en bandes verticales séparées par un
+   fin espace, décalées en hauteur comme une ligne d'horizon ; la souris fait bouger chaque bande à sa propre vitesse
+   (parallaxe), l'image reste ENTIÈRE (proportions gardées). Changer d'image = les bandes pivotent une à une, en vague,
+   pour révéler la suivante. Sous l'image, une frise de petites bandes verticales montre les images suivantes. ===== */
+const SL={key:'',busy:0};
 function paintFlow(list){
+  const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
+  if(!st.__sl){st.__sl=1;st.innerHTML='';st.classList.add('sl-stage');
+    st.innerHTML=`<div class="sl-halo" aria-hidden="true"></div><div class="sl-box"></div>`;
+    st.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=st.getBoundingClientRect();st.style.setProperty('--px',((e.clientX-r.left)/r.width-.5).toFixed(3));st.style.setProperty('--py',((e.clientY-r.top)/r.height-.5).toFixed(3));});
+    st.addEventListener('pointerleave',()=>{st.style.setProperty('--px','0');st.style.setProperty('--py','0');});
+    st.querySelector('.sl-box').addEventListener('click',()=>{const L=bgList();if(!L.length)return;const x=L[((pIdx%L.length)+L.length)%L.length];showFullImage(x.src,x.label);});
+    let x0=null;st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+    st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){st.__swiped=Date.now();if(dx<0)renderBg(true);else{pIdx--;renderBg(false);}}},{passive:true});
+    st.addEventListener('click',e=>{if(Date.now()-(st.__swiped||0)<400){e.stopPropagation();e.preventDefault();}},true);
+    let rt,lw=0,lh=0;new ResizeObserver(()=>{const w=st.clientWidth,h=st.clientHeight;if(!w||!h||(Math.abs(w-lw)<4&&Math.abs(h-lh)<4))return;lw=w;lh=h;clearTimeout(rt);rt=setTimeout(()=>{if(cur==='home')paintFlow(bgList());},150);}).observe(st);}
+  const box=st.querySelector('.sl-box'),halo=st.querySelector('.sl-halo');
+  if(!n){box.innerHTML='';SL.key='';cap.innerHTML=`<button class="btn sm" onclick="go('gallery')">+ Ajouter des images</button>`;return;}
+  const i0=((pIdx%n)+n)%n,p=list[i0];
+  /* Frise des images suivantes */
+  const nxt=[];for(let k=1;k<=Math.min(6,n-1);k++)nxt.push({it:list[(i0+k)%n],k});
+  cap.innerHTML=`<div class="sl-cap-row">${n>1?`<button class="hfl-nav" title="Image précédente" onclick="pIdx--;renderBg(false)">‹</button>`:''}<span class="hfl-t">${capLabel(p)}</span>${n>1?`<span class="hfl-n">${i0+1} / ${n}</span><button class="hfl-nav" title="Image suivante" onclick="renderBg(true)">›</button>`:''}</div>`
+    +(nxt.length?`<div class="sl-strip">${nxt.map(({it,k})=>`<button type="button" class="sl-mini" data-k="${k}" title="${esc(it.label||'Image')}" style="${bgStyle(it.src)};--d:${k*40}ms"></button>`).join('')}</div>`:'');
+  cap.querySelectorAll('.sl-mini').forEach(b=>b.onclick=()=>{pIdx+=+b.dataset.k;renderBg(false);});
+  const key=p.id+'|'+st.clientWidth+'x'+st.clientHeight;if(SL.key===key)return;SL.key=key;
+  halo.style.cssText=bgStyle(p.src);
+  const im=new Image();im.onload=()=>{if(SL.key!==key)return;slBuild(st,box,p,im.naturalWidth/im.naturalHeight||1.5);};im.onerror=()=>{if(SL.key===key)slBuild(st,box,p,1.5);};im.src=p.src;
+}
+function slBuild(st,box,p,ar){
+  const W=st.clientWidth*.92,H=st.clientHeight*.9;let bw=W,bh=W/ar;if(bh>H){bh=H;bw=H*ar;}
+  const N=(st.clientWidth<520||ar<1)?5:7,gap=Math.max(5,Math.round(bw*.012)),sw=(bw-gap*(N-1))/N,off=[-16,8,-6,14,-12,5,-9];
+  box.style.width=bw+'px';box.style.height=bh+'px';
+  const old=[...box.querySelectorAll('.sl-set')];
+  const set=document.createElement('div');set.className='sl-set in';
+  let h='';for(let i=0;i<N;i++){const x=i*(sw+gap);
+    h+=`<span class="sl-b" style="left:${x.toFixed(1)}px;width:${sw.toFixed(1)}px;--oy:${off[i%7]}px;--k:${(((i*37)%7)/6*1.2+.4).toFixed(2)};--d:${i*70}ms;${bgStyle(p.src)};background-size:${bw.toFixed(1)}px ${bh.toFixed(1)}px;background-position:${(-x).toFixed(1)}px 0"></span>`;}
+  set.innerHTML=h;box.appendChild(set);
+  old.forEach(o=>{o.classList.add('out');setTimeout(()=>o.remove(),N*70+800);});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>set.classList.remove('in')));
+  setTimeout(()=>set.classList.remove('in'),60);
+}
+const ORB={n:6,a:{},t:0,last:0,raf:0,hover:false,from:null};
+function paintFlowOrbit(list){
   const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
   if(!st.__orb){st.__orb=1;st.classList.add('orb-stage');
     st.innerHTML=`<div class="orb-ring" aria-hidden="true"></div><div class="orb-ring r2" aria-hidden="true"></div><div class="orb-portal" title="Voir en grand"><div class="orb-glow" aria-hidden="true"></div></div>`;
