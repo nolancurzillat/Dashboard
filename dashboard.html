@@ -3250,16 +3250,28 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 @media(max-width:1000px){.orb-portal{width:62%;height:76%}.orb-ring{width:90%}}
 /* Grille : bandeau (salutation + citation) au-dessus du cadran et du carrousel ; la mission du jour prend toute la hauteur à droite */
 @media(min-width:1001px){
-  .h4-grid{grid-template-areas:"head head stage" "hud side stage";grid-template-rows:auto minmax(0,1fr);row-gap:clamp(10px,1.8vh,20px)}
+  /* « Anneau » (demande de Nolan) : au centre, les objectifs du jour avec des images qui tournent autour ;
+     à droite, les tâches seules, sur toute la hauteur */
+  .h4-grid{grid-template-areas:"head head side" "hud stage side";grid-template-rows:auto minmax(0,1fr);row-gap:clamp(10px,1.8vh,20px);
+    grid-template-columns:minmax(260px,.8fr) minmax(0,2.1fr) minmax(290px,.9fr)}
   .h4-head{grid-area:head}.h4-hud{grid-area:hud}.h4-stage{grid-area:stage}.h4-side{grid-area:side}
-  /* L'image n'est plus au centre (demande de Nolan) : la mission du jour prend le milieu, objectifs et tâches côte à côte ;
-     l'image passe dans la colonne de droite, plus étroite, sur toute la hauteur */
-  .h4-grid{grid-template-columns:minmax(260px,.8fr) minmax(0,1.75fr) minmax(280px,1fr)}
-  .h4-side{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:12px 16px}
-  .h4-side-h{grid-column:1/-1}
-  #v-home .h4 .h4-side .hprio,#v-home .h4 .h4-side .htasks{min-height:0;height:100%;overflow:auto}
+  .h4-side{display:flex;flex-direction:column}
 }
-@media(max-width:1000px){.h4-side{order:2}.h4-stage{order:3}}
+/* Les objectifs au centre de l'anneau d'images */
+.ring-stage{position:relative}
+#v-home .h4 .ring-stage .hprio{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;
+  width:min(46%,440px);max-height:86%;background:rgba(14,20,48,.82);backdrop-filter:blur(14px);overflow:auto;margin:0;flex:none;
+  box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08),0 0 50px rgba(242,205,120,.12)}
+.ring-stage .orb-planet.rg{width:clamp(74px,6.6vw,124px);aspect-ratio:4/3;border-radius:14px}
+.ring-stage{margin-bottom:10px}
+.ring-stage .orb-planet.rg i,.ring-stage .orb-planet.rg::after{border-radius:14px}
+.ring-stage .orb-planet.rg{cursor:zoom-in}
+@media(max-width:1000px){
+  #v-home .h4 .hflow{height:auto}
+  #v-home .h4 .ring-stage{flex:none;padding:clamp(90px,26vw,120px) 0}
+  #v-home .h4 .ring-stage .hprio{position:relative;left:auto;top:auto;transform:none;width:88%;margin:0 auto;max-height:none}
+  .ring-stage .orb-planet.rg{width:clamp(56px,17vw,96px)}
+}
 /* Cases de la mission du jour : hauteur = leur contenu, plus d'étirement */
 @media(min-width:1001px){
   .h4-side{grid-template-rows:auto auto;align-content:start;align-items:start}
@@ -3280,7 +3292,6 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .du-card figcaption b{font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold2)}
 .du-card figcaption span{overflow:hidden;text-overflow:ellipsis}
 @keyframes duIn{from{opacity:0;transform:translateY(8px)}}
-@media(max-width:1000px){#v-home .h4 .hflow{height:min(120vw,620px)}}
 @media(min-width:1001px){#v-home .h4 .hprio{flex:0 1 auto}#v-home .h4 .htasks{flex:1 1 auto;min-height:150px}}
 @media(max-width:1000px){
   .h4-head{flex-direction:column;align-items:flex-start;gap:12px}
@@ -3437,7 +3448,14 @@ body.web:not(.pc) .win-only{display:none!important}
         </aside>
         <div class="h4-stage">
           <!-- Carrousel 3D : l'image principale de face, les voisines inclinées en perspective (paintFlow) -->
-          <div class="hflow" id="hflow"><div class="hfl-stage"></div><div class="hfl-cap"></div></div>
+          <div class="hflow" id="hflow"><div class="hfl-stage">
+            <div class="glass hprio">
+              <div class="ch"><h2 style="color:rgba(255,255,255,.7)">Mes objectifs du jour</h2><div class="acts"><button class="btn sm" onclick="openMorning(1)">Modifier</button></div></div>
+              <div id="prio"></div>
+              <div class="pbar" id="pbar"></div>
+              <div class="winmsg" id="prioWin">Tous tes objectifs du jour sont faits. Journée gagnée.</div>
+            </div>
+          </div><div class="hfl-cap"></div></div>
           <div class="hmosaic" id="hmosaic" hidden>
             <figure class="hframe" id="hframe"><div class="hf-mat"><img id="hfImg" alt=""></div><figcaption id="pcapt"></figcaption></figure>
             <figure class="hsm" id="hsm1" onclick="hsmPick(1)" title="Afficher en grand"><div class="hf-mat"><img alt=""></div><figcaption></figcaption></figure>
@@ -3445,13 +3463,6 @@ body.web:not(.pc) .win-only{display:none!important}
           </div>
         </div>
         <div class="h4-side">
-          <div class="h4-side-h"><span>Mission du jour</span><i></i></div>
-          <div class="glass hprio">
-            <div class="ch"><h2 style="color:rgba(255,255,255,.7)">Mes objectifs du jour</h2><div class="acts"><button class="btn sm" onclick="openMorning(1)">Modifier</button></div></div>
-            <div id="prio"></div>
-            <div class="pbar" id="pbar"></div>
-            <div class="winmsg" id="prioWin">Tous tes objectifs du jour sont faits. Journée gagnée.</div>
-          </div>
           <div class="glass htasks">
             <div class="ch"><h2 style="color:rgba(255,255,255,.7)">Mes tâches</h2><span class="tcount" id="tcount"></span></div>
             <div class="tlist" id="tlist"></div>
@@ -4505,7 +4516,33 @@ function renderBg(advance){
 /* ===== Accueil : « Duo » (2026-12-12, remplace les lamelles). Deux images normales, entières, dans des cadres empilés :
    l'image du moment en grand, et la suivante en dessous (« À suivre »). Clic sur la grande = plein écran,
    clic sur « À suivre » = elle devient l'image du moment. Le fond de l'accueil prend la teinte de l'image du moment. ===== */
+/* ===== Accueil : « Anneau » (2026-12-12, version actuelle). Les objectifs du jour au centre (la carte .hprio vit dans
+   .hfl-stage) et jusqu'à 8 images qui tournent autour sur une ellipse (même moteur que l'orbite : ORB + orbTick).
+   Clic sur une image = plein écran ; survol = pause ; flèches = faire défiler la série. ===== */
 function paintFlow(list){
+  const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
+  if(!st.__ring){st.__ring=1;st.classList.add('orb-stage','ring-stage');
+    st.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.closest('.orb-planet'))ORB.hover=true;});
+    st.addEventListener('pointerout',e=>{if(e.target.closest('.orb-planet'))ORB.hover=false;});
+    let x0=null;st.addEventListener('touchstart',e=>{if(e.target.closest('.hprio'))return;x0=e.touches[0].clientX;},{passive:true});
+    st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){st.__swiped=Date.now();if(dx<0)renderBg(true);else{pIdx--;renderBg(false);}}},{passive:true});
+    st.addEventListener('click',e=>{const pl=e.target.closest('.orb-planet');if(!pl)return;if(Date.now()-(st.__swiped||0)<400){e.stopPropagation();e.preventDefault();return;}
+      const x=bgList().find(y=>y.id===pl.dataset.k);if(x)showFullImage(x.src,x.label);});}
+  st.querySelectorAll('.orb-planet').forEach(el=>{if(!n)el.remove();});
+  if(!n){cap.innerHTML=`<button class="btn sm" onclick="go('gallery')">+ Ajouter des images</button>`;return;}
+  const i0=((pIdx%n)+n)%n,m=Math.min(8,n),ids=[];for(let k=0;k<m;k++)ids.push(list[(i0+k)%n]);
+  const sig=ids.map(x=>x.id).join('|');
+  if(st.dataset.sig!==sig){st.dataset.sig=sig;
+    st.querySelectorAll('.orb-planet').forEach(el=>{el.dataset.k='';el.classList.add('out');setTimeout(()=>el.remove(),600);});
+    ids.forEach((it,j)=>{const el=document.createElement('button');el.type='button';el.className='orb-planet rg';el.dataset.k=it.id;
+      el.dataset.a=(j*2*Math.PI/m-Math.PI/2).toFixed(4);el.title=(it.label||'Image')+' : voir en grand';
+      el.innerHTML=`<i style="${bgStyle(it.src)}"></i>`;st.appendChild(el);});
+    orbTick(performance.now(),true);}
+  if(!ORB.raf){ORB.last=0;ORB.raf=requestAnimationFrame(orbTick);}
+  try{h4Ambient(list[i0].src);}catch(e){}
+  cap.innerHTML=n>1?`<button class="hfl-nav" title="Images précédentes" onclick="pIdx--;renderBg(false)">‹</button><span class="hfl-t">${capLabel(list[i0])}</span><span class="hfl-n">${i0+1} / ${n}</span><button class="hfl-nav" title="Images suivantes" onclick="renderBg(true)">›</button>`:`<span class="hfl-t">${capLabel(list[i0])}</span>`;
+}
+function paintFlowDuo(list){
   const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
   if(!st.__duo){st.__duo=1;st.className='hfl-stage du-stage';st.innerHTML='';
     let x0=null;st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
@@ -4612,7 +4649,7 @@ function orbTick(now,once){
   const dt=ORB.last?Math.min(100,now-ORB.last):0;ORB.last=now;
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(!ORB.hover&&!still&&!once)ORB.t+=dt*2*Math.PI/80000;
-  const W=st.clientWidth,Hh=st.clientHeight,cx=W/2,cy=Hh/2,rx=W*.43,ry=Hh*.40;
+  const ring=st.classList.contains('ring-stage'),W=st.clientWidth,Hh=st.clientHeight,cx=W/2,cy=Hh/2,rx=W*(ring?.42:.43),ry=Hh*(ring?.36:.40);
   st.querySelectorAll('.orb-planet').forEach(el=>{if(!el.dataset.k&&el.classList.contains('out'))return;
     const a=+el.dataset.a+ORB.t,d=Math.sin(a),sc=.62+.38*(d+1)/2;
     el.style.transform=`translate(${(cx+rx*Math.cos(a)).toFixed(1)}px,${(cy+ry*d).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`;
