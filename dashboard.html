@@ -3260,6 +3260,27 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
   #v-home .h4 .h4-side .hprio,#v-home .h4 .h4-side .htasks{min-height:0;height:100%;overflow:auto}
 }
 @media(max-width:1000px){.h4-side{order:2}.h4-stage{order:3}}
+/* Cases de la mission du jour : hauteur = leur contenu, plus d'étirement */
+@media(min-width:1001px){
+  .h4-side{grid-template-rows:auto auto;align-content:start;align-items:start}
+  #v-home .h4 .h4-side .hprio,#v-home .h4 .h4-side .htasks{height:auto;min-height:0;overflow:visible;flex:none}
+}
+/* ===== Duo : deux images normales, empilées ===== */
+.du-stage{display:flex;flex-direction:column;gap:12px;perspective:none;transform-style:flat}
+.du-stage::after{display:none}
+.du-card{position:relative;margin:0;min-height:0;border-radius:16px;overflow:hidden;background:#050916;cursor:zoom-in;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 44px rgba(0,0,0,.42);animation:duIn .55s ease both;transition:transform .3s var(--ease),border-color .3s}
+.du-main{flex:1.8 1 0}
+.du-next{flex:1 1 0;cursor:pointer;animation-delay:.08s}
+.du-card:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.4)}
+.du-fill{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.5) saturate(1.3)}
+.du-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.du-next img{filter:brightness(.78);transition:filter .3s}.du-next:hover img{filter:none}
+.du-card figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;gap:8px;padding:22px 14px 10px;background:linear-gradient(transparent,rgba(3,6,18,.85));font-size:13px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.du-card figcaption b{font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold2)}
+.du-card figcaption span{overflow:hidden;text-overflow:ellipsis}
+@keyframes duIn{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:1000px){#v-home .h4 .hflow{height:min(120vw,620px)}}
 @media(min-width:1001px){#v-home .h4 .hprio{flex:0 1 auto}#v-home .h4 .htasks{flex:1 1 auto;min-height:150px}}
 @media(max-width:1000px){
   .h4-head{flex-direction:column;align-items:flex-start;gap:12px}
@@ -4481,8 +4502,27 @@ function renderBg(advance){
    fin espace, décalées en hauteur comme une ligne d'horizon ; la souris fait bouger chaque bande à sa propre vitesse
    (parallaxe), l'image reste ENTIÈRE (proportions gardées). Changer d'image = les bandes pivotent une à une, en vague,
    pour révéler la suivante. Sous l'image, une frise de petites bandes verticales montre les images suivantes. ===== */
-const SL={key:'',busy:0};
+/* ===== Accueil : « Duo » (2026-12-12, remplace les lamelles). Deux images normales, entières, dans des cadres empilés :
+   l'image du moment en grand, et la suivante en dessous (« À suivre »). Clic sur la grande = plein écran,
+   clic sur « À suivre » = elle devient l'image du moment. Le fond de l'accueil prend la teinte de l'image du moment. ===== */
 function paintFlow(list){
+  const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
+  if(!st.__duo){st.__duo=1;st.className='hfl-stage du-stage';st.innerHTML='';
+    let x0=null;st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+    st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){st.__swiped=Date.now();if(dx<0)renderBg(true);else{pIdx--;renderBg(false);}}},{passive:true});
+    st.addEventListener('click',e=>{if(Date.now()-(st.__swiped||0)<400){e.stopPropagation();e.preventDefault();return;}
+      const c=e.target.closest('.du-card');if(!c)return;if(c.dataset.o==='1'){renderBg(true);return;}
+      const L=bgList();if(!L.length)return;const x=L[((pIdx%L.length)+L.length)%L.length];showFullImage(x.src,x.label);});}
+  if(!n){st.innerHTML='';cap.innerHTML=`<button class="btn sm" onclick="go('gallery')">+ Ajouter des images</button>`;return;}
+  const i0=((pIdx%n)+n)%n,p=list[i0],q=n>1?list[(i0+1)%n]:null;
+  if(st.dataset.k!==p.id){st.dataset.k=p.id;
+    const card=(it,o)=>`<figure class="du-card ${o?'du-next':'du-main'}" data-o="${o}" title="${o?'Afficher cette image':'Voir en grand'}"><span class="du-fill" style="${bgStyle(it.src)}"></span><img alt="" src="${esc(it.src)}">${o?`<figcaption><b>À suivre</b><span>${esc(it.label||'')}</span></figcaption>`:''}</figure>`;
+    st.innerHTML=card(p,0)+(q?card(q,1):'');}
+  try{h4Ambient(p.src);}catch(e){}
+  cap.innerHTML=`${n>1?`<button class="hfl-nav" title="Image précédente" onclick="pIdx--;renderBg(false)">‹</button>`:''}<span class="hfl-t">${capLabel(p)}</span>${n>1?`<span class="hfl-n">${i0+1} / ${n}</span><button class="hfl-nav" title="Image suivante" onclick="renderBg(true)">›</button>`:''}`;
+}
+const SL={key:'',busy:0};
+function paintFlowSlices(list){
   const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
   if(!st.__sl){st.__sl=1;st.innerHTML='';st.classList.add('sl-stage');
     st.innerHTML=`<div class="sl-halo" aria-hidden="true"></div><div class="sl-box"></div>`;
