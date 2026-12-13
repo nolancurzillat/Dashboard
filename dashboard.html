@@ -3523,6 +3523,16 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .h4-cosmos.grow{clip-path:circle(160% at var(--cx,50%) var(--cy,50%));animation:cosmosDrift 120s ease-in-out infinite alternate}
 .h4-cosmos.now{transition:none}
 @keyframes cosmosDrift{from{background-position:45% 50%;transform:scale(1.04)}to{background-position:55% 50%;transform:scale(1.1)}}
+/* 2026-12-13 (3e retouche) : image fixe et centrée, rien ne bouge au survol (ni arrêt, ni titre, ni loupe, ni zoom) */
+.ring-stage .orb-planet.rg i{animation:none!important;background-size:cover!important;background-position:center!important}
+.ring-stage .orb-planet.rg,.ring-stage .orb-planet.rg:hover{cursor:pointer}
+.ring-stage .orb-planet.rg:hover i{transform:none}
+/* Planètes qui chauffent en approchant du trou noir : teinte rouge puis orange puis blanche, halo brûlant */
+.ring-stage .orb-planet.rg{filter:sepia(calc(var(--heat,0)*.85)) saturate(calc(1 + var(--heat,0)*2.4)) hue-rotate(calc(var(--heat,0)*-18deg)) brightness(calc(1 + var(--heat,0)*.75)) contrast(calc(1 + var(--heat,0)*.15))!important}
+.ring-stage .orb-planet.rg::before{box-shadow:var(--hg,0 0 16px 3px var(--atm,rgba(150,200,255,.5))),inset 0 0 0 1px rgba(255,255,255,.18)}
+.ring-stage .orb-planet.rg::after{box-shadow:inset 0 0 calc(var(--heat,0)*26px) calc(var(--heat,0)*6px) rgba(255,190,90,calc(var(--heat,0)*.85))}
+/* Objectifs placés un peu plus haut sur le soleil */
+#v-home .h4 .ring-stage .hprio>.ch,#v-home .h4 .ring-stage .hprio>#prio{transform:translateY(-16px)}
 /* Plus de « Journée gagnée » sur l'accueil */
 .ring-stage .hprio .winmsg{display:none!important}
 #v-home .h4-msg.win:empty{display:none}
@@ -4694,7 +4704,7 @@ function celLoop(now){
   if(CEL.mode==='moon'){CV.el.style.opacity=0;return;}
   CV.el.style.opacity=1;
   if(CEL.mode==='sun'){CV.el.style.zIndex=5;celFlares(c,L,reduce?0:dt,1);}
-  else if(CEL.mode==='bh'){CV.el.style.zIndex=4;celBH(c,L,reduce?0:dt,1,L.Rs,1);}
+  else if(CEL.mode==='bh'){CV.el.style.zIndex=4;celBH(c,L,reduce?0:dt,1,L.Rs,1,.35);}
   else if(CEL.mode==='seq')celSeq(c,L,dt,(now-CEL.t0)/1000);
   c.globalCompositeOperation='source-over';c.globalAlpha=1;
   CV.raf=requestAnimationFrame(celLoop);
@@ -4733,6 +4743,39 @@ function celFlares(c,L,dt,power){
     }
     return true;
   });
+  /* Grandes protubérances façon photo (2026-12-13) : 1 ou 2 arches de plasma rouge-orangé bien visibles, faites d'une
+     quinzaine de filaments torsadés et lumineux, hautes de 20 à 45 % du rayon, qui ondulent lentement, montent, puis s'éteignent.
+     Pendant la géante rouge (power > 1) elles sont plus nombreuses. */
+  if(!CV.proms)CV.proms=[];
+  const pTarget=power>1.2?3:2;
+  while(CV.proms.length<pTarget){
+    const first=!CV.proms.length&&!CV.promSeeded;CV.promSeeded=1;
+    CV.proms.push({a:first?-2.3:Math.random()*Math.PI*2,w:.1+Math.random()*.12,h:(.2+Math.random()*.25)*Math.min(1.5,power),life:20+Math.random()*16,
+      age:first?7:-(4+Math.random()*12)/Math.max(1,power*power),lean:(Math.random()-.5)*.5,t:Math.random()*50,
+      st:Array.from({length:16},()=>({dw:(Math.random()-.5)*.55,dh:(Math.random()-.5)*.5,ph:Math.random()*6.28,sp:.25+Math.random()*.6,amp:.4+Math.random(),w:.8+Math.random()*2.2}))});
+  }
+  c.save();c.lineCap='round';
+  CV.proms=CV.proms.filter(m=>{
+    m.age+=dt;m.t+=dt;if(m.age<0)return true;const p=m.age/m.life;if(p>=1)return false;
+    const grow=smooth(0,.25,p),al=grow*(1-smooth(.7,1,p)),H=m.h*R*(.35+.65*grow)*(1+.15*p);
+    const N=26;
+    for(const s of m.st){
+      const wk=m.w*(1+s.dw),hk=H*(1+s.dh);
+      const p0=pt(m.a-wk,R*.97),p3=pt(m.a+wk,R*.97),p1=pt(m.a-wk*.6+m.lean*.08,R+hk*1.45),p2=pt(m.a+wk*.6+m.lean*.08,R+hk*1.45);
+      c.beginPath();
+      for(let i=0;i<=N;i++){const u=i/N;let x=bz(p0[0],p1[0],p2[0],p3[0],u),y=bz(p0[1],p1[1],p2[1],p3[1],u);
+        const tx=bz(p0[0],p1[0],p2[0],p3[0],Math.min(1,u+.01))-x,ty=bz(p0[1],p1[1],p2[1],p3[1],Math.min(1,u+.01))-y,tl=Math.hypot(tx,ty)||1;
+        const off=Math.sin(u*Math.PI*3+m.t*s.sp+s.ph)*s.amp*R*.012*Math.sin(Math.PI*u);x+=-ty/tl*off;y+=tx/tl*off;
+        if(i)c.lineTo(x,y);else c.moveTo(x,y);}
+      c.shadowColor='rgba(230,50,10,.85)';c.shadowBlur=9;
+      c.strokeStyle=`rgba(200,42,12,${.2*al})`;c.lineWidth=s.w*2.4;c.stroke();
+      c.shadowBlur=0;c.strokeStyle=`rgba(255,105,45,${.16*al})`;c.lineWidth=s.w*.8;c.stroke();
+    }
+    /* pieds de l'arche, plus brillants */
+    [m.a-m.w,m.a+m.w].forEach(a=>{const [x,y]=pt(a,R*.99),g=c.createRadialGradient(x,y,0,x,y,R*.07);g.addColorStop(0,`rgba(255,235,170,${.8*al})`);g.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,R*.07,0,7);c.fill();});
+    return true;
+  });
+  c.restore();
   /* étincelles : petits points qui quittent le bord et s'éteignent */
   if(!CV.sparks)CV.sparks=[];
   if(dt>0&&Math.random()<dt*1.5*power*power&&CV.sparks.length<60){const a=Math.random()*Math.PI*2;CV.sparks.push({a,r:R*(1+Math.random()*.02),v:R*(.02+Math.random()*.06),life:1.5+Math.random()*2,age:0,s:.6+Math.random()*1.1});}
@@ -4747,7 +4790,7 @@ function celBHInit(L){
 }
 function diskCol(t){/* t : 0 bord intérieur (blanc chaud) → 1 bord extérieur (rouge) */
   return t<.35?[255,246-t*120,225-t*300]:[255-(t-.35)*60,204-(t-.35)*190,120-(t-.35)*130];}
-function celBH(c,L,dt,aDisk,Rs,aLens){
+function celBH(c,L,dt,aDisk,Rs,aLens,aJet=0,ringFlash=0){
   if(!CV.disk.length)celBHInit(L);
   const {cx,cy}=L,tilt=.2,roll=-.13,cr=Math.cos(roll),sr=Math.sin(roll),R0=L.Rs*1.5;
   const P=(r,th)=>{const x=r*Math.cos(th),y=r*Math.sin(th)*tilt;return [cx+x*cr-y*sr,cy+x*sr+y*cr];};
@@ -4755,9 +4798,17 @@ function celBH(c,L,dt,aDisk,Rs,aLens){
   const glow=(front)=>{c.save();c.translate(cx,cy);c.rotate(roll);c.beginPath();c.rect(-L.Rs*5,front?0:-L.Rs*5,L.Rs*10,L.Rs*5);c.clip();c.scale(1,tilt);
     const g=c.createRadialGradient(0,0,R0*.95,0,0,L.Rs*3.9);g.addColorStop(0,`rgba(255,240,210,${.9*aDisk})`);g.addColorStop(.22,`rgba(255,180,90,${.6*aDisk})`);g.addColorStop(.6,`rgba(220,80,25,${.25*aDisk})`);g.addColorStop(1,'rgba(120,20,0,0)');
     c.fillStyle=g;c.beginPath();c.arc(0,0,L.Rs*3.9,0,Math.PI*2);c.arc(0,0,R0*.95,0,Math.PI*2,true);c.fill();c.restore();};
-  const dots=(front)=>{for(const p of CV.disk){if((Math.sin(p.th)>0)!==front)continue;const t=(p.r-R0)/(L.Rs*2.3),col=diskCol(Math.min(1,t)),dop=1+.85*(-Math.cos(p.th)),[x,y]=P(p.r,p.th);
-      c.globalAlpha=Math.min(1,p.b*dop*.95*aDisk*(1-t*.45));c.fillStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;c.fillRect(x,y,p.s,p.s);}c.globalAlpha=1;};
+  /* 2026-12-13 : chaque particule du disque est une courte TRAÎNÉE le long de son orbite (effet de vitesse, tourbillon) */
+  const dots=(front)=>{c.lineCap='round';for(const p of CV.disk){if((Math.sin(p.th)>0)!==front)continue;const t=(p.r-R0)/(L.Rs*2.3),col=diskCol(Math.min(1,t)),dop=1+.85*(-Math.cos(p.th)),[x,y]=P(p.r,p.th),[x0,y0]=P(p.r,p.th-.09*Math.pow(R0/p.r,1.5));
+      c.globalAlpha=Math.min(1,p.b*dop*.95*aDisk*(1-t*.45));c.strokeStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;c.lineWidth=p.s*.75;c.beginPath();c.moveTo(x0,y0);c.lineTo(x,y);c.stroke();}c.globalAlpha=1;};
   for(const p of CV.disk)p.th+=dt*1.1*Math.pow(R0/p.r,1.5);
+  /* jets relativistes : deux faisceaux bleu-blanc, perpendiculaires au disque, qui vacillent */
+  if(aJet>0){c.save();c.translate(cx,cy);c.rotate(roll);const now=performance.now()/1000;
+    [-1,1].forEach(sg=>{const fl=.75+.25*Math.sin(now*9+sg)*Math.sin(now*3.7),Ljet=L.Rs*(3.4+.5*Math.sin(now*1.3+sg)),w0=L.Rs*.16;
+      const g=c.createLinearGradient(0,0,0,sg*Ljet);g.addColorStop(0,`rgba(235,245,255,${.85*aJet*fl})`);g.addColorStop(.25,`rgba(150,190,255,${.45*aJet*fl})`);g.addColorStop(1,'rgba(90,120,255,0)');
+      c.fillStyle=g;c.filter='blur(3px)';c.beginPath();c.moveTo(-w0,0);c.quadraticCurveTo(-w0*.25,sg*Ljet*.5,0,sg*Ljet);c.quadraticCurveTo(w0*.25,sg*Ljet*.5,w0,0);c.closePath();c.fill();
+      c.filter='none';c.strokeStyle=`rgba(255,255,255,${.6*aJet*fl})`;c.lineWidth=1.4;c.beginPath();c.moveTo(0,sg*L.Rs*.9);c.lineTo(0,sg*Ljet*.8);c.stroke();});
+    c.restore();}
   glow(false);dots(false);
   /* lentille : l'arrière du disque vu au-dessus et (finement) en dessous de l'ombre */
   if(aLens>0){for(const q of CV.lens){q.ph+=dt*.9*Math.pow(L.Rs*1.04/q.rho,1.5);const y0=Math.sin(q.ph),ang=q.top?Math.PI+Math.abs(q.ph%Math.PI):Math.abs(q.ph%Math.PI);
@@ -4768,8 +4819,12 @@ function celBH(c,L,dt,aDisk,Rs,aLens){
   /* l'ombre (horizon) et l'anneau de photons */
   if(Rs>1){c.globalCompositeOperation='source-over';const g=c.createRadialGradient(cx,cy,Rs*.6,cx,cy,Rs*1.04);g.addColorStop(0,'#000');g.addColorStop(.92,'#000');g.addColorStop(1,'rgba(0,0,0,0)');
     c.fillStyle=g;c.beginPath();c.arc(cx,cy,Rs*1.04,0,Math.PI*2);c.fill();c.globalCompositeOperation='lighter';
-    c.strokeStyle=`rgba(255,240,215,${.9*aLens})`;c.lineWidth=1.6;c.beginPath();c.arc(cx,cy,Rs*1.015,0,Math.PI*2);c.stroke();
-    c.strokeStyle=`rgba(255,190,110,${.25*aLens})`;c.lineWidth=7;c.stroke();}
+    const shim=.85+.15*Math.sin(performance.now()/260);
+    c.strokeStyle=`rgba(255,246,225,${Math.min(1,.95*aLens*shim+ringFlash)})`;c.lineWidth=1.8+ringFlash*3;c.beginPath();c.arc(cx,cy,Rs*1.015,0,Math.PI*2);c.stroke();
+    c.strokeStyle=`rgba(255,190,110,${.3*aLens+ringFlash*.5})`;c.lineWidth=8+ringFlash*14;c.stroke();
+    c.strokeStyle=`rgba(255,220,170,${.35*aLens*shim})`;c.lineWidth=1;c.beginPath();c.arc(cx,cy,Rs*1.07,0,Math.PI*2);c.stroke();
+    /* naissance de l'horizon : un anneau de lumière qui jaillit et s'étend */
+    if(ringFlash>0){c.strokeStyle=`rgba(220,235,255,${ringFlash*.8})`;c.lineWidth=3;c.beginPath();c.arc(cx,cy,Rs*(1.05+(1-ringFlash)*1.8),0,Math.PI*2);c.stroke();}}
   glow(true);dots(true);
 }
 /* ---------- La séquence ---------- */
@@ -4790,7 +4845,8 @@ function celSeq(c,L,dt,t){
     celScreenFlash(L);}
   if(t>=3.6){CV.el.style.zIndex=t<5.4?7:4;const te=t-3.6;
     /* naissance du trou noir et du disque, sous les débris */
-    const Rs=L.Rs*smooth(4.6,7.6,t),aD=smooth(5.0,8.0,t),aL=smooth(6.0,8.4,t);if(aD>0||Rs>1)celBH(c,L,dt,aD,Rs,aL);
+    const Rs=L.Rs*smooth(4.6,7.6,t),aD=smooth(5.0,8.0,t),aL=smooth(6.0,8.4,t),aJ=smooth(5.6,6.3,t)*(1-.65*smooth(7.4,8.8,t)),rf=t>6.6&&t<7.8?Math.sin((t-6.6)/1.2*Math.PI):0;
+    if(aD>0||Rs>1)celBH(c,L,dt,aD,Rs,aL,aJ,rf);
     /* flash */
     const fl=Math.max(0,1-te/1.3);if(fl>0){const g=c.createRadialGradient(cx,cy,0,cx,cy,R*(1+te*6));g.addColorStop(0,`rgba(255,255,250,${fl})`);g.addColorStop(.3,`rgba(255,230,190,${.75*fl})`);g.addColorStop(.7,`rgba(255,140,60,${.25*fl})`);g.addColorStop(1,'rgba(255,80,20,0)');c.fillStyle=g;c.fillRect(0,0,CV.w,CV.h);}
     /* deux ondes de choc */
@@ -5101,8 +5157,7 @@ function renderBg(advance){
 function paintFlow(list){
   const F=$('#hflow');if(!F)return;const st=F.querySelector('.hfl-stage'),cap=F.querySelector('.hfl-cap'),n=list.length;
   if(!st.__ring){st.__ring=1;st.classList.add('orb-stage','ring-stage');
-    st.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'&&e.target.closest('.orb-planet'))ORB.hover=true;});
-    st.addEventListener('pointerout',e=>{if(e.target.closest('.orb-planet'))ORB.hover=false;});
+    /* 2026-12-13 (Nolan) : le survol d'une planète ne l'arrête plus et n'affiche plus de titre */
     let x0=null;st.addEventListener('touchstart',e=>{if(e.target.closest('.hprio'))return;x0=e.touches[0].clientX;},{passive:true});
     st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){st.__swiped=Date.now();if(dx<0)renderBg(true);else{pIdx--;renderBg(false);}}},{passive:true});
     st.addEventListener('click',e=>{const pl=e.target.closest('.orb-planet');if(!pl)return;if(Date.now()-(st.__swiped||0)<400){e.stopPropagation();e.preventDefault();return;}
@@ -5115,7 +5170,7 @@ function paintFlow(list){
     st.querySelectorAll('.orb-planet').forEach(el=>{el.dataset.k='';el.classList.add('out');setTimeout(()=>el.remove(),600);});
     const ATM=['rgba(120,180,255,.5)','rgba(255,170,110,.45)','rgba(140,230,200,.42)','rgba(200,150,255,.45)'];
     ids.forEach((it,j)=>{const el=document.createElement('button');el.type='button';el.className='orb-planet rg'+(j%3===1?' ringed':'');el.style.setProperty('--atm',ATM[j%4]);el.style.setProperty('--spin',(32+((j*11)%5)*8)+'s');el.dataset.k=it.id;
-      el.dataset.a=(j*2*Math.PI/m-Math.PI/2).toFixed(4);el.title=(it.label||'Image')+' : voir en grand';
+      el.dataset.a=(j*2*Math.PI/m-Math.PI/2).toFixed(4);el.setAttribute('aria-label',(it.label||'Image')+' : voir en grand');
       el.innerHTML=`<i style="${bgStyle(it.src)}"></i><u style="${bgStyle(it.src)}"></u>`;st.appendChild(el);});
     orbTick(performance.now(),true);}
   if(!ORB.raf){ORB.last=0;ORB.raf=requestAnimationFrame(orbTick);}
@@ -5242,19 +5297,28 @@ function orbTick(now,once){
   /* Trou noir (tous les objectifs faits, 2026-12-13, demande de Nolan) : toutes les planètes tournent de plus en plus vite
      en se rapprochant (orbite qui rétrécit, vitesse ∝ 1 / rayon^1,5 comme une vraie orbite), puis sont englouties
      (rétrécies, étirées, éteintes). Chacune a sa propre durée (11 à 20 s) : elles disparaissent l'une après l'autre. */
+  /* 2026-12-13 (2e version, demande de Nolan) : dès que le trou noir apparaît, toutes les planètes accélèrent ensemble jusqu'à
+     2 TOURS PAR SECONDE (atteints vers 5 s), leur orbite se resserre, elles CHAUFFENT (rouge, orange puis blanc, halo brûlant) ;
+     à partir de 6 s, chacune à son tour (toutes les 0,22 s) est arrachée par les forces de marée : étirée le long de son orbite,
+     elle plonge en spirale dans l'horizon et s'éteint en un trait de lumière (≈ 1,3 s). */
   const hp=ring&&st.querySelector('.hprio'),bh=!!(hp&&hp.classList.contains('is-bh'));
-  if(bh&&!ORB.sw)ORB.sw=now;if(!bh&&ORB.sw){ORB.sw=0;st.querySelectorAll('.orb-planet').forEach(el=>{el.__ba=0;el.style.opacity='';el.style.visibility='';el.style.pointerEvents='';});}
+  if(bh&&!ORB.sw){ORB.sw=now;ORB.ba=0;ORB.bl=now;}
+  if(!bh&&ORB.sw){ORB.sw=0;ORB.ba=0;st.querySelectorAll('.orb-planet').forEach(el=>{el.style.opacity='';el.style.visibility='';el.style.pointerEvents='';el.style.removeProperty('--heat');el.style.removeProperty('--hg');});}
+  let E=0;if(ORB.sw){E=(now-ORB.sw)/1000;const w0=2*Math.PI/80,w1=4*Math.PI,k=smooth(0,5,E),rdt=Math.min(.5,Math.max(0,(now-(ORB.bl||now))/1000));ORB.bl=now;ORB.ba+=(still?0:rdt)*(w0+(w1-w0)*k*k);}
   const order=[...st.querySelectorAll('.orb-planet')].filter(el=>el.dataset.k).sort((p,q)=>(+p.dataset.a)-(+q.dataset.a));
   st.querySelectorAll('.orb-planet').forEach(el=>{if(!el.dataset.k&&el.classList.contains('out'))return;
-    let a=+el.dataset.a+ORB.t,f=1,sw=0;
-    if(ORB.sw){const i=order.indexOf(el),Ti=(11+((i*5)%8)*1.25)*1000,e=Math.min(1,Math.max(0,(now-ORB.sw-400)/Ti));
-      f=Math.max(0,1-e*e*(.25+.75*e));
-      el.__ba=(el.__ba||0)+(still?0:dt)*2*Math.PI/80000*Math.min(45,Math.pow(Math.max(f,.08),-1.5)-1)*1.6;a+=el.__ba;
-      sw=f<.22?Math.min(1,(.22-f)/.2):0;}
-    const d=Math.sin(a),sc=(.62+.38*(d+1)/2)*(sw>0?Math.max(.02,1-sw*.98):1);
-    el.style.transform=`translate(${(cx+rx*f*Math.cos(a)).toFixed(1)}px,${(cy+ry*f*d).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`+(sw>0?` rotate(${(sw*540).toFixed(0)}deg) scaleX(${(1+sw*1.4).toFixed(2)})`:'');
-    if(ORB.sw){el.style.opacity=sw>0?(1-Math.pow(sw,3)).toFixed(3):'';el.style.visibility=sw>=1?'hidden':'';el.style.pointerEvents=sw>0?'none':'';el.style.setProperty('--sw',sw.toFixed(3));}
-    el.style.zIndex=sw>.25?7:(d>0?6:2);el.style.setProperty('--dim',(0.5+0.5*(d+1)/2).toFixed(2));
+    let a=+el.dataset.a+ORB.t,f=1,g=0,heat=0;
+    if(ORB.sw){const i=order.indexOf(el);a+=ORB.ba;
+      f=1-.42*smooth(0,6,E);heat=smooth(.6,5.4,E);
+      g=Math.min(1,Math.max(0,(E-6-i*.22)/1.3));if(g>0){const gg=g*g;f*=1-gg*(.6+.4*g);heat=1;}}
+    const d=Math.sin(a),sc=(.62+.38*(d+1)/2)*(1-.25*smooth(0,6,E)*(ORB.sw?1:0))*(g>0?Math.max(.03,1-g*.95):1);
+    let tf=`translate(${(cx+rx*f*Math.cos(a)).toFixed(1)}px,${(cy+ry*f*d).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`;
+    if(g>0){const td=Math.atan2(ry*Math.cos(a),-rx*Math.sin(a))*180/Math.PI;tf+=` rotate(${td.toFixed(1)}deg) scaleX(${(1+g*3.2).toFixed(2)}) scaleY(${(1-g*.6).toFixed(2)}) rotate(${(-td).toFixed(1)}deg)`;}
+    el.style.transform=tf;
+    if(ORB.sw){el.style.opacity=g>0?(1-Math.pow(g,2.2)).toFixed(3):'';el.style.visibility=g>=1?'hidden':'';el.style.pointerEvents=E>0?'none':'';
+      el.style.setProperty('--heat',heat.toFixed(3));
+      el.style.setProperty('--hg',`0 0 ${(14+heat*30).toFixed(0)}px ${(2+heat*9).toFixed(0)}px rgba(255,${(150-heat*40)|0},${(70-heat*50)|0},${(.35+heat*.6).toFixed(2)})`);}
+    el.style.zIndex=d>0?6:2;el.style.setProperty('--dim',(0.5+0.5*(d+1)/2).toFixed(2));
     /* Planètes : la face éclairée regarde le soleil (au centre) */
     if(ring){el.style.setProperty('--lx',(50-30*Math.cos(a)).toFixed(1)+'%');el.style.setProperty('--ly',(50-30*d).toFixed(1)+'%');}});
   if(!once)ORB.raf=requestAnimationFrame(orbTick);
