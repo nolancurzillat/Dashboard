@@ -3491,23 +3491,41 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 /* ===== Astre v6 (2026-12-13, demande de Nolan) ===== */
 /* Planètes : l'image ENTIÈRE (contain) au centre, sur un fond flou de la même image ; plus aucune ombre ni assombrissement */
 .ring-stage .orb-planet.rg{width:clamp(108px,10.4vw,190px);filter:saturate(calc(1 - var(--sw,0)*.6)) brightness(calc(1 + var(--sw,0)*.7))!important}
-.ring-stage .orb-planet.rg::after{display:none}
-.ring-stage .orb-planet.rg i{animation:none;background-size:cover;background-position:center;filter:blur(9px) brightness(.85) saturate(1.2);transform:scale(1.15);
-  box-shadow:none;clip-path:circle(43.5% at 50% 50%)}
+/* 2026-12-13 (2e retouche) : l'image REMPLIT tout le cercle, avec un vrai aspect de planète : sphère éclairée côté soleil,
+   léger terminateur, atmosphère colorée au bord, rotation lente de la surface ; plus de cadre intérieur */
+.ring-stage .orb-planet.rg u{display:none}
+.ring-stage .orb-planet.rg i{filter:none;transform:none;clip-path:none;background-size:auto 128%;background-position:50% 50%;background-repeat:no-repeat;
+  animation:plSpin var(--spin,46s) ease-in-out infinite alternate;box-shadow:none}
+.ring-stage .orb-planet.rg::after{display:block;content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at var(--lx,34%) var(--ly,30%),rgba(255,250,235,.42) 0,rgba(255,240,210,.12) 20%,transparent 40%),
+             radial-gradient(circle at var(--lx,34%) var(--ly,30%),transparent 48%,rgba(4,8,24,.16) 70%,rgba(2,4,16,.45) 100%),
+             radial-gradient(circle closest-side,transparent 88%,var(--atm,rgba(150,200,255,.5)) 98%,transparent 100%)}
 .ring-stage .orb-planet.rg::before{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:3;
-  box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 0 18px 3px var(--atm,rgba(150,200,255,.5))}
+  box-shadow:0 0 16px 3px var(--atm,rgba(150,200,255,.5)),inset 0 0 0 1px rgba(255,255,255,.18)}
 .ring-stage .orb-planet.rg.ringed::before{left:0;right:0;top:0;height:auto;border:0;transform:none;-webkit-mask:none;mask:none}
-.ring-stage .orb-planet.rg u{position:absolute;inset:12%;background-size:contain;background-repeat:no-repeat;background-position:center;z-index:2;
-  border-radius:6px;transition:transform .35s var(--ease)}
-.ring-stage .orb-planet.rg:hover u{transform:scale(1.06)}
-.ring-stage .orb-planet.rg:hover i{transform:scale(1.2)}
+.ring-stage .orb-planet.rg:hover i{transform:scale(1.05)}
 /* Soleil en 3D : centre très lumineux, bord plus sombre et plus rouge (assombrissement centre-bord), reflet en haut à gauche */
 #v-home .ring-stage .hprio>.sun-body{background:radial-gradient(circle at 43% 40%,#fff7cf 0%,#ffe07a 20%,#ffb52c 48%,#f68412 72%,#d9560a 88%,#a83805 100%)}
 #v-home .ring-stage .hprio>.sun-body::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 36% 30%,rgba(255,255,236,.6) 0,rgba(255,245,200,.22) 20%,transparent 42%),
              radial-gradient(circle at 46% 44%,transparent 52%,rgba(190,60,0,.28) 78%,rgba(110,22,0,.62) 100%),
              radial-gradient(circle at 70% 74%,rgba(120,30,0,.22) 0,transparent 45%)}
-.ring-stage .sun-tex{mix-blend-mode:soft-light;opacity:.95}
+.ring-stage .sun-tex{mix-blend-mode:normal;opacity:1;inset:-2%;background:var(--suntex,none) center/cover!important;animation:sunSpin 420s linear infinite}
+/* Soleil façon photo : bord éclatant et légèrement plus clair, intérieur du bord un peu plus sombre */
+#v-home .ring-stage .hprio>.sun-body::after{background:
+  radial-gradient(circle at 38% 34%,rgba(255,250,220,.28) 0,transparent 38%),
+  radial-gradient(circle closest-side,transparent 70%,rgba(170,55,0,.22) 88%,rgba(255,200,90,.35) 96%,rgba(255,240,180,.8) 100%)}
+#v-home .ring-stage .hprio>.sun-body{box-shadow:0 0 0 1px rgba(255,240,180,.85),0 0 16px 5px rgba(255,205,90,.9),0 0 46px 16px rgba(255,150,30,.55),0 0 120px 46px rgba(255,100,10,.22)}
+/* Fond « univers » qui s'étend depuis l'explosion et reste derrière le trou noir */
+.h4-cosmos{position:absolute;inset:0;z-index:1;pointer-events:none;background-size:cover;background-position:center;opacity:0;
+  clip-path:circle(0 at var(--cx,50%) var(--cy,50%));transition:clip-path 3.2s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
+.h4-cosmos.on{opacity:1}
+.h4-cosmos.grow{clip-path:circle(160% at var(--cx,50%) var(--cy,50%));animation:cosmosDrift 120s ease-in-out infinite alternate}
+.h4-cosmos.now{transition:none}
+@keyframes cosmosDrift{from{background-position:45% 50%;transform:scale(1.04)}to{background-position:55% 50%;transform:scale(1.1)}}
+/* Plus de « Journée gagnée » sur l'accueil */
+.ring-stage .hprio .winmsg{display:none!important}
+#v-home .h4-msg.win:empty{display:none}
 /* Objectifs mieux intégrés : pas de lignes, coches rondes dorées, texte brun chaud avec halo, numéros discrets */
 .ring-stage .hprio .prow{border:0!important;gap:10px}
 #v-home .h4 .ring-stage .hprio .prow{padding:4px 0}
@@ -3530,11 +3548,14 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .ring-stage .hprio.is-bh .prow .ptxt div{color:rgba(255,236,210,.9)!important}
 .ring-stage .hprio.is-bh .ch,.ring-stage .hprio.is-bh #prio{text-shadow:0 0 8px #000,0 0 3px #000!important}
 /* Habitudes du jour : grille compacte de 2 colonnes, bien rangée sous les tâches */
-#v-home .h4 .hhab{margin-top:0;padding:14px 14px 12px}
-.hh-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.hh-chip{padding:5px 8px;gap:6px;border-radius:10px;min-width:0;min-height:34px}
-.hh-chip b{font-size:12px;white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.hh-chip::after{width:13px;height:13px}
+#v-home .h4 .hhab{margin-top:0;padding:18px 16px 16px;flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.hhab .ch h2{font-size:13px}
+.hh-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:1;grid-auto-rows:minmax(48px,1fr)}
+.hh-chip{padding:9px 11px;gap:8px;border-radius:12px;min-width:0;min-height:48px;font-size:15px}
+.hh-chip>span{font-size:17px}
+.hh-chip b{font-size:13.5px;white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:auto}
+#v-home .h4 .hhab{overflow:auto;scrollbar-width:thin}
+.hh-chip::after{width:16px;height:16px}
 @media(min-width:1001px){#v-home .h4 .h4-side{gap:12px}}
 /* ===== Duo : deux images normales, empilées ===== */
 .du-stage{display:flex;flex-direction:column;gap:12px;perspective:none;transform-style:flat}
@@ -4794,7 +4815,8 @@ function celSeq(c,L,dt,t){
   if(t>=8.8){CEL.mode='bh';CV.debris=[];CV.infall=[];CEL.boom=0;}
 }
 function celScreenFlash(L){
-  const cv=CV.el.getBoundingClientRect(),x=cv.left+L.cx,y=cv.top+L.cy,f=document.createElement('div');f.className='sn-screen';f.style.setProperty('--x',x+'px');f.style.setProperty('--y',y+'px');document.body.appendChild(f);setTimeout(()=>f.remove(),2200);
+  const cv=CV.el.getBoundingClientRect(),x=cv.left+L.cx,y=cv.top+L.cy;try{celCosmos(true,{x,y});}catch(e){}
+  const f=document.createElement('div');f.className='sn-screen';f.style.setProperty('--x',x+'px');f.style.setProperty('--y',y+'px');document.body.appendChild(f);setTimeout(()=>f.remove(),2200);
   const g=document.querySelector('#v-home .h4-grid');if(g){g.classList.remove('sn-shake');void g.offsetWidth;g.classList.add('sn-shake');setTimeout(()=>g.classList.remove('sn-shake'),1300);}
   document.querySelector('.ring-stage')?.classList.add('bh-shake');setTimeout(()=>document.querySelector('.ring-stage')?.classList.remove('bh-shake'),1200);
 }
@@ -4840,14 +4862,79 @@ function moonTexture(){
   try{MOON_URL=cv.toDataURL('image/jpeg',.9);}catch(e){MOON_URL='';}
   return MOON_URL;
 }
+/* Surface du soleil façon photo (2026-12-13, demande de Nolan, photo de référence) : granulation orange serrée, marbrures,
+   régions actives très claires (blanc-jaune) avec de fines boucles, filaments sombres. Dessinée une fois, graine fixe. */
+let SUN_URL='';
+function sunTexture(){
+  if(SUN_URL)return SUN_URL;
+  const S=640,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
+  let sd=777;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+  const bg=g.createRadialGradient(S*.45,S*.42,0,S*.5,S*.5,S*.72);bg.addColorStop(0,'#ffcf5a');bg.addColorStop(.5,'#ff9e22');bg.addColorStop(1,'#f07510');g.fillStyle=bg;g.fillRect(0,0,S,S);
+  /* marbrures moyennes */
+  g.filter='blur(10px)';for(let i=0;i<260;i++){const x=rnd()*S,y=rnd()*S,r=10+rnd()*45,l=rnd()<.5;g.fillStyle=l?`rgba(255,214,110,${.08+rnd()*.12})`:`rgba(190,60,0,${.07+rnd()*.12})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  /* granulation fine */
+  g.filter='blur(1.2px)';for(let i=0;i<14000;i++){const x=rnd()*S,y=rnd()*S,r=1+rnd()*3.2,l=rnd()<.55;g.fillStyle=l?`rgba(255,224,140,${.10+rnd()*.18})`:`rgba(170,50,0,${.10+rnd()*.16})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  /* filaments sombres */
+  g.filter='blur(1.5px)';for(let i=0;i<26;i++){let x=rnd()*S,y=rnd()*S;g.strokeStyle=`rgba(140,35,0,${.18+rnd()*.2})`;g.lineWidth=1.5+rnd()*2.5;g.beginPath();g.moveTo(x,y);
+    for(let k=0;k<6;k++){x+=(rnd()-.5)*40;y+=(rnd()-.5)*40;g.lineTo(x,y);}g.stroke();}
+  /* régions actives : cœur blanc-jaune, halo, fines boucles claires */
+  const AR=[[.4,.46,1.25],[.73,.43,.9],[.58,.26,.6],[.3,.72,.55],[.66,.68,.5],[.22,.36,.45],[.5,.6,.4],[.83,.62,.4]];
+  AR.forEach(([ax,ay,k])=>{const cx=ax*S,cy=ay*S;
+    g.filter='blur(16px)';let hg=g.createRadialGradient(cx,cy,0,cx,cy,60*k);hg.addColorStop(0,'rgba(255,240,170,.55)');hg.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,60*k,0,7);g.fill();
+    g.filter='blur(3px)';for(let i=0;i<14;i++){const a=rnd()*6.28,d=rnd()*22*k;g.fillStyle=`rgba(255,250,${200+rnd()*55|0},${.35+rnd()*.5})`;g.beginPath();g.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,(2+rnd()*6)*k,0,7);g.fill();}
+    g.filter='blur(.6px)';for(let i=0;i<Math.round(10*k);i++){const a=rnd()*6.28,L=(10+rnd()*28)*k;g.strokeStyle=`rgba(255,248,215,${.25+rnd()*.35})`;g.lineWidth=.8+rnd();g.beginPath();
+      g.moveTo(cx,cy);g.quadraticCurveTo(cx+Math.cos(a)*L*.7+(rnd()-.5)*L,cy+Math.sin(a)*L*.7+(rnd()-.5)*L,cx+Math.cos(a)*L,cy+Math.sin(a)*L);g.stroke();}});
+  /* points brillants épars */
+  g.filter='blur(2px)';for(let i=0;i<40;i++){g.fillStyle=`rgba(255,250,215,${.3+rnd()*.4})`;g.beginPath();g.arc(rnd()*S,rnd()*S,1.5+rnd()*3,0,7);g.fill();}
+  g.filter='none';
+  try{SUN_URL=cv.toDataURL('image/jpeg',.9);}catch(e){SUN_URL='';}
+  return SUN_URL;
+}
+/* L'univers qui remplace le fond de l'accueil quand le trou noir naît (2026-12-13, image de référence) :
+   ciel presque noir, nébuleuses bleues et violettes en volutes, milliers d'étoiles, quelques étoiles brillantes à aigrettes. */
+let COSMOS_URL='';
+function cosmosTexture(){
+  if(COSMOS_URL)return COSMOS_URL;
+  const W=1920,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  let sd=4242;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+  g.fillStyle='#03040c';g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='lighter';
+  /* nébuleuses : nuages flous le long de deux grandes bandes, puis volutes plus nettes */
+  const band=(x0,y0,x1,y1,n,cols)=>{for(let i=0;i<n;i++){const t=rnd(),x=x0+(x1-x0)*t+(rnd()-.5)*320,y=y0+(y1-y0)*t+(rnd()-.5)*260,r=60+rnd()*200,c=cols[(rnd()*cols.length)|0];
+    g.filter=`blur(${30+rnd()*40}px)`;g.fillStyle=`rgba(${c},${.05+rnd()*.09})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}};
+  band(900,150,1900,700,90,['30,60,200','50,80,235','40,70,215','130,60,205']);band(-100,600,700,900,55,['25,50,180','45,75,215','40,60,200']);
+  g.filter='blur(3px)';for(let i=0;i<70;i++){const blue=rnd()<.7;let x=blue?(rnd()<.7?950+rnd()*900:rnd()*600):1100+rnd()*600,y=blue&&x<700?600+rnd()*300:120+rnd()*600;
+    g.strokeStyle=blue?`rgba(90,130,255,${.06+rnd()*.12})`:`rgba(200,110,255,${.06+rnd()*.12})`;g.lineWidth=2+rnd()*6;g.beginPath();g.moveTo(x,y);
+    for(let k=0;k<4;k++){const nx=x+(rnd()-.5)*260,ny=y+(rnd()-.5)*140;g.quadraticCurveTo(x+(rnd()-.5)*200,y+(rnd()-.5)*200,nx,ny);x=nx;y=ny;}g.stroke();}
+  /* étoiles */
+  g.filter='none';for(let i=0;i<2600;i++){const r=rnd()<.93?.4+rnd()*.9:1.2+rnd()*1.4,t=rnd();g.fillStyle=t<.15?`rgba(255,210,170,${.4+rnd()*.6})`:t<.3?`rgba(180,200,255,${.4+rnd()*.6})`:`rgba(255,255,255,${.35+rnd()*.65})`;g.beginPath();g.arc(rnd()*W,rnd()*H,r,0,7);g.fill();}
+  /* étoiles brillantes à aigrettes */
+  for(let i=0;i<5;i++){const x=rnd()*W,y=rnd()*H,L=30+rnd()*50;const hg=g.createRadialGradient(x,y,0,x,y,L*.5);hg.addColorStop(0,'rgba(255,255,255,1)');hg.addColorStop(.15,'rgba(210,225,255,.6)');hg.addColorStop(1,'rgba(150,180,255,0)');
+    g.fillStyle=hg;g.beginPath();g.arc(x,y,L*.5,0,7);g.fill();g.strokeStyle='rgba(230,240,255,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(x-L,y);g.lineTo(x+L,y);g.moveTo(x,y-L*1.3);g.lineTo(x,y+L*1.3);g.stroke();}
+  g.globalCompositeOperation='source-over';
+  try{COSMOS_URL=cv.toDataURL('image/jpeg',.88);}catch(e){COSMOS_URL='';}
+  return COSMOS_URL;
+}
+/* Pose / retire le fond « univers » (.h4-cosmos) ; from = point de départ de l'expansion (coordonnées écran), sinon immédiat */
+function celCosmos(on,from){
+  const hero=document.querySelector('#v-home .hero.h4');if(!hero)return;let c=hero.querySelector('.h4-cosmos');
+  if(!on){if(c){c.classList.remove('on','grow');}return;}
+  if(!c){c=document.createElement('div');c.className='h4-cosmos';c.setAttribute('aria-hidden','true');const g=hero.querySelector('.h4-grain');hero.insertBefore(c,g?g.nextSibling:hero.firstChild);}
+  if(!c.style.backgroundImage){const u=cosmosTexture();if(u)c.style.backgroundImage=`url(${u})`;}
+  if(c.classList.contains('on'))return;
+  const r=hero.getBoundingClientRect();const x=from?from.x-r.left:r.width/2,y=from?from.y-r.top:r.height/2;
+  c.style.setProperty('--cx',x+'px');c.style.setProperty('--cy',y+'px');
+  if(from){c.classList.remove('grow');c.classList.add('on');void c.offsetWidth;c.classList.add('grow');}else c.classList.add('on','grow','now');
+}
 function paintCelestial(){
   const h=document.querySelector('.ring-stage .hprio');if(!h)return;
+  {const u=sunTexture(),sb=h.querySelector('.sun-body');if(u&&sb&&!sb.style.getPropertyValue('--suntex'))sb.style.setProperty('--suntex',`url(${u})`);}
   const hr=new Date().getHours(),night=hr>=20||hr<7,all=h.classList.contains('alldone');
   h.classList.toggle('is-moon',night);
   if(night){const u=moonTexture(),sb=h.querySelector('.sun-body');if(u&&sb&&!sb.style.getPropertyValue('--moon'))sb.style.setProperty('--moon',`url(${u})`);}
-  if(!all){CEL.timers.forEach(clearTimeout);CEL.timers=[];h.classList.remove('is-bh','bh-s','bh-c','bh-x','bh-run');CEL.sawOpen=true;CEL.boom=0;CV.debris=[];CEL.mode=night?'moon':'sun';celStart();return;}
-  if(CEL.mode==='seq'||CEL.mode==='bh'){celStart();return;}
-  if(!CEL.sawOpen||matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('is-bh');CEL.mode='bh';celStart();return;}
+  if(!all){CEL.timers.forEach(clearTimeout);CEL.timers=[];h.classList.remove('is-bh','bh-s','bh-c','bh-x','bh-run');CEL.sawOpen=true;CEL.boom=0;CV.debris=[];CEL.mode=night?'moon':'sun';celCosmos(false);celStart();return;}
+  if(CEL.mode==='seq'||CEL.mode==='bh'){if(CEL.mode==='bh')celCosmos(true);celStart();return;}
+  if(!CEL.sawOpen||matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('is-bh');CEL.mode='bh';celCosmos(true);celStart();return;}
   const T=(f,ms)=>CEL.timers.push(setTimeout(f,ms));
   CEL.mode='seq';CEL.t0=performance.now();CEL.boom=0;CV.debris=[];CV.infall=[];
   h.classList.add('bh-run','bh-s');                              /* géante rouge */
@@ -4873,7 +4960,7 @@ function paintH4(){
   const a=dayPc/100*2*Math.PI,now=$('#h4now');now.setAttribute('cx',(100+88*Math.sin(a)).toFixed(2));now.setAttribute('cy',(100-88*Math.cos(a)).toFixed(2));
   ring.classList.toggle('won',tot>0&&o+h===tot);
   const left=it.length-o;
-  const msg=!it.length?'Fixe tes objectifs du jour pour lancer la journée.':left===0?'Journée gagnée, tous tes objectifs sont faits.':dayPc>=85?`Dernière ligne droite : encore ${left} objectif${left>1?'s':''}.`:`Encore ${left} objectif${left>1?'s':''} pour gagner ta journée.`;
+  const msg=!it.length?'Fixe tes objectifs du jour pour lancer la journée.':left===0?'':dayPc>=85?`Dernière ligne droite : encore ${left} objectif${left>1?'s':''}.`:`Encore ${left} objectif${left>1?'s':''} pour gagner ta journée.`;
   $('#h4legend').innerHTML=`<div class="h4-lg"><span class="d"><i></i>Journée <b>${Math.round(dayPc)} %</b></span><span class="o"><i></i>Objectifs et habitudes <b>${o+h}/${tot}</b></span></div>`;
   const hm=$('#h4msg');if(hm){hm.textContent=msg;hm.classList.toggle('win',left===0&&!!it.length);}
   const st=dailyStats(),w=h4WorkToday();
@@ -5152,15 +5239,18 @@ function orbTick(now,once){
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(!ORB.hover&&!still&&!once)ORB.t+=dt*2*Math.PI/80000;
   const ring=st.classList.contains('ring-stage'),W=st.clientWidth,Hh=st.clientHeight,cx=W/2,cy=Hh/2,rx=W*(ring?.42:.43),ry=Hh*(ring?.36:.40);
-  /* Trou noir (tous les objectifs faits) : il engloutit les planètes une à une (2026-12-13, demande de Nolan).
-     Chacune part à son tour (toutes les 1,8 s), spirale de plus en plus vite vers le centre, rétrécit, s'étire et s'éteint. */
+  /* Trou noir (tous les objectifs faits, 2026-12-13, demande de Nolan) : toutes les planètes tournent de plus en plus vite
+     en se rapprochant (orbite qui rétrécit, vitesse ∝ 1 / rayon^1,5 comme une vraie orbite), puis sont englouties
+     (rétrécies, étirées, éteintes). Chacune a sa propre durée (11 à 20 s) : elles disparaissent l'une après l'autre. */
   const hp=ring&&st.querySelector('.hprio'),bh=!!(hp&&hp.classList.contains('is-bh'));
-  if(bh&&!ORB.sw)ORB.sw=now;if(!bh&&ORB.sw){ORB.sw=0;st.querySelectorAll('.orb-planet').forEach(el=>{el.style.opacity='';el.style.visibility='';el.style.pointerEvents='';});}
+  if(bh&&!ORB.sw)ORB.sw=now;if(!bh&&ORB.sw){ORB.sw=0;st.querySelectorAll('.orb-planet').forEach(el=>{el.__ba=0;el.style.opacity='';el.style.visibility='';el.style.pointerEvents='';});}
   const order=[...st.querySelectorAll('.orb-planet')].filter(el=>el.dataset.k).sort((p,q)=>(+p.dataset.a)-(+q.dataset.a));
   st.querySelectorAll('.orb-planet').forEach(el=>{if(!el.dataset.k&&el.classList.contains('out'))return;
     let a=+el.dataset.a+ORB.t,f=1,sw=0;
-    if(ORB.sw){const i=order.indexOf(el);sw=Math.min(1,Math.max(0,(now-ORB.sw-800-i*1800)/3400));
-      if(sw>0){const e=sw*sw;f=Math.pow(1-sw,1.6);a+=e*5.5;}}
+    if(ORB.sw){const i=order.indexOf(el),Ti=(11+((i*5)%8)*1.25)*1000,e=Math.min(1,Math.max(0,(now-ORB.sw-400)/Ti));
+      f=Math.max(0,1-e*e*(.25+.75*e));
+      el.__ba=(el.__ba||0)+(still?0:dt)*2*Math.PI/80000*Math.min(45,Math.pow(Math.max(f,.08),-1.5)-1)*1.6;a+=el.__ba;
+      sw=f<.22?Math.min(1,(.22-f)/.2):0;}
     const d=Math.sin(a),sc=(.62+.38*(d+1)/2)*(sw>0?Math.max(.02,1-sw*.98):1);
     el.style.transform=`translate(${(cx+rx*f*Math.cos(a)).toFixed(1)}px,${(cy+ry*f*d).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`+(sw>0?` rotate(${(sw*540).toFixed(0)}deg) scaleX(${(1+sw*1.4).toFixed(2)})`:'');
     if(ORB.sw){el.style.opacity=sw>0?(1-Math.pow(sw,3)).toFixed(3):'';el.style.visibility=sw>=1?'hidden':'';el.style.pointerEvents=sw>0?'none':'';el.style.setProperty('--sw',sw.toFixed(3));}
@@ -5440,7 +5530,7 @@ function delTask(id){S.tasks=S.tasks.filter(t=>t.id!==id);save();renderTasks();}
   i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(addTasks(i.value))i.value='';}});
   i.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/\n/.test(t)){e.preventDefault();addTasks(i.value+t);i.value='';}});
 })();
-function togglePrio(i){const d=today();d.priorities[i].done=!d.priorities[i].done;if(d.priorities[i].done)xpPop(XP_RULES.prio,'Priorité');save();renderPriorities();if(d.priorities.every(p=>p.done))toast('Journée gagnée. Bravo.');}
+function togglePrio(i){const d=today();d.priorities[i].done=!d.priorities[i].done;if(d.priorities[i].done)xpPop(XP_RULES.prio,'Priorité');save();renderPriorities();if(d.priorities.every(p=>p.done)&&cur!=='home')toast('Journée gagnée. Bravo.');}
 $('#review').addEventListener('input',e=>{today().review=e.target.value;save();});
 function goalGroups(sel){return H.map(([h,l])=>{const gs=S.goals.filter(g=>g.horizon===h);return gs.length?`<optgroup label="${l}">${gs.map(g=>`<option value="${g.id}"${g.id===sel?' selected':''}>${esc(g.title)}</option>`).join('')}</optgroup>`:'';}).join('');}
 function goalOptions(sel,label='Rattacher à un objectif (optionnel)'){return `<option value="">${label}</option>`+goalGroups(sel);}
