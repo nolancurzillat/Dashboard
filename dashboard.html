@@ -3488,6 +3488,54 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
   .h4-side{grid-template-rows:auto auto;align-content:start;align-items:start}
   #v-home .h4 .h4-side .hprio,#v-home .h4 .h4-side .htasks{height:auto;min-height:0;overflow:visible;flex:none}
 }
+/* ===== Astre v6 (2026-12-13, demande de Nolan) ===== */
+/* Planètes : l'image ENTIÈRE (contain) au centre, sur un fond flou de la même image ; plus aucune ombre ni assombrissement */
+.ring-stage .orb-planet.rg{width:clamp(108px,10.4vw,190px);filter:saturate(calc(1 - var(--sw,0)*.6)) brightness(calc(1 + var(--sw,0)*.7))!important}
+.ring-stage .orb-planet.rg::after{display:none}
+.ring-stage .orb-planet.rg i{animation:none;background-size:cover;background-position:center;filter:blur(9px) brightness(.85) saturate(1.2);transform:scale(1.15);
+  box-shadow:none;clip-path:circle(43.5% at 50% 50%)}
+.ring-stage .orb-planet.rg::before{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:3;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 0 18px 3px var(--atm,rgba(150,200,255,.5))}
+.ring-stage .orb-planet.rg.ringed::before{left:0;right:0;top:0;height:auto;border:0;transform:none;-webkit-mask:none;mask:none}
+.ring-stage .orb-planet.rg u{position:absolute;inset:12%;background-size:contain;background-repeat:no-repeat;background-position:center;z-index:2;
+  border-radius:6px;transition:transform .35s var(--ease)}
+.ring-stage .orb-planet.rg:hover u{transform:scale(1.06)}
+.ring-stage .orb-planet.rg:hover i{transform:scale(1.2)}
+/* Soleil en 3D : centre très lumineux, bord plus sombre et plus rouge (assombrissement centre-bord), reflet en haut à gauche */
+#v-home .ring-stage .hprio>.sun-body{background:radial-gradient(circle at 43% 40%,#fff7cf 0%,#ffe07a 20%,#ffb52c 48%,#f68412 72%,#d9560a 88%,#a83805 100%)}
+#v-home .ring-stage .hprio>.sun-body::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 36% 30%,rgba(255,255,236,.6) 0,rgba(255,245,200,.22) 20%,transparent 42%),
+             radial-gradient(circle at 46% 44%,transparent 52%,rgba(190,60,0,.28) 78%,rgba(110,22,0,.62) 100%),
+             radial-gradient(circle at 70% 74%,rgba(120,30,0,.22) 0,transparent 45%)}
+.ring-stage .sun-tex{mix-blend-mode:soft-light;opacity:.95}
+/* Objectifs mieux intégrés : pas de lignes, coches rondes dorées, texte brun chaud avec halo, numéros discrets */
+.ring-stage .hprio .prow{border:0!important;gap:10px}
+#v-home .h4 .ring-stage .hprio .prow{padding:4px 0}
+.ring-stage .hprio .prow .check{border-radius:50%!important;width:22px;height:22px;min-width:22px;border:1.5px solid rgba(110,32,0,.55)!important;
+  background:radial-gradient(circle at 35% 30%,rgba(255,250,225,.85),rgba(255,220,150,.45))!important;box-shadow:inset 0 1px 2px rgba(255,255,255,.6),0 1px 3px rgba(120,40,0,.3);color:#7a2400}
+.ring-stage .hprio .prow.done .check{background:radial-gradient(circle at 35% 30%,#fff0b0,#ffb43a)!important}
+.ring-stage .hprio .prow .ptxt div{color:#431200!important;font-weight:600}
+.ring-stage .hprio .ch,.ring-stage .hprio #prio{text-shadow:0 0 10px rgba(255,230,160,.95),0 0 3px rgba(255,236,180,.95)!important}
+#v-home .h4 .ring-stage .hprio .ch h2{color:#5c1a00!important;letter-spacing:2.4px}
+.ring-stage .hprio .pnum{color:rgba(100,30,0,.3)!important;font-size:13px}
+/* La lune : texture réaliste générée (moonTexture), plus de cratères dessinés en CSS */
+#v-home .ring-stage .hprio.is-moon>.sun-body{background:var(--moon,radial-gradient(circle,#e8e8e6,#a9aab0)) center/cover;
+  box-shadow:0 0 0 1px rgba(235,240,255,.35),0 0 26px 6px rgba(210,222,255,.4),0 0 80px 26px rgba(150,175,255,.16)}
+#v-home .ring-stage .hprio.is-moon>.sun-body::after{background:radial-gradient(circle at 46% 44%,transparent 60%,rgba(20,22,40,.28) 100%)}
+.ring-stage .hprio.is-moon .sun-tex,.ring-stage .hprio.is-moon .moon-cr{display:none}
+.ring-stage .hprio.is-moon .prow .ptxt div{color:#101830!important}
+.ring-stage .hprio.is-moon .ch,.ring-stage .hprio.is-moon #prio{text-shadow:0 0 10px rgba(245,247,255,.95),0 0 3px rgba(245,247,255,.95)!important}
+.ring-stage .hprio.is-moon .prow .check{border-color:rgba(20,30,60,.5)!important;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(210,215,230,.6))!important;color:#1d2740}
+.ring-stage .hprio.is-moon .pnum{color:rgba(20,30,60,.35)!important}
+.ring-stage .hprio.is-bh .prow .ptxt div{color:rgba(255,236,210,.9)!important}
+.ring-stage .hprio.is-bh .ch,.ring-stage .hprio.is-bh #prio{text-shadow:0 0 8px #000,0 0 3px #000!important}
+/* Habitudes du jour : grille compacte de 2 colonnes, bien rangée sous les tâches */
+#v-home .h4 .hhab{margin-top:0;padding:14px 14px 12px}
+.hh-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hh-chip{padding:5px 8px;gap:6px;border-radius:10px;min-width:0;min-height:34px}
+.hh-chip b{font-size:12px;white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.hh-chip::after{width:13px;height:13px}
+@media(min-width:1001px){#v-home .h4 .h4-side{gap:12px}}
 /* ===== Duo : deux images normales, empilées ===== */
 .du-stage{display:flex;flex-direction:column;gap:12px;perspective:none;transform-style:flat}
 .du-stage::after{display:none}
@@ -4637,10 +4685,11 @@ function celFlares(c,L,dt,power){
      beaucoup de filaments très fins, clairs et transparents, qui restent collés au bord du soleil
      (hauteur 2 à 8 % du rayon), chaque éruption faite de 2 à 4 brins légèrement décalés et ondulants,
      plus quelques étincelles qui s'échappent. power > 1 (géante rouge) les rend un peu plus nombreuses et hautes. */
-  const target=Math.round(9+power*4);
+  /* 2026-12-13 (Nolan : « plus réalistes et moins fréquentes ») : 3 à 4 à la fois au repos, longues à naître et à s'éteindre */
+  const target=Math.round(1+power*2.5);
   while(CV.loops.length<target){
-    const n=2+((Math.random()*3)|0);
-    CV.loops.push({a:Math.random()*Math.PI*2,w:.025+Math.random()*.06,h:(.02+Math.random()*.06)*Math.min(2.2,power),life:3+Math.random()*5,age:-Math.random()*4,
+    const n=3+((Math.random()*3)|0);
+    CV.loops.push({a:Math.random()*Math.PI*2,w:.03+Math.random()*.05,h:(.025+Math.random()*.055)*Math.min(2.2,power),life:8+Math.random()*8,age:-Math.random()*(power>1.2?1.5:9),
       open:Math.random()<.3,dirn:Math.random()<.5?-1:1,
       strands:Array.from({length:n},()=>({dw:(Math.random()-.5)*.5,dh:(Math.random()-.5)*.6,ph:Math.random()*6.28,sp:.6+Math.random()*1.4})),hue:Math.random(),t:0});
   }
@@ -4665,7 +4714,7 @@ function celFlares(c,L,dt,power){
   });
   /* étincelles : petits points qui quittent le bord et s'éteignent */
   if(!CV.sparks)CV.sparks=[];
-  if(dt>0&&Math.random()<dt*6*power&&CV.sparks.length<60){const a=Math.random()*Math.PI*2;CV.sparks.push({a,r:R*(1+Math.random()*.02),v:R*(.02+Math.random()*.06),life:1.5+Math.random()*2,age:0,s:.6+Math.random()*1.1});}
+  if(dt>0&&Math.random()<dt*1.5*power*power&&CV.sparks.length<60){const a=Math.random()*Math.PI*2;CV.sparks.push({a,r:R*(1+Math.random()*.02),v:R*(.02+Math.random()*.06),life:1.5+Math.random()*2,age:0,s:.6+Math.random()*1.1});}
   CV.sparks=CV.sparks.filter(k=>{k.age+=dt;k.r+=k.v*dt;k.a+=dt*.02;if(k.age>=k.life)return false;const [x,y]=pt(k.a,k.r),a=(1-k.age/k.life)*.75;
     c.fillStyle=`rgba(255,210,140,${a})`;c.fillRect(x,y,k.s,k.s);return true;});
 }
@@ -4749,10 +4798,53 @@ function celScreenFlash(L){
   const g=document.querySelector('#v-home .h4-grid');if(g){g.classList.remove('sn-shake');void g.offsetWidth;g.classList.add('sn-shake');setTimeout(()=>g.classList.remove('sn-shake'),1300);}
   document.querySelector('.ring-stage')?.classList.add('bh-shake');setTimeout(()=>document.querySelector('.ring-stage')?.classList.remove('bh-shake'),1200);
 }
+/* Pleine lune réaliste (2026-12-13, demande de Nolan) : texture dessinée une seule fois dans un canvas, sans fichier externe.
+   Mers sombres placées comme sur la face visible (Procellarum, Imbrium, Serenitatis, Tranquillitatis, Crisium, Nubium...),
+   moucheture, centaines de cratères (fond sombre, rebord éclairé), Tycho et Copernic avec leurs rayons clairs. Générateur pseudo-aléatoire
+   à graine fixe : la lune est toujours la même. */
+let MOON_URL='';
+function moonTexture(){
+  if(MOON_URL)return MOON_URL;
+  const S=640,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
+  let sd=20261213;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+  const P=(x,y)=>[x*S,y*S];
+  g.fillStyle='#c9c7c2';g.fillRect(0,0,S,S);
+  /* hautes terres : moucheture claire et sombre */
+  g.fillStyle='#d3d1cb';g.fillRect(0,0,S,S);
+  for(let i=0;i<4200;i++){const [x,y]=P(rnd(),rnd()),r=(.5+rnd()*rnd()*12)*S/640,l=rnd()<.55?255:110;g.fillStyle=`rgba(${l},${l},${l-4},${.025+rnd()*.04})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  /* mers : amas de disques flous gris-bleu */
+  const MARIA=[[.27,.44,.17],[.2,.6,.12],[.24,.3,.1],[.38,.31,.12],[.47,.36,.08],[.58,.33,.075],[.6,.47,.085],[.72,.44,.05],[.78,.35,.055],[.53,.55,.06],[.43,.66,.08],[.5,.72,.05],[.33,.56,.07],[.63,.62,.05],[.68,.67,.04]];
+  /* mers : grandes plages sombres aux bords nets mais irréguliers (deux passes : fond flou puis détail) */
+  [[18,.09],[6,.075],[2,.05]].forEach(([bl,al])=>{g.filter=`blur(${bl}px)`;
+    MARIA.forEach(([x,y,r])=>{for(let k=0;k<34;k++){const a=rnd()*6.28,d=Math.sqrt(rnd())*r*.9,[px,py]=P(x+Math.cos(a)*d,y+Math.sin(a)*d),rr=r*S*(.12+rnd()*.3);
+      g.fillStyle=`rgba(${92+rnd()*16|0},${92+rnd()*14|0},${96+rnd()*10|0},${al+rnd()*al})`;g.beginPath();g.arc(px,py,rr,0,7);g.fill();}});});
+  /* nuances claires dans les mers (elles ne sont jamais d'un gris uniforme) */
+  g.filter='blur(7px)';MARIA.forEach(([x,y,r])=>{for(let k=0;k<10;k++){const a=rnd()*6.28,d=rnd()*r,[px,py]=P(x+Math.cos(a)*d,y+Math.sin(a)*d);
+    g.fillStyle=`rgba(200,198,190,${.05+rnd()*.08})`;g.beginPath();g.arc(px,py,r*S*(.08+rnd()*.15),0,7);g.fill();}});
+  g.filter='none';
+  /* à la pleine lune les cratères se voient peu : quelques petits points clairs, rares rebords discrets */
+  const crater=(x,y,r,k)=>{g.fillStyle=`rgba(90,90,94,${.12*k})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    g.strokeStyle=`rgba(245,244,236,${.16*k})`;g.lineWidth=Math.max(.6,r*.25);g.beginPath();g.arc(x,y,r*.9,0,7);g.stroke();};
+  for(let i=0;i<140;i++){const [x,y]=P(rnd(),rnd()),r=(.8+Math.pow(rnd(),3)*9)*S/640;crater(x,y,r,.4+rnd()*.6);}
+  for(let i=0;i<500;i++){const [x,y]=P(rnd(),rnd());g.fillStyle=`rgba(255,255,250,${.15+rnd()*.35})`;g.beginPath();g.arc(x,y,(.5+rnd()*1.3)*S/640,0,7);g.fill();}
+  /* rayons de Tycho (en bas) et de Copernic */
+  const rays=(x,y,n,len,al)=>{const [cx,cy]=P(x,y);g.filter='blur(2.5px)';for(let i=0;i<n;i++){const a=rnd()*6.28,L=len*S*(.4+rnd()*.8);
+    const gr=g.createLinearGradient(cx,cy,cx+Math.cos(a)*L,cy+Math.sin(a)*L);gr.addColorStop(0,`rgba(250,250,245,${al})`);gr.addColorStop(.25,`rgba(250,250,245,${al*.6})`);gr.addColorStop(1,'rgba(250,250,245,0)');
+    g.strokeStyle=gr;g.lineWidth=(2.5+rnd()*5)*S/640;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);g.stroke();}
+    const hg=g.createRadialGradient(cx,cy,0,cx,cy,22*S/640);hg.addColorStop(0,`rgba(255,255,250,${al*1.8})`);hg.addColorStop(1,'rgba(255,255,250,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,22*S/640,0,7);g.fill();
+    g.filter='none';crater(cx,cy,4.5*S/640,1);};
+  rays(.45,.83,30,.45,.2);rays(.36,.49,18,.15,.14);rays(.19,.49,10,.1,.12);rays(.69,.2,8,.08,.1);
+  /* léger assombrissement du bord et teinte légèrement chaude */
+  const lg=g.createRadialGradient(S*.5,S*.5,S*.2,S*.5,S*.5,S*.5);lg.addColorStop(0,'rgba(255,250,235,.06)');lg.addColorStop(.8,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(30,30,40,.35)');
+  g.fillStyle=lg;g.fillRect(0,0,S,S);
+  try{MOON_URL=cv.toDataURL('image/jpeg',.9);}catch(e){MOON_URL='';}
+  return MOON_URL;
+}
 function paintCelestial(){
   const h=document.querySelector('.ring-stage .hprio');if(!h)return;
   const hr=new Date().getHours(),night=hr>=20||hr<7,all=h.classList.contains('alldone');
   h.classList.toggle('is-moon',night);
+  if(night){const u=moonTexture(),sb=h.querySelector('.sun-body');if(u&&sb&&!sb.style.getPropertyValue('--moon'))sb.style.setProperty('--moon',`url(${u})`);}
   if(!all){CEL.timers.forEach(clearTimeout);CEL.timers=[];h.classList.remove('is-bh','bh-s','bh-c','bh-x','bh-run');CEL.sawOpen=true;CEL.boom=0;CV.debris=[];CEL.mode=night?'moon':'sun';celStart();return;}
   if(CEL.mode==='seq'||CEL.mode==='bh'){celStart();return;}
   if(!CEL.sawOpen||matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('is-bh');CEL.mode='bh';celStart();return;}
@@ -4937,7 +5029,7 @@ function paintFlow(list){
     const ATM=['rgba(120,180,255,.5)','rgba(255,170,110,.45)','rgba(140,230,200,.42)','rgba(200,150,255,.45)'];
     ids.forEach((it,j)=>{const el=document.createElement('button');el.type='button';el.className='orb-planet rg'+(j%3===1?' ringed':'');el.style.setProperty('--atm',ATM[j%4]);el.style.setProperty('--spin',(32+((j*11)%5)*8)+'s');el.dataset.k=it.id;
       el.dataset.a=(j*2*Math.PI/m-Math.PI/2).toFixed(4);el.title=(it.label||'Image')+' : voir en grand';
-      el.innerHTML=`<i style="${bgStyle(it.src)}"></i>`;st.appendChild(el);});
+      el.innerHTML=`<i style="${bgStyle(it.src)}"></i><u style="${bgStyle(it.src)}"></u>`;st.appendChild(el);});
     orbTick(performance.now(),true);}
   if(!ORB.raf){ORB.last=0;ORB.raf=requestAnimationFrame(orbTick);}
   try{h4Ambient(list[i0].src);}catch(e){}
@@ -5060,10 +5152,19 @@ function orbTick(now,once){
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(!ORB.hover&&!still&&!once)ORB.t+=dt*2*Math.PI/80000;
   const ring=st.classList.contains('ring-stage'),W=st.clientWidth,Hh=st.clientHeight,cx=W/2,cy=Hh/2,rx=W*(ring?.42:.43),ry=Hh*(ring?.36:.40);
+  /* Trou noir (tous les objectifs faits) : il engloutit les planètes une à une (2026-12-13, demande de Nolan).
+     Chacune part à son tour (toutes les 1,8 s), spirale de plus en plus vite vers le centre, rétrécit, s'étire et s'éteint. */
+  const hp=ring&&st.querySelector('.hprio'),bh=!!(hp&&hp.classList.contains('is-bh'));
+  if(bh&&!ORB.sw)ORB.sw=now;if(!bh&&ORB.sw){ORB.sw=0;st.querySelectorAll('.orb-planet').forEach(el=>{el.style.opacity='';el.style.visibility='';el.style.pointerEvents='';});}
+  const order=[...st.querySelectorAll('.orb-planet')].filter(el=>el.dataset.k).sort((p,q)=>(+p.dataset.a)-(+q.dataset.a));
   st.querySelectorAll('.orb-planet').forEach(el=>{if(!el.dataset.k&&el.classList.contains('out'))return;
-    const a=+el.dataset.a+ORB.t,d=Math.sin(a),sc=.62+.38*(d+1)/2;
-    el.style.transform=`translate(${(cx+rx*Math.cos(a)).toFixed(1)}px,${(cy+ry*d).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`;
-    el.style.zIndex=d>0?6:2;el.style.setProperty('--dim',(0.5+0.5*(d+1)/2).toFixed(2));
+    let a=+el.dataset.a+ORB.t,f=1,sw=0;
+    if(ORB.sw){const i=order.indexOf(el);sw=Math.min(1,Math.max(0,(now-ORB.sw-800-i*1800)/3400));
+      if(sw>0){const e=sw*sw;f=Math.pow(1-sw,1.6);a+=e*5.5;}}
+    const d=Math.sin(a),sc=(.62+.38*(d+1)/2)*(sw>0?Math.max(.02,1-sw*.98):1);
+    el.style.transform=`translate(${(cx+rx*f*Math.cos(a)).toFixed(1)}px,${(cy+ry*f*d).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`+(sw>0?` rotate(${(sw*540).toFixed(0)}deg) scaleX(${(1+sw*1.4).toFixed(2)})`:'');
+    if(ORB.sw){el.style.opacity=sw>0?(1-Math.pow(sw,3)).toFixed(3):'';el.style.visibility=sw>=1?'hidden':'';el.style.pointerEvents=sw>0?'none':'';el.style.setProperty('--sw',sw.toFixed(3));}
+    el.style.zIndex=sw>.25?7:(d>0?6:2);el.style.setProperty('--dim',(0.5+0.5*(d+1)/2).toFixed(2));
     /* Planètes : la face éclairée regarde le soleil (au centre) */
     if(ring){el.style.setProperty('--lx',(50-30*Math.cos(a)).toFixed(1)+'%');el.style.setProperty('--ly',(50-30*d).toFixed(1)+'%');}});
   if(!once)ORB.raf=requestAnimationFrame(orbTick);
@@ -5295,7 +5396,7 @@ function today(){return S.days[dk()]||(S.days[dk()]={priorities:[],review:''});}
 const goalName=id=>{const g=S.goals.find(g=>g.id===id);return g?g.title:'';};
 function renderPriorities(){
   const d=today();
-  $('#prio').innerHTML=d.priorities.length?d.priorities.map((p,i)=>`<div class="prow ${p.done?'done':''}"><button class="check" onclick="togglePrio(${i})">${p.done?'✓':''}</button><div class="ptxt"><div title="${esc(p.text)}">${esc(p.text)}</div>${p.goal&&goalName(p.goal)?`<div class="sub">sert : ${esc(goalName(p.goal))}</div>`:''}</div><span class="pnum">${i+1}</span></div>`).join('')
+  $('#prio').innerHTML=d.priorities.length?d.priorities.map((p,i)=>`<div class="prow ${p.done?'done':''}"><button class="check" onclick="togglePrio(${i})">${p.done?'✓':''}</button><div class="ptxt"><div title="${esc(p.text)}">${esc(p.text)}</div></div><span class="pnum">${i+1}</span></div>`).join('')
     :`<div class="empty" style="padding:12px">Aucun objectif pour aujourd'hui.<br><button class="btn primary" onclick="openMorning()">Démarrer ma journée</button></div>`;
   const allDone=d.priorities.length&&d.priorities.every(p=>p.done);
   $('#pbar').innerHTML=d.priorities.map(p=>`<i class="${p.done?'on':''}"></i>`).join('');
@@ -5512,7 +5613,7 @@ function dailyStats(){
   while(dayItems(dk(x)).length&&dayItems(dk(x)).every(p=>p.done)){streak++;x=addDays(x,-1);}
   return {days:ks.length,items:items.length,done,rate:items.length?Math.round(done/items.length*100):0,full,streak,keys:ks};
 }
-const dailyRow=(k,p,i)=>`<div class="dq ${p.done?'done':''}"><button class="check" onclick="toggleDaily('${k}',${i})">${p.done?'✓':''}</button><div class="ptxt"><div>${esc(p.text)}</div>${p.goal&&goalName(p.goal)?`<div class="sub">sert : ${esc(goalName(p.goal))}</div>`:''}</div>${k<dk()&&!p.done?`<button class="btn sm ghost" onclick="carryDaily('${k}',${i})" title="L'ajouter à aujourd'hui">↻ Reporter</button>`:''}</div>`;
+const dailyRow=(k,p,i)=>`<div class="dq ${p.done?'done':''}"><button class="check" onclick="toggleDaily('${k}',${i})">${p.done?'✓':''}</button><div class="ptxt"><div>${esc(p.text)}</div></div>${k<dk()&&!p.done?`<button class="btn sm ghost" onclick="carryDaily('${k}',${i})" title="L'ajouter à aujourd'hui">↻ Reporter</button>`:''}</div>`;
 /* Les anciens jours ne s'affichent plus sur la page : une petite icône ouvre tout l'historique */
 function openDailyHistory(){
   document.querySelectorAll('.dh-ov').forEach(x=>x.remove());
