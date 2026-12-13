@@ -3567,6 +3567,27 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 #v-home .h4 .hhab{overflow:auto;scrollbar-width:thin}
 .hh-chip::after{width:16px;height:16px}
 @media(min-width:1001px){#v-home .h4 .h4-side{gap:12px}}
+/* ===== Téléphone (2026-12-13) : version simple, sans soleil, planètes ni trou noir =====
+   Une case « Mes objectifs du jour » classique, puis l'image du moment en grand en dessous. */
+#v-home .h4 .ring-stage.simple{display:flex!important;flex-direction:column;gap:12px;padding:0!important;height:auto;min-height:0}
+#v-home .h4 .ring-stage.simple>.cel-cv,#v-home .h4 .ring-stage.simple .orb-planet{display:none!important}
+#v-home .h4 .ring-stage.simple .hprio{position:relative;transform:none;width:100%!important;height:auto!important;aspect-ratio:auto!important;border-radius:18px!important;
+  padding:16px 18px!important;margin:0!important;background:rgba(14,20,48,.82)!important;backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.35)!important;display:block!important;animation:none!important}
+#v-home .h4 .ring-stage.simple .hprio>:is(.sun-body,.sun-flares,.bh,.sn-flash,.sn-wave,.sun-prom,.sun-corona,.sun-grain){display:none!important}
+#v-home .h4 .ring-stage.simple .hprio>.ch,#v-home .h4 .ring-stage.simple .hprio>#prio{transform:none!important;opacity:1!important}
+#v-home .h4 .ring-stage.simple .hprio .ch{flex-direction:row;justify-content:space-between;align-items:center;text-align:left;margin-bottom:8px}
+#v-home .h4 .ring-stage.simple .hprio .ch h2{color:rgba(255,255,255,.75)!important;letter-spacing:1.6px;font-size:12px}
+#v-home .h4 .ring-stage.simple .hprio .ch,#v-home .h4 .ring-stage.simple .hprio #prio{text-shadow:none!important}
+#v-home .h4 .ring-stage.simple .hprio .prow{border-bottom:1px solid rgba(255,255,255,.08)!important;padding:9px 0!important}
+#v-home .h4 .ring-stage.simple .hprio .prow:last-child{border-bottom:0!important}
+#v-home .h4 .ring-stage.simple .hprio .prow .ptxt div{color:#f1f4ff!important;font-weight:500}
+#v-home .h4 .ring-stage.simple .hprio .prow.done .ptxt div{color:rgba(241,244,255,.5)!important;text-decoration:line-through}
+#v-home .h4 .ring-stage.simple .hprio .prow .check{border-radius:8px!important;border:1.5px solid rgba(255,255,255,.35)!important;background:rgba(255,255,255,.06)!important;box-shadow:none;color:#fff}
+#v-home .h4 .ring-stage.simple .hprio .prow.done .check{background:var(--gold,#d6a94a)!important;border-color:var(--gold,#d6a94a)!important;color:#1a1200}
+#v-home .h4 .ring-stage.simple .hprio .pnum{color:rgba(255,255,255,.3)!important}
+.ring-stage.simple .mob-img{display:block;width:100%;aspect-ratio:16/10;border:0;padding:0;border-radius:18px;background-size:cover;background-position:center;cursor:pointer;
+  box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.12)}
 /* ===== Duo : deux images normales, empilées ===== */
 .du-stage{display:flex;flex-direction:column;gap:12px;perspective:none;transform-style:flat}
 .du-stage::after{display:none}
@@ -4694,7 +4715,7 @@ function celLayout(){
   if(W!==CV.w||H!==CV.h||dpr!==CV.dpr){CV.w=W;CV.h=H;CV.dpr=dpr;const c=CV.el;c.style.left=-ex+'px';c.style.top=-ey+'px';c.style.width=W+'px';c.style.height=H+'px';c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);CV.disk=[];CV.lens=[];}
   const R=hr.width/2;return CV.lay={cx:hr.left+R-sr.left+ex,cy:hr.top+hr.height/2-sr.top+ey,R,Rs:R*1.1,small:W<700};
 }
-function celStart(){if(!CV.raf&&cur==='home'&&!document.hidden){CV.last=0;CV.raf=requestAnimationFrame(celLoop);}}
+function celStart(){if(isPhoneHome()){if(CV.el)CV.el.style.opacity=0;return;}if(!CV.raf&&cur==='home'&&!document.hidden){CV.last=0;CV.raf=requestAnimationFrame(celLoop);}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)celStart();});
 function celLoop(now){
   CV.raf=0;if(cur!=='home'||document.hidden||!document.querySelector('.ring-stage'))return;
@@ -4893,24 +4914,23 @@ function moonTexture(){
   /* mers : amas de disques flous gris-bleu */
   const MARIA=[[.27,.44,.17],[.2,.6,.12],[.24,.3,.1],[.38,.31,.12],[.47,.36,.08],[.58,.33,.075],[.6,.47,.085],[.72,.44,.05],[.78,.35,.055],[.53,.55,.06],[.43,.66,.08],[.5,.72,.05],[.33,.56,.07],[.63,.62,.05],[.68,.67,.04]];
   /* mers : grandes plages sombres aux bords nets mais irréguliers (deux passes : fond flou puis détail) */
-  [[18,.09],[6,.075],[2,.05]].forEach(([bl,al])=>{g.filter=`blur(${bl}px)`;
+  [[18,.09],[6,.075],[2,.05]].forEach(([bl,al])=>texLayer(g,S,S,bl,c2=>{
     MARIA.forEach(([x,y,r])=>{for(let k=0;k<34;k++){const a=rnd()*6.28,d=Math.sqrt(rnd())*r*.9,[px,py]=P(x+Math.cos(a)*d,y+Math.sin(a)*d),rr=r*S*(.12+rnd()*.3);
-      g.fillStyle=`rgba(${92+rnd()*16|0},${92+rnd()*14|0},${96+rnd()*10|0},${al+rnd()*al})`;g.beginPath();g.arc(px,py,rr,0,7);g.fill();}});});
+      c2.fillStyle=`rgba(${92+rnd()*16|0},${92+rnd()*14|0},${96+rnd()*10|0},${al+rnd()*al})`;c2.beginPath();c2.arc(px,py,rr,0,7);c2.fill();}});}));
   /* nuances claires dans les mers (elles ne sont jamais d'un gris uniforme) */
-  g.filter='blur(7px)';MARIA.forEach(([x,y,r])=>{for(let k=0;k<10;k++){const a=rnd()*6.28,d=rnd()*r,[px,py]=P(x+Math.cos(a)*d,y+Math.sin(a)*d);
-    g.fillStyle=`rgba(200,198,190,${.05+rnd()*.08})`;g.beginPath();g.arc(px,py,r*S*(.08+rnd()*.15),0,7);g.fill();}});
-  g.filter='none';
+  texLayer(g,S,S,7,c2=>MARIA.forEach(([x,y,r])=>{for(let k=0;k<10;k++){const a=rnd()*6.28,d=rnd()*r,[px,py]=P(x+Math.cos(a)*d,y+Math.sin(a)*d);
+    c2.fillStyle=`rgba(200,198,190,${.05+rnd()*.08})`;c2.beginPath();c2.arc(px,py,r*S*(.08+rnd()*.15),0,7);c2.fill();}}));
   /* à la pleine lune les cratères se voient peu : quelques petits points clairs, rares rebords discrets */
   const crater=(x,y,r,k)=>{g.fillStyle=`rgba(90,90,94,${.12*k})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();
     g.strokeStyle=`rgba(245,244,236,${.16*k})`;g.lineWidth=Math.max(.6,r*.25);g.beginPath();g.arc(x,y,r*.9,0,7);g.stroke();};
   for(let i=0;i<140;i++){const [x,y]=P(rnd(),rnd()),r=(.8+Math.pow(rnd(),3)*9)*S/640;crater(x,y,r,.4+rnd()*.6);}
   for(let i=0;i<500;i++){const [x,y]=P(rnd(),rnd());g.fillStyle=`rgba(255,255,250,${.15+rnd()*.35})`;g.beginPath();g.arc(x,y,(.5+rnd()*1.3)*S/640,0,7);g.fill();}
   /* rayons de Tycho (en bas) et de Copernic */
-  const rays=(x,y,n,len,al)=>{const [cx,cy]=P(x,y);g.filter='blur(2.5px)';for(let i=0;i<n;i++){const a=rnd()*6.28,L=len*S*(.4+rnd()*.8);
-    const gr=g.createLinearGradient(cx,cy,cx+Math.cos(a)*L,cy+Math.sin(a)*L);gr.addColorStop(0,`rgba(250,250,245,${al})`);gr.addColorStop(.25,`rgba(250,250,245,${al*.6})`);gr.addColorStop(1,'rgba(250,250,245,0)');
-    g.strokeStyle=gr;g.lineWidth=(2.5+rnd()*5)*S/640;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);g.stroke();}
-    const hg=g.createRadialGradient(cx,cy,0,cx,cy,22*S/640);hg.addColorStop(0,`rgba(255,255,250,${al*1.8})`);hg.addColorStop(1,'rgba(255,255,250,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,22*S/640,0,7);g.fill();
-    g.filter='none';crater(cx,cy,4.5*S/640,1);};
+  const rays=(x,y,n,len,al)=>{const [cx,cy]=P(x,y);texLayer(g,S,S,2.5,c2=>{for(let i=0;i<n;i++){const a=rnd()*6.28,L=len*S*(.4+rnd()*.8);
+    const gr=c2.createLinearGradient(cx,cy,cx+Math.cos(a)*L,cy+Math.sin(a)*L);gr.addColorStop(0,`rgba(250,250,245,${al})`);gr.addColorStop(.25,`rgba(250,250,245,${al*.6})`);gr.addColorStop(1,'rgba(250,250,245,0)');
+    c2.strokeStyle=gr;c2.lineWidth=(2.5+rnd()*5)*S/640;c2.beginPath();c2.moveTo(cx,cy);c2.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);c2.stroke();}
+    const hg=c2.createRadialGradient(cx,cy,0,cx,cy,22*S/640);hg.addColorStop(0,`rgba(255,255,250,${al*1.8})`);hg.addColorStop(1,'rgba(255,255,250,0)');c2.fillStyle=hg;c2.beginPath();c2.arc(cx,cy,22*S/640,0,7);c2.fill();});
+    crater(cx,cy,4.5*S/640,1);};
   rays(.45,.83,30,.45,.2);rays(.36,.49,18,.15,.14);rays(.19,.49,10,.1,.12);rays(.69,.2,8,.08,.1);
   /* léger assombrissement du bord et teinte légèrement chaude */
   const lg=g.createRadialGradient(S*.5,S*.5,S*.2,S*.5,S*.5,S*.5);lg.addColorStop(0,'rgba(255,250,235,.06)');lg.addColorStop(.8,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(30,30,40,.35)');
@@ -4921,28 +4941,32 @@ function moonTexture(){
 /* Surface du soleil façon photo (2026-12-13, demande de Nolan, photo de référence) : granulation orange serrée, marbrures,
    régions actives très claires (blanc-jaune) avec de fines boucles, filaments sombres. Dessinée une fois, graine fixe. */
 let SUN_URL='';
+/* Calque : on dessine net sur un canvas à part, puis on le pose une fois avec le flou voulu (bien plus rapide qu'un flou par forme) */
+function texLayer(g,W,H,blur,draw,op){const l=document.createElement('canvas');l.width=W;l.height=H;draw(l.getContext('2d'));
+  g.save();if(op)g.globalCompositeOperation=op;g.filter=blur?`blur(${blur}px)`:'none';g.drawImage(l,0,0);g.restore();}
 function sunTexture(){
   if(SUN_URL)return SUN_URL;
   const S=640,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
   let sd=777;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
   const bg=g.createRadialGradient(S*.45,S*.42,0,S*.5,S*.5,S*.72);bg.addColorStop(0,'#ffcf5a');bg.addColorStop(.5,'#ff9e22');bg.addColorStop(1,'#f07510');g.fillStyle=bg;g.fillRect(0,0,S,S);
+  /* 2026-12-13 : chaque couche est dessinée nette sur un calque puis floutée UNE seule fois (avant : un flou par tache,
+     14 000 fois, soit 9,5 s de blocage au lancement du Dashboard) */
+  const L=(blur,draw)=>texLayer(g,S,S,blur,draw);
   /* marbrures moyennes */
-  g.filter='blur(10px)';for(let i=0;i<260;i++){const x=rnd()*S,y=rnd()*S,r=10+rnd()*45,l=rnd()<.5;g.fillStyle=l?`rgba(255,214,110,${.08+rnd()*.12})`:`rgba(190,60,0,${.07+rnd()*.12})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  L(10,x=>{for(let i=0;i<260;i++){const px=rnd()*S,py=rnd()*S,r=10+rnd()*45,l=rnd()<.5;x.fillStyle=l?`rgba(255,214,110,${.08+rnd()*.12})`:`rgba(190,60,0,${.07+rnd()*.12})`;x.beginPath();x.arc(px,py,r,0,7);x.fill();}});
   /* granulation fine */
-  g.filter='blur(1.2px)';for(let i=0;i<14000;i++){const x=rnd()*S,y=rnd()*S,r=1+rnd()*3.2,l=rnd()<.55;g.fillStyle=l?`rgba(255,224,140,${.10+rnd()*.18})`:`rgba(170,50,0,${.10+rnd()*.16})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  L(1.2,x=>{for(let i=0;i<14000;i++){const px=rnd()*S,py=rnd()*S,r=1+rnd()*3.2,l=rnd()<.55;x.fillStyle=l?`rgba(255,224,140,${.10+rnd()*.18})`:`rgba(170,50,0,${.10+rnd()*.16})`;x.beginPath();x.arc(px,py,r,0,7);x.fill();}});
   /* filaments sombres */
-  g.filter='blur(1.5px)';for(let i=0;i<26;i++){let x=rnd()*S,y=rnd()*S;g.strokeStyle=`rgba(140,35,0,${.18+rnd()*.2})`;g.lineWidth=1.5+rnd()*2.5;g.beginPath();g.moveTo(x,y);
-    for(let k=0;k<6;k++){x+=(rnd()-.5)*40;y+=(rnd()-.5)*40;g.lineTo(x,y);}g.stroke();}
+  L(1.5,x=>{for(let i=0;i<26;i++){let px=rnd()*S,py=rnd()*S;x.strokeStyle=`rgba(140,35,0,${.18+rnd()*.2})`;x.lineWidth=1.5+rnd()*2.5;x.beginPath();x.moveTo(px,py);
+    for(let k=0;k<6;k++){px+=(rnd()-.5)*40;py+=(rnd()-.5)*40;x.lineTo(px,py);}x.stroke();}});
   /* régions actives : cœur blanc-jaune, halo, fines boucles claires */
   const AR=[[.4,.46,1.25],[.73,.43,.9],[.58,.26,.6],[.3,.72,.55],[.66,.68,.5],[.22,.36,.45],[.5,.6,.4],[.83,.62,.4]];
-  AR.forEach(([ax,ay,k])=>{const cx=ax*S,cy=ay*S;
-    g.filter='blur(16px)';let hg=g.createRadialGradient(cx,cy,0,cx,cy,60*k);hg.addColorStop(0,'rgba(255,240,170,.55)');hg.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,60*k,0,7);g.fill();
-    g.filter='blur(3px)';for(let i=0;i<14;i++){const a=rnd()*6.28,d=rnd()*22*k;g.fillStyle=`rgba(255,250,${200+rnd()*55|0},${.35+rnd()*.5})`;g.beginPath();g.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,(2+rnd()*6)*k,0,7);g.fill();}
-    g.filter='blur(.6px)';for(let i=0;i<Math.round(10*k);i++){const a=rnd()*6.28,L=(10+rnd()*28)*k;g.strokeStyle=`rgba(255,248,215,${.25+rnd()*.35})`;g.lineWidth=.8+rnd();g.beginPath();
-      g.moveTo(cx,cy);g.quadraticCurveTo(cx+Math.cos(a)*L*.7+(rnd()-.5)*L,cy+Math.sin(a)*L*.7+(rnd()-.5)*L,cx+Math.cos(a)*L,cy+Math.sin(a)*L);g.stroke();}});
+  L(16,x=>AR.forEach(([ax,ay,k])=>{const cx=ax*S,cy=ay*S,hg=x.createRadialGradient(cx,cy,0,cx,cy,60*k);hg.addColorStop(0,'rgba(255,240,170,.55)');hg.addColorStop(1,'rgba(255,200,90,0)');x.fillStyle=hg;x.beginPath();x.arc(cx,cy,60*k,0,7);x.fill();}));
+  L(3,x=>AR.forEach(([ax,ay,k])=>{const cx=ax*S,cy=ay*S;for(let i=0;i<14;i++){const a=rnd()*6.28,d=rnd()*22*k;x.fillStyle=`rgba(255,250,${200+rnd()*55|0},${.35+rnd()*.5})`;x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,(2+rnd()*6)*k,0,7);x.fill();}}));
+  L(.6,x=>AR.forEach(([ax,ay,k])=>{const cx=ax*S,cy=ay*S;for(let i=0;i<Math.round(10*k);i++){const a=rnd()*6.28,Ln=(10+rnd()*28)*k;x.strokeStyle=`rgba(255,248,215,${.25+rnd()*.35})`;x.lineWidth=.8+rnd();x.beginPath();
+      x.moveTo(cx,cy);x.quadraticCurveTo(cx+Math.cos(a)*Ln*.7+(rnd()-.5)*Ln,cy+Math.sin(a)*Ln*.7+(rnd()-.5)*Ln,cx+Math.cos(a)*Ln,cy+Math.sin(a)*Ln);x.stroke();}}));
   /* points brillants épars */
-  g.filter='blur(2px)';for(let i=0;i<40;i++){g.fillStyle=`rgba(255,250,215,${.3+rnd()*.4})`;g.beginPath();g.arc(rnd()*S,rnd()*S,1.5+rnd()*3,0,7);g.fill();}
-  g.filter='none';
+  L(2,x=>{for(let i=0;i<40;i++){x.fillStyle=`rgba(255,250,215,${.3+rnd()*.4})`;x.beginPath();x.arc(rnd()*S,rnd()*S,1.5+rnd()*3,0,7);x.fill();}});
   try{SUN_URL=cv.toDataURL('image/jpeg',.9);}catch(e){SUN_URL='';}
   return SUN_URL;
 }
@@ -4956,14 +4980,17 @@ function cosmosTexture(){
   g.fillStyle='#03040c';g.fillRect(0,0,W,H);
   g.globalCompositeOperation='lighter';
   /* nébuleuses : nuages flous le long de deux grandes bandes, puis volutes plus nettes */
+  /* les nuages sont dessinés sur deux calques (flou moyen / fort), floutés une seule fois chacun */
+  const blobs=[[],[]];
   const band=(x0,y0,x1,y1,n,cols)=>{for(let i=0;i<n;i++){const t=rnd(),x=x0+(x1-x0)*t+(rnd()-.5)*320,y=y0+(y1-y0)*t+(rnd()-.5)*260,r=60+rnd()*200,c=cols[(rnd()*cols.length)|0];
-    g.filter=`blur(${30+rnd()*40}px)`;g.fillStyle=`rgba(${c},${.05+rnd()*.09})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}};
+    blobs[rnd()<.5?0:1].push([x,y,r,`rgba(${c},${.05+rnd()*.09})`]);}};
   band(900,150,1900,700,90,['30,60,200','50,80,235','40,70,215','130,60,205']);band(-100,600,700,900,55,['25,50,180','45,75,215','40,60,200']);
-  g.filter='blur(3px)';for(let i=0;i<70;i++){const blue=rnd()<.7;let x=blue?(rnd()<.7?950+rnd()*900:rnd()*600):1100+rnd()*600,y=blue&&x<700?600+rnd()*300:120+rnd()*600;
-    g.strokeStyle=blue?`rgba(90,130,255,${.06+rnd()*.12})`:`rgba(200,110,255,${.06+rnd()*.12})`;g.lineWidth=2+rnd()*6;g.beginPath();g.moveTo(x,y);
-    for(let k=0;k<4;k++){const nx=x+(rnd()-.5)*260,ny=y+(rnd()-.5)*140;g.quadraticCurveTo(x+(rnd()-.5)*200,y+(rnd()-.5)*200,nx,ny);x=nx;y=ny;}g.stroke();}
+  [[38,0],[62,1]].forEach(([bl,k])=>texLayer(g,W,H,bl,c2=>{c2.globalCompositeOperation='lighter';blobs[k].forEach(([x,y,r,col])=>{c2.fillStyle=col;c2.beginPath();c2.arc(x,y,r,0,7);c2.fill();});},'lighter'));
+  texLayer(g,W,H,3,c2=>{for(let i=0;i<70;i++){const blue=rnd()<.7;let x=blue?(rnd()<.7?950+rnd()*900:rnd()*600):1100+rnd()*600,y=blue&&x<700?600+rnd()*300:120+rnd()*600;
+    c2.strokeStyle=blue?`rgba(90,130,255,${.06+rnd()*.12})`:`rgba(200,110,255,${.06+rnd()*.12})`;c2.lineWidth=2+rnd()*6;c2.beginPath();c2.moveTo(x,y);
+    for(let k=0;k<4;k++){const nx=x+(rnd()-.5)*260,ny=y+(rnd()-.5)*140;c2.quadraticCurveTo(x+(rnd()-.5)*200,y+(rnd()-.5)*200,nx,ny);x=nx;y=ny;}c2.stroke();}},'lighter');
   /* étoiles */
-  g.filter='none';for(let i=0;i<2600;i++){const r=rnd()<.93?.4+rnd()*.9:1.2+rnd()*1.4,t=rnd();g.fillStyle=t<.15?`rgba(255,210,170,${.4+rnd()*.6})`:t<.3?`rgba(180,200,255,${.4+rnd()*.6})`:`rgba(255,255,255,${.35+rnd()*.65})`;g.beginPath();g.arc(rnd()*W,rnd()*H,r,0,7);g.fill();}
+  for(let i=0;i<2600;i++){const r=rnd()<.93?.4+rnd()*.9:1.2+rnd()*1.4,t=rnd();g.fillStyle=t<.15?`rgba(255,210,170,${.4+rnd()*.6})`:t<.3?`rgba(180,200,255,${.4+rnd()*.6})`:`rgba(255,255,255,${.35+rnd()*.65})`;g.beginPath();g.arc(rnd()*W,rnd()*H,r,0,7);g.fill();}
   /* étoiles brillantes à aigrettes */
   for(let i=0;i<5;i++){const x=rnd()*W,y=rnd()*H,L=30+rnd()*50;const hg=g.createRadialGradient(x,y,0,x,y,L*.5);hg.addColorStop(0,'rgba(255,255,255,1)');hg.addColorStop(.15,'rgba(210,225,255,.6)');hg.addColorStop(1,'rgba(150,180,255,0)');
     g.fillStyle=hg;g.beginPath();g.arc(x,y,L*.5,0,7);g.fill();g.strokeStyle='rgba(230,240,255,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(x-L,y);g.lineTo(x+L,y);g.moveTo(x,y-L*1.3);g.lineTo(x,y+L*1.3);g.stroke();}
@@ -4971,6 +4998,8 @@ function cosmosTexture(){
   try{COSMOS_URL=cv.toDataURL('image/jpeg',.88);}catch(e){COSMOS_URL='';}
   return COSMOS_URL;
 }
+/* Sur ordinateur, la surface du soleil est préparée dès le chargement, au calme (≈ 0,1 s), puis posée tout de suite */
+if(!isPhoneHome())(window.requestIdleCallback||setTimeout)(()=>{try{sunTexture();paintCelestial();}catch(e){}},{timeout:800});
 /* Pose / retire le fond « univers » (.h4-cosmos) ; from = point de départ de l'expansion (coordonnées écran), sinon immédiat */
 function celCosmos(on,from){
   const hero=document.querySelector('#v-home .hero.h4');if(!hero)return;let c=hero.querySelector('.h4-cosmos');
@@ -4984,6 +5013,10 @@ function celCosmos(on,from){
 }
 function paintCelestial(){
   const h=document.querySelector('.ring-stage .hprio');if(!h)return;
+  if(isPhoneHome()){CEL.timers.forEach(clearTimeout);CEL.timers=[];h.classList.remove('is-moon','is-bh','bh-s','bh-c','bh-x','bh-run');celCosmos(false);CEL.mode='off';if(CV.el)CV.el.style.opacity=0;return;}
+  if(CEL.mode==='off')CEL.mode='sun';
+  /* l'univers du trou noir est préparé au calme, pour qu'il n'y ait aucun à-coup au moment de l'explosion */
+  if(!COSMOS_URL&&!CEL.cosmosQ){CEL.cosmosQ=1;setTimeout(()=>{try{cosmosTexture();}catch(e){}},2500);}
   {const u=sunTexture(),sb=h.querySelector('.sun-body');if(u&&sb&&!sb.style.getPropertyValue('--suntex'))sb.style.setProperty('--suntex',`url(${u})`);}
   const hr=new Date().getHours(),night=hr>=20||hr<7,all=h.classList.contains('alldone');
   h.classList.toggle('is-moon',night);
@@ -5162,6 +5195,10 @@ function paintFlow(list){
     st.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45){st.__swiped=Date.now();if(dx<0)renderBg(true);else{pIdx--;renderBg(false);}}},{passive:true});
     st.addEventListener('click',e=>{const pl=e.target.closest('.orb-planet');if(!pl)return;if(Date.now()-(st.__swiped||0)<400){e.stopPropagation();e.preventDefault();return;}
       const x=bgList().find(y=>y.id===pl.dataset.k);if(x)showFullImage(x.src,x.label);});}
+  /* Téléphone (2026-12-13, demande de Nolan : « ça fait buguer ») : pas de soleil, ni planètes, ni trou noir ;
+     une simple case d'objectifs et une image du moment en dessous */
+  if(isPhoneHome()){paintFlowPhone(st,cap,list);paintHomeHabits();return;}
+  if(st.classList.contains('simple')){st.classList.remove('simple');st.dataset.sig='';st.querySelector('.mob-img')?.remove();}
   st.querySelectorAll('.orb-planet').forEach(el=>{if(!n)el.remove();});
   if(!n){cap.innerHTML=`<button class="btn sm" onclick="go('gallery')">+ Ajouter des images</button>`;return;}
   const i0=((pIdx%n)+n)%n,m=Math.min(8,n),ids=[];for(let k=0;k<m;k++)ids.push(list[(i0+k)%n]);
@@ -5177,6 +5214,19 @@ function paintFlow(list){
   try{h4Ambient(list[i0].src);}catch(e){}
   cap.innerHTML=n>1?`<button class="hfl-nav" title="Changer les images" onclick="pIdx-=Math.min(8,bgList().length);renderBg(false)">‹</button><button class="hfl-nav" title="Changer les images" onclick="pIdx+=Math.min(8,bgList().length);renderBg(false)">›</button>`:'';
   paintHomeHabits();
+  /* le soleil reçoit sa surface tout de suite (avant : seulement au rafraîchissement suivant de l'accueil, quelques secondes après) */
+  try{paintCelestial();}catch(e){}
+}
+function isPhoneHome(){return matchMedia('(max-width:1000px)').matches;}
+function paintFlowPhone(st,cap,list){
+  const n=list.length;st.classList.add('simple');st.dataset.sig='';st.querySelectorAll('.orb-planet').forEach(e=>e.remove());
+  let im=st.querySelector('.mob-img');
+  if(!n){im?.remove();cap.innerHTML=`<button class="btn sm" onclick="go('gallery')">+ Ajouter des images</button>`;return;}
+  const i0=((pIdx%n)+n)%n,p=list[i0];
+  if(!im){im=document.createElement('button');im.type='button';im.className='mob-img';st.appendChild(im);}
+  if(im.dataset.k!==p.id){im.dataset.k=p.id;im.style.cssText=bgStyle(p.src);im.setAttribute('aria-label',(p.label||'Image')+' : voir en grand');im.onclick=()=>showFullImage(p.src,p.label);}
+  try{h4Ambient(p.src);}catch(e){}
+  cap.innerHTML=n>1?`<button class="hfl-nav" title="Image précédente" onclick="pIdx--;renderBg(false)">‹</button><button class="hfl-nav" title="Image suivante" onclick="renderBg(true)">›</button>`:'';
 }
 /* Petite case « Habitudes du jour » sous les tâches : une pastille par habitude, un clic la coche ou la décoche */
 function paintHomeHabits(){
@@ -5289,11 +5339,13 @@ function paintFlowOrbit(list){
 /* Mouvement des planètes (≈ un tour en 80 s), arrêté hors de l'accueil ou quand l'onglet est caché */
 function orbTick(now,once){
   const st=document.querySelector('.orb-stage');if(!once)ORB.raf=0;
-  if(!st||cur!=='home'||document.hidden){return;}
+  if(!st||cur!=='home'||document.hidden||st.classList.contains('simple')){return;}
   const dt=ORB.last?Math.min(100,now-ORB.last):0;ORB.last=now;
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(!ORB.hover&&!still&&!once)ORB.t+=dt*2*Math.PI/80000;
   const ring=st.classList.contains('ring-stage'),W=st.clientWidth,Hh=st.clientHeight,cx=W/2,cy=Hh/2,rx=W*(ring?.42:.43),ry=Hh*(ring?.36:.40);
+  /* le soleil doit avoir sa surface dès les premières images (sinon il reste en dégradé simple jusqu'au rafraîchissement suivant) */
+  if(ring&&!once&&!ORB.texOk){const sb=st.querySelector('.hprio>.sun-body');if(sb&&sb.style.getPropertyValue('--suntex'))ORB.texOk=1;else{try{paintCelestial();}catch(e){}}}
   /* Trou noir (tous les objectifs faits, 2026-12-13, demande de Nolan) : toutes les planètes tournent de plus en plus vite
      en se rapprochant (orbite qui rétrécit, vitesse ∝ 1 / rayon^1,5 comme une vraie orbite), puis sont englouties
      (rétrécies, étirées, éteintes). Chacune a sa propre durée (11 à 20 s) : elles disparaissent l'une après l'autre. */
