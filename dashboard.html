@@ -3549,7 +3549,14 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 /* La lune : texture réaliste générée (moonTexture), plus de cratères dessinés en CSS */
 #v-home .ring-stage .hprio.is-moon>.sun-body{background:var(--moon,radial-gradient(circle,#e8e8e6,#a9aab0)) center/cover;
   box-shadow:0 0 0 1px rgba(235,240,255,.35),0 0 26px 6px rgba(210,222,255,.4),0 0 80px 26px rgba(150,175,255,.16)}
-#v-home .ring-stage .hprio.is-moon>.sun-body::after{background:radial-gradient(circle at 46% 44%,transparent 60%,rgba(20,22,40,.28) 100%)}
+#v-home .ring-stage .hprio.is-moon>.sun-body::after{background:var(--phase,none) center/100% 100% no-repeat,radial-gradient(circle at 46% 44%,transparent 60%,rgba(20,22,40,.28) 100%)}
+/* Phase réelle : halo proportionnel à la part éclairée ; quand le centre est dans l'ombre (moins de la moitié éclairée), texte clair */
+#v-home .ring-stage .hprio.is-moon:not(.bh-run)>.sun-body{box-shadow:0 0 0 1px rgba(235,240,255,calc(.1 + .25*var(--mk,1))),0 0 26px 6px rgba(210,222,255,calc(.08 + .32*var(--mk,1))),0 0 80px 26px rgba(150,175,255,calc(.03 + .13*var(--mk,1)))}
+#v-home .h4 .ring-stage .hprio.is-moon.moon-dim .ch h2{color:#e6ebff!important}
+.ring-stage .hprio.is-moon.moon-dim .prow .ptxt div,.ring-stage .hprio.is-moon.moon-dim .prow span{color:#f1f4ff!important}
+.ring-stage .hprio.is-moon.moon-dim .ch,.ring-stage .hprio.is-moon.moon-dim #prio{text-shadow:0 0 10px rgba(5,8,20,.95),0 0 3px rgba(5,8,20,.95)!important}
+.ring-stage .hprio.is-moon.moon-dim .prow .check{border-color:rgba(230,236,255,.55)!important;background:rgba(255,255,255,.1)!important;color:#fff}
+.ring-stage .hprio.is-moon.moon-dim .pnum{color:rgba(230,236,255,.4)!important}
 .ring-stage .hprio.is-moon .sun-tex,.ring-stage .hprio.is-moon .moon-cr{display:none}
 .ring-stage .hprio.is-moon .prow .ptxt div{color:#101830!important}
 .ring-stage .hprio.is-moon .ch,.ring-stage .hprio.is-moon #prio{text-shadow:0 0 10px rgba(245,247,255,.95),0 0 3px rgba(245,247,255,.95)!important}
@@ -4741,7 +4748,7 @@ function celFlares(c,L,dt,power){
   const target=Math.round(1+power*2.5);
   while(CV.loops.length<target){
     const n=3+((Math.random()*3)|0);
-    CV.loops.push({a:Math.random()*Math.PI*2,w:.03+Math.random()*.05,h:(.025+Math.random()*.055)*Math.min(2.2,power),life:8+Math.random()*8,age:-Math.random()*(power>1.2?1.5:9),
+    CV.loops.push({a:Math.random()*Math.PI*2,w:.02+Math.random()*.035,h:(.015+Math.random()*.03)*Math.min(2.2,power),life:8+Math.random()*8,age:-Math.random()*(power>1.2?1.5:9),
       open:Math.random()<.3,dirn:Math.random()<.5?-1:1,
       strands:Array.from({length:n},()=>({dw:(Math.random()-.5)*.5,dh:(Math.random()-.5)*.6,ph:Math.random()*6.28,sp:.6+Math.random()*1.4})),hue:Math.random(),t:0});
   }
@@ -4759,47 +4766,60 @@ function celFlares(c,L,dt,power){
         p0=pt(l.a-wk,R*.985);p3=pt(l.a+wk,R*.985);p1=pt(l.a-wk*.7+wob*.004,R+hk*1.35);p2=pt(l.a+wk*.7-wob*.004,R+hk*1.35);
       }
       c.beginPath();c.moveTo(p0[0],p0[1]);c.bezierCurveTo(p1[0],p1[1],p2[0],p2[1],p3[0],p3[1]);
-      c.strokeStyle=`rgba(255,${120+(l.hue*60|0)},${30+(l.hue*30|0)},${.24*al})`;c.lineWidth=3;c.stroke();
-      c.strokeStyle=`rgba(255,${205+(l.hue*40|0)},${110+(l.hue*60|0)},${.75*al})`;c.lineWidth=.9;c.stroke();
+      c.strokeStyle=`rgba(235,${60+(l.hue*40|0)},${45+(l.hue*20|0)},${.14*al})`;c.lineWidth=2.4;c.stroke();
+      c.strokeStyle=`rgba(255,${130+(l.hue*50|0)},${105+(l.hue*30|0)},${.45*al})`;c.lineWidth=.7;c.stroke();
     }
     return true;
   });
   /* Grandes protubérances façon photo (2026-12-13) : 1 ou 2 arches de plasma rouge-orangé bien visibles, faites d'une
      quinzaine de filaments torsadés et lumineux, hautes de 20 à 45 % du rayon, qui ondulent lentement, montent, puis s'éteignent.
      Pendant la géante rouge (power > 1) elles sont plus nombreuses. */
+  /* 2026-12-13 bis (Nolan : « rétrécis-les et rends-les beaucoup plus réalistes ») : protubérances façon photo en H-alpha :
+     petites (5 à 12 % du rayon), rouge-rosé et translucides, faites de nombreux fils très fins, asymétriques ;
+     de la matière (petits nœuds brillants) glisse lentement le long des fils vers la surface, comme la « pluie coronale ».
+     Elles évoluent sur 30 à 60 s : rien ne clignote. */
   if(!CV.proms)CV.proms=[];
-  const pTarget=power>1.2?3:2;
+  const pTarget=power>1.2?4:2;
   while(CV.proms.length<pTarget){
     const first=!CV.proms.length&&!CV.promSeeded;CV.promSeeded=1;
-    CV.proms.push({a:first?-2.3:Math.random()*Math.PI*2,w:.1+Math.random()*.12,h:(.2+Math.random()*.25)*Math.min(1.5,power),life:20+Math.random()*16,
-      age:first?7:-(4+Math.random()*12)/Math.max(1,power*power),lean:(Math.random()-.5)*.5,t:Math.random()*50,
-      st:Array.from({length:16},()=>({dw:(Math.random()-.5)*.55,dh:(Math.random()-.5)*.5,ph:Math.random()*6.28,sp:.25+Math.random()*.6,amp:.4+Math.random(),w:.8+Math.random()*2.2}))});
+    const nS=18+((Math.random()*8)|0);
+    CV.proms.push({a:first?-2.3:Math.random()*Math.PI*2,w:.03+Math.random()*.045,h:(.05+Math.random()*.07)*Math.min(1.6,power),life:30+Math.random()*30,
+      age:first?9:-(4+Math.random()*14)/Math.max(1,power*power),lean:(Math.random()-.5)*.9,skew:.75+Math.random()*.5,t:Math.random()*50,
+      /* fils répartis dans tout le volume de l'arche (les plus bas plus courts), pour un nuage fibreux et non un simple contour */
+      st:Array.from({length:nS},()=>{const z=Math.random();return {dw:(Math.random()-.5)*.5-.35*z,dh:-.85*z+(Math.random()-.5)*.25,ph:Math.random()*6.28,sp:.12+Math.random()*.3,amp:.5+Math.random()*1.2,w:.35+Math.random()*.9,b:.45+Math.random()*.55};}),
+      kn:Array.from({length:7},()=>({s:(Math.random()*nS)|0,u:Math.random(),v:(.015+Math.random()*.03)*(Math.random()<.5?-1:1),r:.6+Math.random()*1.1}))});
   }
-  c.save();c.lineCap='round';
+  c.save();c.lineCap='round';c.lineJoin='round';
   CV.proms=CV.proms.filter(m=>{
     m.age+=dt;m.t+=dt;if(m.age<0)return true;const p=m.age/m.life;if(p>=1)return false;
-    const grow=smooth(0,.25,p),al=grow*(1-smooth(.7,1,p)),H=m.h*R*(.35+.65*grow)*(1+.15*p);
-    const N=26;
-    for(const s of m.st){
-      const wk=m.w*(1+s.dw),hk=H*(1+s.dh);
-      const p0=pt(m.a-wk,R*.97),p3=pt(m.a+wk,R*.97),p1=pt(m.a-wk*.6+m.lean*.08,R+hk*1.45),p2=pt(m.a+wk*.6+m.lean*.08,R+hk*1.45);
-      c.beginPath();
+    const grow=smooth(0,.3,p),al=grow*(1-smooth(.7,1,p)),H=m.h*R*(.45+.55*grow);
+    const N=22,paths=[];
+    m.st.forEach(s=>{
+      const wk=m.w*(1+s.dw),hk=H*(1+s.dh),la=m.lean*m.w;
+      const p0=pt(m.a-wk,R*.985),p3=pt(m.a+wk*m.skew,R*.985),p1=pt(m.a-wk*.5+la,R+hk*1.4),p2=pt(m.a+wk*.5*m.skew+la,R+hk*1.25);
+      const P=[];
       for(let i=0;i<=N;i++){const u=i/N;let x=bz(p0[0],p1[0],p2[0],p3[0],u),y=bz(p0[1],p1[1],p2[1],p3[1],u);
         const tx=bz(p0[0],p1[0],p2[0],p3[0],Math.min(1,u+.01))-x,ty=bz(p0[1],p1[1],p2[1],p3[1],Math.min(1,u+.01))-y,tl=Math.hypot(tx,ty)||1;
-        const off=Math.sin(u*Math.PI*3+m.t*s.sp+s.ph)*s.amp*R*.012*Math.sin(Math.PI*u);x+=-ty/tl*off;y+=tx/tl*off;
-        if(i)c.lineTo(x,y);else c.moveTo(x,y);}
-      c.shadowColor='rgba(230,50,10,.85)';c.shadowBlur=9;
-      c.strokeStyle=`rgba(200,42,12,${.2*al})`;c.lineWidth=s.w*2.4;c.stroke();
-      c.shadowBlur=0;c.strokeStyle=`rgba(255,105,45,${.16*al})`;c.lineWidth=s.w*.8;c.stroke();
-    }
-    /* pieds de l'arche, plus brillants */
-    [m.a-m.w,m.a+m.w].forEach(a=>{const [x,y]=pt(a,R*.99),g=c.createRadialGradient(x,y,0,x,y,R*.07);g.addColorStop(0,`rgba(255,235,170,${.8*al})`);g.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,R*.07,0,7);c.fill();});
+        const off=Math.sin(u*Math.PI*2.5+m.t*s.sp+s.ph)*s.amp*R*.005*Math.sin(Math.PI*u);x+=-ty/tl*off;y+=tx/tl*off;P.push([x,y]);}
+      paths.push(P);
+      const line=()=>{c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));};
+      /* lueur diffuse rouge, puis fil fin rosé */
+      line();c.strokeStyle=`rgba(225,50,45,${.07*al*s.b})`;c.lineWidth=s.w*5;c.stroke();
+      c.strokeStyle=`rgba(255,110,95,${.3*al*s.b})`;c.lineWidth=s.w;c.stroke();
+    });
+    /* matière qui glisse le long des fils */
+    m.kn.forEach(k=>{k.u+=k.v*dt;if(k.u>1||k.u<0){k.u=k.v>0?0:1;k.s=(Math.random()*paths.length)|0;}
+      const P=paths[k.s%paths.length],f=k.u*N,i=Math.min(N-1,f|0),q=f-i,x=P[i][0]+(P[i+1][0]-P[i][0])*q,y=P[i][1]+(P[i+1][1]-P[i][1])*q;
+      const a=al*Math.sin(Math.PI*k.u)*.55,g=c.createRadialGradient(x,y,0,x,y,k.r*2.2);g.addColorStop(0,`rgba(255,190,170,${a})`);g.addColorStop(1,'rgba(255,80,60,0)');
+      c.fillStyle=g;c.beginPath();c.arc(x,y,k.r*2.2,0,7);c.fill();});
+    /* pieds de l'arche : petite lueur discrète au ras du bord */
+    [m.a-m.w,m.a+m.w*m.skew].forEach(a=>{const [x,y]=pt(a,R*.995),g=c.createRadialGradient(x,y,0,x,y,R*.025);g.addColorStop(0,`rgba(255,170,140,${.35*al})`);g.addColorStop(1,'rgba(255,70,50,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,R*.025,0,7);c.fill();});
     return true;
   });
   c.restore();
   /* étincelles : petits points qui quittent le bord et s'éteignent */
   if(!CV.sparks)CV.sparks=[];
-  if(dt>0&&Math.random()<dt*1.5*power*power&&CV.sparks.length<60){const a=Math.random()*Math.PI*2;CV.sparks.push({a,r:R*(1+Math.random()*.02),v:R*(.02+Math.random()*.06),life:1.5+Math.random()*2,age:0,s:.6+Math.random()*1.1});}
+  if(dt>0&&Math.random()<dt*.5*power*power&&CV.sparks.length<60){const a=Math.random()*Math.PI*2;CV.sparks.push({a,r:R*(1+Math.random()*.01),v:R*(.008+Math.random()*.025),life:1.5+Math.random()*2,age:0,s:.5+Math.random()*.7});}
   CV.sparks=CV.sparks.filter(k=>{k.age+=dt;k.r+=k.v*dt;k.a+=dt*.02;if(k.age>=k.life)return false;const [x,y]=pt(k.a,k.r),a=(1-k.age/k.life)*.75;
     c.fillStyle=`rgba(255,210,140,${a})`;c.fillRect(x,y,k.s,k.s);return true;});
 }
@@ -5011,6 +5031,33 @@ function celCosmos(on,from){
   c.style.setProperty('--cx',x+'px');c.style.setProperty('--cy',y+'px');
   if(from){c.classList.remove('grow');c.classList.add('on');void c.offsetWidth;c.classList.add('grow');}else c.classList.add('on','grow','now');
 }
+/* Ciel réel vu de France (2026-12-13, demande de Nolan) : le soleil s'affiche quand il est levé à Paris, la lune quand il est
+   couché, avec sa vraie phase. Calculs astronomiques simplifiés (précision de quelques minutes, largement suffisante ici),
+   faits en temps universel : le résultat est le même quel que soit le fuseau de l'appareil. */
+const SKY_LAT=48.86,SKY_LON=2.35,SYNODIC=29.530588853;
+function sunAltitudeFR(ms=Date.now()){
+  const r=Math.PI/180,d=ms/86400000-10957.5,g=(357.529+.98560028*d)*r,q=280.459+.98564736*d,
+    L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-3.6e-7*d)*r,
+    ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),
+    H=((18.697374558+24.06570982441908*d)*15+SKY_LON)*r-ra,la=SKY_LAT*r;
+  return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(H))/r;
+}
+/* âge de la lune (jours depuis la nouvelle lune), part éclairée (0 à 1), croissante ou non */
+function moonPhase(ms=Date.now()){
+  const r=Math.PI/180,jd=ms/86400000+2440587.5,T=(jd-2451545)/36525;
+  /* nouvelle lune moyenne + principales corrections (élongation D, anomalies M et M') */
+  const D=(297.8502042+445267.1115168*T)*r,M=(357.5291092+35999.0502909*T)*r,Mp=(134.9634114+477198.8676313*T)*r;
+  const i=Math.PI-D-6.289*r*Math.sin(Mp)+2.1*r*Math.sin(M)-1.274*r*Math.sin(2*D-Mp)-.658*r*Math.sin(2*D)-.214*r*Math.sin(2*Mp)-.11*r*Math.sin(D);
+  const k=(1+Math.cos(i))/2,el=((D/r)%360+360)%360;
+  return {k,waxing:el<180,age:el/360*SYNODIC};
+}
+/* ombre de la phase (SVG) : la partie non éclairée, terminateur adouci ; croissante = éclairée à droite (hémisphère nord) */
+function moonPhaseSvg(k,waxing){
+  const rx=(50*Math.abs(1-2*k)).toFixed(2),sw=k<.5?0:1;
+  const path=`M50 0A50 50 0 0 0 50 100A${rx} 50 0 0 ${sw} 50 0Z`;
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><filter id='b' x='-10%' y='-10%' width='120%' height='120%'><feGaussianBlur stdDeviation='1.6'/></filter><clipPath id='c'><circle cx='50' cy='50' r='50'/></clipPath></defs><g clip-path='url(%23c)'><g ${waxing?'':"transform='translate(100 0) scale(-1 1)'"}><path d='${path}' fill='rgb(9,12,26)' fill-opacity='.9' filter='url(%23b)'/></g></g></svg>`;
+  return `url("data:image/svg+xml,${svg.replace(/</g,'%3C').replace(/>/g,'%3E').replace(/"/g,"'")}")`;
+}
 function paintCelestial(){
   const h=document.querySelector('.ring-stage .hprio');if(!h)return;
   if(isPhoneHome()){CEL.timers.forEach(clearTimeout);CEL.timers=[];h.classList.remove('is-moon','is-bh','bh-s','bh-c','bh-x','bh-run');celCosmos(false);CEL.mode='off';if(CV.el)CV.el.style.opacity=0;return;}
@@ -5018,9 +5065,14 @@ function paintCelestial(){
   /* l'univers du trou noir est préparé au calme, pour qu'il n'y ait aucun à-coup au moment de l'explosion */
   if(!COSMOS_URL&&!CEL.cosmosQ){CEL.cosmosQ=1;setTimeout(()=>{try{cosmosTexture();}catch(e){}},2500);}
   {const u=sunTexture(),sb=h.querySelector('.sun-body');if(u&&sb&&!sb.style.getPropertyValue('--suntex'))sb.style.setProperty('--suntex',`url(${u})`);}
-  const hr=new Date().getHours(),night=hr>=20||hr<7,all=h.classList.contains('alldone');
+  const night=sunAltitudeFR()<-.833,all=h.classList.contains('alldone');
   h.classList.toggle('is-moon',night);
-  if(night){const u=moonTexture(),sb=h.querySelector('.sun-body');if(u&&sb&&!sb.style.getPropertyValue('--moon'))sb.style.setProperty('--moon',`url(${u})`);}
+  if(night){const u=moonTexture(),sb=h.querySelector('.sun-body');if(u&&sb&&!sb.style.getPropertyValue('--moon'))sb.style.setProperty('--moon',`url(${u})`);
+    /* phase réelle, recalculée au plus une fois toutes les 10 minutes */
+    if(sb&&(!CEL.phaseAt||Date.now()-CEL.phaseAt>6e5)){CEL.phaseAt=Date.now();const ph=moonPhase();
+      sb.style.setProperty('--phase',moonPhaseSvg(ph.k,ph.waxing));sb.style.setProperty('--mk',ph.k.toFixed(3));
+      h.classList.toggle('moon-dim',ph.k<.5);h.dataset.phase=Math.round(ph.k*100)+'%';}}
+  else h.classList.remove('moon-dim');
   if(!all){CEL.timers.forEach(clearTimeout);CEL.timers=[];h.classList.remove('is-bh','bh-s','bh-c','bh-x','bh-run');CEL.sawOpen=true;CEL.boom=0;CV.debris=[];CEL.mode=night?'moon':'sun';celCosmos(false);celStart();return;}
   if(CEL.mode==='seq'||CEL.mode==='bh'){if(CEL.mode==='bh')celCosmos(true);celStart();return;}
   if(!CEL.sawOpen||matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('is-bh');CEL.mode='bh';celCosmos(true);celStart();return;}
