@@ -3523,6 +3523,10 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .h4-night{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 2.5s ease;
   background:radial-gradient(ellipse 70% 60% at 50% 42%,rgba(4,7,20,.5),rgba(1,2,8,.78))}
 .h4-night.on{opacity:1}
+.h4-night .h4-st{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}
+.h4-night .h4-st.b{animation:h4Twinkle 5s ease-in-out infinite alternate}
+@keyframes h4Twinkle{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.h4-night .h4-st.b{animation:none}}
 .h4-cosmos.grow{clip-path:circle(160% at var(--cx,50%) var(--cy,50%));animation:cosmosDrift 120s ease-in-out infinite alternate}
 .h4-cosmos.now{transition:none}
 @keyframes cosmosDrift{from{background-position:45% 50%;transform:scale(1.04)}to{background-position:55% 50%;transform:scale(1.1)}}
@@ -5032,8 +5036,26 @@ if(!isPhoneHome())(window.requestIdleCallback||setTimeout)(()=>{try{sunTexture()
    (sous la lune, les planètes et les cases) ; il s'efface de la même façon au lever du soleil */
 function celNight(on){
   const hero=document.querySelector('#v-home .hero.h4');if(!hero)return;let n=hero.querySelector('.h4-night');
-  if(!n){if(!on)return;n=document.createElement('div');n.className='h4-night';n.setAttribute('aria-hidden','true');const g=hero.querySelector('.h4-grain');hero.insertBefore(n,g?g.nextSibling:hero.firstChild);void n.offsetWidth;}
+  if(!n){if(!on)return;n=document.createElement('div');n.className='h4-night';n.setAttribute('aria-hidden','true');
+    /* ciel étoilé (2026-12-20, demande de Nolan) : deux couches d'étoiles, la seconde scintille doucement */
+    n.innerHTML='<i class="h4-st a"></i><i class="h4-st b"></i>';
+    const [a,b]=n.querySelectorAll('.h4-st');const ua=starsTexture(1),ub=starsTexture(2);if(ua)a.style.backgroundImage=`url(${ua})`;if(ub)b.style.backgroundImage=`url(${ub})`;
+    const g=hero.querySelector('.h4-grain');hero.insertBefore(n,g?g.nextSibling:hero.firstChild);void n.offsetWidth;}
   n.classList.toggle('on',!!on);
+}
+/* Étoiles sur fond transparent, graine fixe (rapide : aucun flou) ; k=1 nombreuses et fixes, k=2 moins nombreuses, plus brillantes, scintillantes */
+const STARS_URL={};
+function starsTexture(k){
+  if(STARS_URL[k])return STARS_URL[k];
+  const W=1920,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  let sd=k===1?9001:3307;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+  const n=k===1?900:160;
+  for(let i=0;i<n;i++){const x=rnd()*W,y=rnd()*H,big=rnd()<(k===1?.05:.25),r=big?1.1+rnd()*1.1:.35+rnd()*.75,t=rnd();
+    const col=t<.15?'255,214,180':t<.32?'185,205,255':'255,255,255',al=(k===1?.35:.6)+rnd()*.4;
+    if(big){const hg=g.createRadialGradient(x,y,0,x,y,r*4);hg.addColorStop(0,`rgba(${col},${al*.55})`);hg.addColorStop(1,`rgba(${col},0)`);g.fillStyle=hg;g.beginPath();g.arc(x,y,r*4,0,7);g.fill();}
+    g.fillStyle=`rgba(${col},${al})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+  try{STARS_URL[k]=cv.toDataURL('image/png');}catch(e){STARS_URL[k]='';}
+  return STARS_URL[k];
 }
 function celCosmos(on,from){
   const hero=document.querySelector('#v-home .hero.h4');if(!hero)return;let c=hero.querySelector('.h4-cosmos');
