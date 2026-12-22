@@ -383,6 +383,13 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .hcell.today{box-shadow:0 0 0 2px rgba(242,205,120,.5)}
 .hcell:disabled{opacity:.25;cursor:default}
 .hcell.miss{background:rgba(229,105,92,.13);border-color:rgba(229,105,92,.45);color:#ef6a5c;font-weight:800}
+.hcw{position:relative;display:grid;min-width:0}
+.hcw .hcell{width:100%}
+.hno{position:absolute;top:3px;right:3px;width:20px;height:20px;padding:0;border-radius:6px;display:grid;place-items:center;font-size:11px;line-height:1;font-weight:800;color:#ef6a5c;background:rgba(229,105,92,.16);border:1px solid rgba(229,105,92,.4);cursor:pointer;transition:.15s}
+.hno:hover{background:#e5695c;color:#fff}
+.hno.on{color:var(--muted);background:rgba(255,255,255,.06);border-color:var(--line)}
+/* Téléphone : case trop étroite, la mini croix passe juste en dessous */
+@media(max-width:700px){.hcw{gap:4px}.hno{position:static;width:100%;height:26px}}
 .hcal i.miss{background:rgba(229,105,92,.13);color:#ef6a5c;box-shadow:inset 0 0 0 1px rgba(229,105,92,.4)}
 @keyframes pop{50%{transform:scale(1.12)}}
 .hv{text-align:center;font-variant-numeric:tabular-nums}
@@ -6792,7 +6799,7 @@ function msToday(ms){
     if(p.id==='prio'){const it=dayItems(t).filter(x=>x.text),todo=it.filter(x=>!x.done).length,free=Math.max(0,3-it.length);
       if(todo)add(todo,todo>1?`Terminer tes ${todo} objectifs du jour`:'Terminer ton dernier objectif du jour',"go('home')");
       else if(free)add(free,it.length?`Ajouter et réaliser ${plu(free,'objectif')}`:'Fixer et réaliser 3 objectifs','openMorning(1)');}
-    else if(p.id==='habit'){const n=S.habits.filter(h=>!h.log[t]).length;add(n,n>1?`Cocher tes ${n} habitudes restantes`:'Cocher ta dernière habitude',"go('habits')");}
+    else if(p.id==='habit'){const n=S.habits.filter(h=>!h.log[t]&&h.no!==t).length;if(n)add(n,n>1?`Cocher tes ${n} habitudes restantes`:'Cocher ta dernière habitude',"go('habits')");}
     else if(p.id==='space')add(3600,'Travailler 1 h',"go('home')");
     else add(1,S.skills.length?"Noter une séance d'étude ou valider une étape":'Ajouter une matière et valider une première étape',S.skills.length?'noteStudy()':"go('skills')");
   });
@@ -6936,16 +6943,21 @@ function renderCalDay(){
 let hWeek=0,hView='week',hMonth=0,hHeat=0;
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;};
 const weekCount=(h,mon)=>[...Array(7)].filter((_,i)=>h.log[dk(addDays(mon,i))]).length;
-function streak(h){let n=0,x=new Date();if(!h.log[dk(x)])x=addDays(x,-1);while(h.log[dk(x)]){n++;x=addDays(x,-1);}return n;}
+function streak(h){let n=0,x=new Date();if(!h.log[dk(x)]){if(h.no===dk(x))return 0;x=addDays(x,-1);}while(h.log[dk(x)]){n++;x=addDays(x,-1);}return n;}
 function bestStreak(h){const ks=Object.keys(h.log).sort();let best=0,run=0,prev=null;for(const k of ks){run=prev&&dk(addDays(parse(prev),1))===k?run+1:1;best=Math.max(best,run);prev=k;}return best;}
 /* Jour parfait : toutes les habitudes qui existaient ce jour-là sont cochées (colonne dorée) */
 const habitsOn=k=>S.habits.filter(h=>h.log[k]||(h.created||'0000-00-00')<=k);
 const perfectDay=k=>{const hs=habitsOn(k);return hs.length>0&&hs.every(h=>h.log[k]);};
 /* Jour passé non réalisé (depuis la création de l'habitude) : croix rouge */
-const missed=(h,k,t)=>k<t&&!h.log[k]&&k>=(h.created||t);
+/* h.no = date (AAAA-MM-JJ) marquée « pas faite » à la main avec la mini croix du tableau : utile pour aujourd'hui, les jours passés ont leur croix toute seule */
+const missed=(h,k,t)=>!h.log[k]&&(h.no===k||(k<t&&k>=(h.created||t)));
+function noHabit(id,k){const h=S.habits.find(x=>x.id===id);if(!h)return;if(h.no===k)delete h.no;else{h.no=k;delete h.log[k];}save();
+  if(cur==='habits')renderHabits();if(drawerOpen())renderHToday();}
+/* Vue mois : cases trop petites pour une mini croix, la case d'aujourd'hui tourne donc : vide, ✓, ✕, vide */
+function cycleHabit(id,k){const h=S.habits.find(x=>x.id===id);if(!h)return;if(k===dk()&&(h.log[k]||h.no===k))noHabit(id,k);else toggleHabit(id,k);}
 const rate=(h,n=30)=>[...Array(n)].filter((_,i)=>h.log[dk(addDays(new Date(),-i))]).length/n;
 const bestCurrentStreak=()=>S.habits.reduce((m,h)=>Math.max(m,streak(h)),0);
-function toggleHabit(id,k){const h=S.habits.find(x=>x.id===id);if(h.log[k])delete h.log[k];else{h.log[k]=true;if(k===dk())xpPop(XP_RULES.habit,h.name);const s=streak(h);if(k===dk()&&s>0&&s%7===0)toast(`${h.icon} ${s} jours d'affilée !`);}save();
+function toggleHabit(id,k){const h=S.habits.find(x=>x.id===id);if(h.no===k)delete h.no;if(h.log[k])delete h.log[k];else{h.log[k]=true;if(k===dk())xpPop(XP_RULES.habit,h.name);const s=streak(h);if(k===dk()&&s>0&&s%7===0)toast(`${h.icon} ${s} jours d'affilée !`);}save();
   if(cur==='habits')renderHabits();if(drawerOpen())renderHToday();}
 /* Ordre des habitudes : glisser-déposer (ordinateur) ou flèches ↑ ↓ (téléphone). L'ordre de S.habits est celui affiché partout */
 function orderHabits(){
@@ -6992,7 +7004,8 @@ function renderHabits(){
   if(!isM){
   $('#htable').innerHTML=`<div class="htable"><div class="hh l">Habitude</div>${days.map(d=>`<div class="hh ${dk(d)===t?'today':''} ${perfectDay(dk(d))?'gold':''}" ${perfectDay(dk(d))?'title="Journée parfaite : 100 % des habitudes"':''}>${d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}<br>${d.getDate()}</div>`).join('')}<div class="hh">Semaine</div><div class="hh x">Série</div><div class="hh x">30 j</div><div class="hsep"></div>
    ${S.habits.map(h=>{const wc=weekCount(h,mon);return `<div class="hrow" style="--hc:${h.color}"><div class="hname" onclick="editHabit('${h.id}')"><span class="em">${h.icon}</span><span style="min-width:0"><div class="nm">${esc(h.name)}</div><div class="tg">${h.target}× par semaine</div></span></div>
-     ${days.map(d=>{const k=dk(d);return `<button class="hcell ${h.log[k]?'on':missed(h,k,t)?'miss':''} ${k===t?'today':''} ${h.log[k]&&perfectDay(k)?'gold':''}" ${d>todayD?'disabled':''} onclick="toggleHabit('${h.id}','${k}')">${h.log[k]?'✓':missed(h,k,t)?'✕':''}</button>`;}).join('')}
+     ${days.map(d=>{const k=dk(d),b=`<button class="hcell ${h.log[k]?'on':missed(h,k,t)?'miss':''} ${k===t?'today':''} ${h.log[k]&&perfectDay(k)?'gold':''}" ${d>todayD?'disabled':''} onclick="toggleHabit('${h.id}','${k}')">${h.log[k]?'✓':missed(h,k,t)?'✕':''}</button>`;
+       return k===t&&!h.log[k]?`<div class="hcw">${b}<button class="hno ${h.no===k?'on':''}" title="${h.no===k?'Annuler la croix':"Pas faite aujourd'hui"}" aria-label="${h.no===k?'Annuler la croix':"Pas faite aujourd'hui"}" onclick="noHabit('${h.id}','${k}')">${h.no===k?'↺':'✕'}</button></div>`:b;}).join('')}
      <div class="wk"><div class="hv"><b style="color:${wc>=h.target?h.color:'inherit'}">${wc}/${h.target}</b></div><div class="dots">${[...Array(Math.min(h.target,7))].map((_,i)=>`<i class="${i<wc?'on':''}"></i>`).join('')}</div></div>
      <div class="hv x"><b>${streak(h)}</b><small>jours</small></div><div class="hv x"><b>${Math.round(rate(h)*100)}%</b><small>régularité</small></div></div>`;}).join('')}</div>`;
   }else{
@@ -7001,7 +7014,7 @@ function renderHabits(){
   const past=md.filter(d=>d<=todayD).length;
   $('#htable').innerHTML=`<div class="hmonth-wrap"><div class="hmonth" style="--n:${mDays}"><div class="hh l">Habitude</div>${md.map(d=>`<div class="hh ${dk(d)===t?'today':''} ${[0,6].includes(d.getDay())?'we':''} ${perfectDay(dk(d))?'gold':''}">${d.toLocaleDateString('fr-FR',{weekday:'narrow'})}<br>${d.getDate()}</div>`).join('')}<div class="hh">Mois</div>
    ${S.habits.map(h=>{const n=md.filter(d=>h.log[dk(d)]).length,goal=Math.round(h.target*past/7);return `<div class="hname" style="--hc:${h.color}" onclick="editHabit('${h.id}')"><span class="em">${h.icon}</span><span style="min-width:0"><div class="nm">${esc(h.name)}</div><div class="tg">${h.target}× par semaine</div></span></div>
-     ${md.map(d=>{const k=dk(d);return `<button class="hcell sm ${h.log[k]?'on':missed(h,k,t)?'miss':''} ${k===t?'today':''} ${h.log[k]&&perfectDay(k)?'gold':''}" style="--hc:${h.color}" ${d>todayD?'disabled':''} onclick="toggleHabit('${h.id}','${k}')" title="${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}">${h.log[k]?'✓':missed(h,k,t)?'✕':''}</button>`;}).join('')}
+     ${md.map(d=>{const k=dk(d);return `<button class="hcell sm ${h.log[k]?'on':missed(h,k,t)?'miss':''} ${k===t?'today':''} ${h.log[k]&&perfectDay(k)?'gold':''}" style="--hc:${h.color}" ${d>todayD?'disabled':''} onclick="cycleHabit('${h.id}','${k}')" title="${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}">${h.log[k]?'✓':missed(h,k,t)?'✕':''}</button>`;}).join('')}
      <div class="hv"><b style="color:${goal&&n>=goal?h.color:'inherit'}">${n}</b><small>${past?`sur ${past} j`:'à venir'}</small></div>`;}).join('')}</div></div>`;
   }
   /* Cases du bas : un calendrier du mois par habitude, avec ses propres flèches */
@@ -9819,7 +9832,7 @@ function aiBrief(){
 /* Petit état du jour joint aux questions quand il a changé : évite un aller-retour (donc de l'attente) pour les questions courantes */
 function aiLive(){
   return JSON.stringify({objectifs_du_jour:dayItems(dk()).map(p=>({texte:p.text,fait:!!p.done})),taches:S.tasks.map(t=>t.t).slice(0,30),
-    habitudes_cochees:S.habits.filter(h=>h.log[dk()]).map(h=>h.name),habitudes_restantes:S.habits.filter(h=>!h.log[dk()]).map(h=>h.name),
+    habitudes_cochees:S.habits.filter(h=>h.log[dk()]).map(h=>h.name),habitudes_restantes:S.habits.filter(h=>!h.log[dk()]&&h.no!==dk()).map(h=>h.name),habitudes_non_faites:S.habits.filter(h=>!h.log[dk()]&&h.no===dk()).map(h=>h.name),
     avancement_objectifs:S.goals.map(g=>({titre:g.title,pct:g.progress||0})),session_en_cours:S.chrono?chronoName(S.chrono):''}).slice(0,8000);
 }
 const aiToday=()=>new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
