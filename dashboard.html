@@ -4747,88 +4747,106 @@ function celLoop(now){
 /* ---------- Protubérances solaires ---------- */
 function bz(a,b,c2,d,t){const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c2+t*t*t*d;}
 function celFlares(c,L,dt,power){
-  /* Petites éruptions façon photo (2026-12-12, Nolan trouvait les grosses boucles « un peu trop ») :
-     beaucoup de filaments très fins, clairs et transparents, qui restent collés au bord du soleil
-     (hauteur 2 à 8 % du rayon), chaque éruption faite de 2 à 4 brins légèrement décalés et ondulants,
-     plus quelques étincelles qui s'échappent. power > 1 (géante rouge) les rend un peu plus nombreuses et hautes. */
-  /* 2026-12-13 (Nolan : « plus réalistes et moins fréquentes ») : 3 à 4 à la fois au repos, longues à naître et à s'éteindre */
-  const target=Math.round(1+power*2.5);
-  while(CV.loops.length<target){
-    const n=3+((Math.random()*3)|0);
-    CV.loops.push({a:Math.random()*Math.PI*2,w:.02+Math.random()*.035,h:(.015+Math.random()*.03)*Math.min(2.2,power),life:8+Math.random()*8,age:-Math.random()*(power>1.2?1.5:9),
-      open:Math.random()<.3,dirn:Math.random()<.5?-1:1,
-      strands:Array.from({length:n},()=>({dw:(Math.random()-.5)*.5,dh:(Math.random()-.5)*.6,ph:Math.random()*6.28,sp:.6+Math.random()*1.4})),hue:Math.random(),t:0});
+  /* Éruptions refaites (2026-12-22, demande de Nolan : « vraiment réalistes »), façon photo du soleil en H-alpha :
+     1) la chromosphère : un liseré de feu tout autour du bord, fait de centaines de petites « flammèches » (spicules)
+        qui bougent lentement, plus un halo orangé très doux ;
+     2) des protubérances de plasma de la même couleur que le soleil (orange, cœur plus clair), jamais des traits nets :
+        chaque fil est plus lumineux à sa base et s'estompe vers son extrémité, avec une lueur diffuse autour.
+        Trois formes, comme sur les vraies images : l'arche (boucle magnétique à nombreux fils, avec de la matière qui
+        glisse vers la surface), la « haie » (rangée de fines flammes verticales, plus ou moins hautes) et le panache
+        (jet qui monte en se courbant et s'effiloche). Elles naissent, grandissent et s'éteignent sur 25 à 55 s.
+     power > 1 (géante rouge) : plus nombreuses et plus hautes. */
+  const {cx,cy,R}=L,k=R/170,pt=(a,r)=>[cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+  CV.ft=(CV.ft||0)+dt;const T=CV.ft;
+  c.save();c.lineCap='round';c.lineJoin='round';
+  /* 1. Halo de la chromosphère */
+  const g0=c.createRadialGradient(cx,cy,R*.975,cx,cy,R*1.06);
+  g0.addColorStop(0,'rgba(255,130,45,0)');g0.addColorStop(.3,`rgba(255,110,20,${.2*Math.min(1.5,power)})`);g0.addColorStop(1,'rgba(255,80,25,0)');
+  c.fillStyle=g0;c.beginPath();c.arc(cx,cy,R*1.06,0,7);c.arc(cx,cy,R*.975,7,0,true);c.fill('evenodd');
+  /* 2. Spicules : petites flammes serrées tout autour du bord, en touffes plus ou moins hautes */
+  if(!CV.spic){const n=620;CV.spic=Array.from({length:n},()=>({a:Math.random()*Math.PI*2,l:.003+.03*Math.random()**2.2,ph:Math.random()*6.28,sp:.2+Math.random()*.5,tl:(Math.random()-.5)*.9}));
+    CV.spicP=[Math.random()*6.28,Math.random()*6.28,Math.random()*6.28];}
+  const P0=CV.spicP,hs=Math.min(1.8,power);
+  const glow=new Path2D(),core=new Path2D();
+  for(const s of CV.spic){
+    const tuft=Math.max(.15,.5+.3*Math.sin(s.a*5+P0[0]+T*.03)+.25*Math.sin(s.a*13+P0[1]-T*.05)+.15*Math.sin(s.a*31+P0[2]));
+    const len=R*s.l*hs*tuft*(.75+.25*Math.sin(T*s.sp+s.ph)),r0=R*.993,ang2=s.a+s.tl*len/R;
+    const [x0,y0]=pt(s.a,r0),[x1,y1]=pt(ang2,r0+len);
+    glow.moveTo(x0,y0);glow.lineTo(x1,y1);
+    const [x2,y2]=pt(s.a+s.tl*len*.6/R,r0+len*.6);core.moveTo(x0,y0);core.lineTo(x2,y2);
   }
-  const {cx,cy,R}=L;
-  const pt=(ang,r)=>[cx+Math.cos(ang)*r,cy+Math.sin(ang)*r];
-  CV.loops=CV.loops.filter(l=>{
-    l.age+=dt;l.t+=dt;if(l.age<0)return true;const p=l.age/l.life;if(p>=1)return false;
-    const grow=smooth(0,.3,p),al=grow*(1-smooth(.65,1,p)),H=l.h*R*(.4+.6*grow);
-    for(const s of l.strands){
-      const wob=Math.sin(l.t*s.sp+s.ph),wk=l.w*(1+s.dw),hk=H*(1+s.dh+.15*wob);
-      let p0,p1,p2,p3;
-      if(l.open){/* filament ouvert : part du bord et s'enroule le long du limbe */
-        p0=pt(l.a,R*.985);p1=pt(l.a+l.dirn*wk*.3,R+hk*1.6);p2=pt(l.a+l.dirn*wk*1.1,R+hk*1.3+wob*R*.006);p3=pt(l.a+l.dirn*wk*1.6,R+hk*.5);
-      }else{
-        p0=pt(l.a-wk,R*.985);p3=pt(l.a+wk,R*.985);p1=pt(l.a-wk*.7+wob*.004,R+hk*1.35);p2=pt(l.a+wk*.7-wob*.004,R+hk*1.35);
+  c.lineCap='butt';c.strokeStyle='rgba(255,85,10,.1)';c.lineWidth=1.8*k;c.stroke(glow);
+  c.strokeStyle='rgba(255,150,50,.2)';c.lineWidth=.6*k;c.stroke(core);c.lineCap='round';
+  /* 3. Protubérances */
+  if(!CV.proms)CV.proms=[];
+  const target=power>1.2?5:3,seed=!CV.promSeeded;CV.promSeeded=1;
+  while(CV.proms.length<target){
+    let a=0;for(let tr=0;tr<12;tr++){a=Math.random()*Math.PI*2;if(CV.proms.every(m=>Math.abs(Math.atan2(Math.sin(a-m.a),Math.cos(a-m.a)))>.7))break;}
+    if(seed&&!CV.proms.length)a=-2.3;
+    const ty=['arch','arch','hedge','plume'][(Math.random()*4)|0],life=25+Math.random()*30,hp=Math.min(1.6,power);
+    const m={ty,a,life,age:seed?life*(.15+Math.random()*.4):-(3+Math.random()*10)/Math.max(1,power*power),ph:Math.random()*6.28,t:Math.random()*50,lean:(Math.random()-.5),skew:.75+Math.random()*.5};
+    if(ty==='arch'){m.w=.05+Math.random()*.045;m.h=(.08+Math.random()*.08)*hp;const n=22+((Math.random()*8)|0);
+      m.st=Array.from({length:n},()=>{const z=Math.random();return {dw:(Math.random()-.5)*.45-.35*z,dh:-.8*z+(Math.random()-.5)*.25,ph:Math.random()*6.28,sp:.1+Math.random()*.25,amp:.5+Math.random()*1.2,w:.5+Math.random()*1,b:.45+Math.random()*.55};});
+      m.kn=Array.from({length:6},()=>({s:(Math.random()*n)|0,u:Math.random(),v:(.015+Math.random()*.03)*(Math.random()<.5?-1:1),r:.7+Math.random()}));}
+    else if(ty==='hedge'){m.w=.04+Math.random()*.05;m.h=(.08+Math.random()*.07)*hp;const n=26+((Math.random()*12)|0),q=[Math.random()*6.28,Math.random()*6.28];
+      m.st=Array.from({length:n},(_,j)=>{const x=j/(n-1);return {x:x+(Math.random()-.5)*.03,hf:Math.max(.25,(.6+.25*Math.sin(x*7+q[0])+.15*Math.sin(x*17+q[1]))*Math.sin(Math.PI*Math.min(1,Math.max(0,x)))**.35*(.75+Math.random()*.25)),ph:Math.random()*6.28,sp:.15+Math.random()*.3,amp:.5+Math.random(),w:.5+Math.random()*.9,b:.5+Math.random()*.5};});}
+    else{m.w=.02+Math.random()*.02;m.h=(.12+Math.random()*.09)*hp;m.bend=(Math.random()<.5?-1:1)*(.3+Math.random()*.5);const n=20+((Math.random()*8)|0);
+      m.st=Array.from({length:n},()=>({x:Math.random()-.5,sprd:(Math.random()-.5)*1.8,hf:.65+Math.random()*.35,ph:Math.random()*6.28,sp:.15+Math.random()*.3,amp:.6+Math.random(),w:.6+Math.random()*1.1,b:.45+Math.random()*.55}));}
+    CV.proms.push(m);
+  }
+  const N=16;
+  /* dessine un fil (liste de points de la base vers l'extrémité) : lueur diffuse puis cœur clair, l'opacité suit f(u) */
+  const thread=(P,f,wf,w,a)=>{
+    for(let i=0;i<N;i+=2){const u=(i+1)/N,al=a*f(u);if(al<.004)continue;const ww=w*wf(u);
+      c.beginPath();c.moveTo(P[i][0],P[i][1]);c.lineTo(P[i+1][0],P[i+1][1]);c.lineTo(P[i+2][0],P[i+2][1]);
+      c.strokeStyle=`rgba(255,75,5,${.06*al})`;c.lineWidth=ww*5*k;c.stroke();
+      c.strokeStyle=`rgba(255,145,35,${.26*al})`;c.lineWidth=ww*k;c.stroke();}
+  };
+  const baseGlow=(ang,rad,a)=>{const [x,y]=pt(ang,R*.995),g=c.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,`rgba(255,215,150,${a})`);g.addColorStop(1,'rgba(255,90,30,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rad,0,7);c.fill();};
+  CV.proms=CV.proms.filter(m=>{
+    m.age+=dt;m.t+=dt;if(m.age<0)return true;const p=m.age/m.life;if(p>=1)return false;
+    const grow=smooth(0,.28,p),al=grow*(1-smooth(.68,1,p))*(.85+.15*Math.sin(m.t*.35+m.ph)),H=m.h*R*(.4+.6*grow);
+    if(m.ty==='arch'){
+      const paths=[],legs=u=>1-.4*Math.sin(Math.PI*u),one=()=>1;
+      for(const s of m.st){
+        const wk=m.w*(1+s.dw),hk=H*(1+s.dh),la=m.lean*m.w*.9;
+        const p0=pt(m.a-wk,R*.988),p3=pt(m.a+wk*m.skew,R*.988),p1=pt(m.a-wk*1.05+la,R+hk*1.35),p2=pt(m.a+wk*1.05*m.skew+la,R+hk*1.25);
+        const P=[];for(let i=0;i<=N;i++){const u=i/N;let x=bz(p0[0],p1[0],p2[0],p3[0],u),y=bz(p0[1],p1[1],p2[1],p3[1],u);
+          const u2=Math.min(1,u+.01),tx=bz(p0[0],p1[0],p2[0],p3[0],u2)-x,ty=bz(p0[1],p1[1],p2[1],p3[1],u2)-y,tl=Math.hypot(tx,ty)||1;
+          const off=Math.sin(u*Math.PI*2.5+m.t*s.sp+s.ph)*s.amp*R*.005*Math.sin(Math.PI*u);x+=-ty/tl*off;y+=tx/tl*off;P.push([x,y]);}
+        paths.push(P);thread(P,legs,one,s.w,al*s.b);
       }
-      c.beginPath();c.moveTo(p0[0],p0[1]);c.bezierCurveTo(p1[0],p1[1],p2[0],p2[1],p3[0],p3[1]);
-      c.strokeStyle=`rgba(235,${60+(l.hue*40|0)},${45+(l.hue*20|0)},${.14*al})`;c.lineWidth=2.4;c.stroke();
-      c.strokeStyle=`rgba(255,${130+(l.hue*50|0)},${105+(l.hue*30|0)},${.45*al})`;c.lineWidth=.7;c.stroke();
+      /* matière qui glisse le long des fils (« pluie coronale ») */
+      m.kn.forEach(q=>{q.u+=q.v*dt;if(q.u>1||q.u<0){q.u=q.v>0?0:1;q.s=(Math.random()*paths.length)|0;}
+        const P=paths[q.s%paths.length],f=q.u*N,i=Math.min(N-1,f|0),r=f-i,x=P[i][0]+(P[i+1][0]-P[i][0])*r,y=P[i][1]+(P[i+1][1]-P[i][1])*r;
+        const a=al*Math.sin(Math.PI*q.u)*.5,rr=q.r*2.4*k,g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,`rgba(255,215,160,${a})`);g.addColorStop(1,'rgba(255,100,40,0)');
+        c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill();});
+      baseGlow(m.a-m.w,R*.016,.16*al);baseGlow(m.a+m.w*m.skew,R*.016,.16*al);
+    }else if(m.ty==='hedge'){
+      const fade=u=>(1-u)**.75,taper=u=>1-.5*u;
+      for(const s of m.st){
+        const ab=m.a+(s.x-.5)*2*m.w,hh=H*s.hf,P=[];
+        for(let i=0;i<=N;i++){const u=i/N,r=R*.99+hh*u,d=m.lean*u*u*hh*.5+Math.sin(u*3+m.t*s.sp+s.ph)*s.amp*R*.006*u;P.push(pt(ab+d/r,r));}
+        thread(P,fade,taper,s.w,al*s.b);
+      }
+      baseGlow(m.a,R*m.w*.9,.05*al);
+    }else{
+      const fade=u=>(1-u)**1.5,taper=u=>1-.65*u;
+      for(const s of m.st){
+        const ab=m.a+s.x*m.w,hh=H*s.hf,P=[];
+        for(let i=0;i<=N;i++){const u=i/N,r=R*.99+hh*u,d=m.bend*u*u*hh*.6+s.sprd*u*u*hh*.35+Math.sin(u*4+m.t*s.sp+s.ph)*s.amp*R*.005*u;P.push(pt(ab+d/r,r));}
+        thread(P,fade,taper,s.w,al*s.b);
+      }
+      baseGlow(m.a,R*.02,.16*al);
     }
     return true;
   });
-  /* Grandes protubérances façon photo (2026-12-13) : 1 ou 2 arches de plasma rouge-orangé bien visibles, faites d'une
-     quinzaine de filaments torsadés et lumineux, hautes de 20 à 45 % du rayon, qui ondulent lentement, montent, puis s'éteignent.
-     Pendant la géante rouge (power > 1) elles sont plus nombreuses. */
-  /* 2026-12-13 bis (Nolan : « rétrécis-les et rends-les beaucoup plus réalistes ») : protubérances façon photo en H-alpha :
-     petites (5 à 12 % du rayon), rouge-rosé et translucides, faites de nombreux fils très fins, asymétriques ;
-     de la matière (petits nœuds brillants) glisse lentement le long des fils vers la surface, comme la « pluie coronale ».
-     Elles évoluent sur 30 à 60 s : rien ne clignote. */
-  if(!CV.proms)CV.proms=[];
-  const pTarget=power>1.2?4:2;
-  while(CV.proms.length<pTarget){
-    const first=!CV.proms.length&&!CV.promSeeded;CV.promSeeded=1;
-    const nS=18+((Math.random()*8)|0);
-    CV.proms.push({a:first?-2.3:Math.random()*Math.PI*2,w:.03+Math.random()*.045,h:(.05+Math.random()*.07)*Math.min(1.6,power),life:30+Math.random()*30,
-      age:first?9:-(4+Math.random()*14)/Math.max(1,power*power),lean:(Math.random()-.5)*.9,skew:.75+Math.random()*.5,t:Math.random()*50,
-      /* fils répartis dans tout le volume de l'arche (les plus bas plus courts), pour un nuage fibreux et non un simple contour */
-      st:Array.from({length:nS},()=>{const z=Math.random();return {dw:(Math.random()-.5)*.5-.35*z,dh:-.85*z+(Math.random()-.5)*.25,ph:Math.random()*6.28,sp:.12+Math.random()*.3,amp:.5+Math.random()*1.2,w:.35+Math.random()*.9,b:.45+Math.random()*.55};}),
-      kn:Array.from({length:7},()=>({s:(Math.random()*nS)|0,u:Math.random(),v:(.015+Math.random()*.03)*(Math.random()<.5?-1:1),r:.6+Math.random()*1.1}))});
-  }
-  c.save();c.lineCap='round';c.lineJoin='round';
-  CV.proms=CV.proms.filter(m=>{
-    m.age+=dt;m.t+=dt;if(m.age<0)return true;const p=m.age/m.life;if(p>=1)return false;
-    const grow=smooth(0,.3,p),al=grow*(1-smooth(.7,1,p)),H=m.h*R*(.45+.55*grow);
-    const N=22,paths=[];
-    m.st.forEach(s=>{
-      const wk=m.w*(1+s.dw),hk=H*(1+s.dh),la=m.lean*m.w;
-      const p0=pt(m.a-wk,R*.985),p3=pt(m.a+wk*m.skew,R*.985),p1=pt(m.a-wk*.5+la,R+hk*1.4),p2=pt(m.a+wk*.5*m.skew+la,R+hk*1.25);
-      const P=[];
-      for(let i=0;i<=N;i++){const u=i/N;let x=bz(p0[0],p1[0],p2[0],p3[0],u),y=bz(p0[1],p1[1],p2[1],p3[1],u);
-        const tx=bz(p0[0],p1[0],p2[0],p3[0],Math.min(1,u+.01))-x,ty=bz(p0[1],p1[1],p2[1],p3[1],Math.min(1,u+.01))-y,tl=Math.hypot(tx,ty)||1;
-        const off=Math.sin(u*Math.PI*2.5+m.t*s.sp+s.ph)*s.amp*R*.005*Math.sin(Math.PI*u);x+=-ty/tl*off;y+=tx/tl*off;P.push([x,y]);}
-      paths.push(P);
-      const line=()=>{c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));};
-      /* lueur diffuse rouge, puis fil fin rosé */
-      line();c.strokeStyle=`rgba(225,50,45,${.07*al*s.b})`;c.lineWidth=s.w*5;c.stroke();
-      c.strokeStyle=`rgba(255,110,95,${.3*al*s.b})`;c.lineWidth=s.w;c.stroke();
-    });
-    /* matière qui glisse le long des fils */
-    m.kn.forEach(k=>{k.u+=k.v*dt;if(k.u>1||k.u<0){k.u=k.v>0?0:1;k.s=(Math.random()*paths.length)|0;}
-      const P=paths[k.s%paths.length],f=k.u*N,i=Math.min(N-1,f|0),q=f-i,x=P[i][0]+(P[i+1][0]-P[i][0])*q,y=P[i][1]+(P[i+1][1]-P[i][1])*q;
-      const a=al*Math.sin(Math.PI*k.u)*.55,g=c.createRadialGradient(x,y,0,x,y,k.r*2.2);g.addColorStop(0,`rgba(255,190,170,${a})`);g.addColorStop(1,'rgba(255,80,60,0)');
-      c.fillStyle=g;c.beginPath();c.arc(x,y,k.r*2.2,0,7);c.fill();});
-    /* pieds de l'arche : petite lueur discrète au ras du bord */
-    [m.a-m.w,m.a+m.w*m.skew].forEach(a=>{const [x,y]=pt(a,R*.995),g=c.createRadialGradient(x,y,0,x,y,R*.025);g.addColorStop(0,`rgba(255,170,140,${.35*al})`);g.addColorStop(1,'rgba(255,70,50,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,R*.025,0,7);c.fill();});
-    return true;
-  });
-  c.restore();
-  /* étincelles : petits points qui quittent le bord et s'éteignent */
+  /* étincelles rares qui quittent le bord et s'éteignent */
   if(!CV.sparks)CV.sparks=[];
-  if(dt>0&&Math.random()<dt*.5*power*power&&CV.sparks.length<60){const a=Math.random()*Math.PI*2;CV.sparks.push({a,r:R*(1+Math.random()*.01),v:R*(.008+Math.random()*.025),life:1.5+Math.random()*2,age:0,s:.5+Math.random()*.7});}
-  CV.sparks=CV.sparks.filter(k=>{k.age+=dt;k.r+=k.v*dt;k.a+=dt*.02;if(k.age>=k.life)return false;const [x,y]=pt(k.a,k.r),a=(1-k.age/k.life)*.75;
-    c.fillStyle=`rgba(255,210,140,${a})`;c.fillRect(x,y,k.s,k.s);return true;});
+  if(dt>0&&Math.random()<dt*.25*power*power&&CV.sparks.length<40){const a=Math.random()*Math.PI*2;CV.sparks.push({a,r:R*(1+Math.random()*.01),v:R*(.006+Math.random()*.02),life:1.5+Math.random()*2,age:0,s:(.5+Math.random()*.7)*k});}
+  CV.sparks=CV.sparks.filter(q=>{q.age+=dt;q.r+=q.v*dt;q.a+=dt*.02;if(q.age>=q.life)return false;const [x,y]=pt(q.a,q.r),a=(1-q.age/q.life)*.6;
+    c.fillStyle=`rgba(255,200,130,${a})`;c.fillRect(x,y,q.s,q.s);return true;});
+  c.restore();
 }
 /* ---------- Trou noir ---------- */
 function celBHInit(L){
