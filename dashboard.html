@@ -3621,10 +3621,6 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .cos-gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}.h4-cosmos.gl .cos-gl{opacity:1}
 /* Bords du dessin fondus : l'explosion ne doit jamais laisser voir un cadre rectangulaire */
 .cel-cv{-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
-/* Boutons son et « revoir » */
-.hfl-nav.cel-snd,.hfl-nav.cel-re{display:grid;place-items:center;padding:0;opacity:.6}.hfl-nav.cel-snd:hover,.hfl-nav.cel-re:hover{opacity:1}
-.hfl-nav.cel-re{display:none}#hflow:has(.hprio.is-bh:not(.bh-run)) .cel-re{display:grid}
-@media(max-width:1000px){.cel-snd,.cel-re{display:none!important}}
 @media(prefers-reduced-motion:reduce){.sn-dark,.sn-ring,.sn-jet{display:none}#v-home .ring-stage .hprio.lv-hit>.sun-body{animation:none}}
 /* ===== Téléphone (2026-12-13) : version simple, sans soleil, planètes ni trou noir =====
    Une case « Mes objectifs du jour » classique, puis l'image du moment en grand en dessous. */
@@ -5094,14 +5090,22 @@ function celDark(L){
 function celStopFx(){clearInterval(CEL.guard);CEL.guard=0;CEL.hold=0;document.querySelectorAll('.sn-dark,.sn-ring,.sn-screen,.sn-jet').forEach(e=>e.remove());sfxHush();if(CV.el)CV.el.style.filter='';CV.words=null;CV.streams=[];CV.nsA=0;}
 /* ---------- Sons (fabriqués par le navigateur, aucun fichier) ---------- */
 const SFX={ctx:null,bus:null,noise:null};
-const celSoundOn=()=>S.settings.celSound!==false;
+/* 2026-12-22 (retour de Nolan : « j'entends pas le son ») : les haut-parleurs de portable ne rendent presque rien sous 200 Hz.
+   Les graves passent donc aussi dans un saturateur, qui leur ajoute des harmoniques audibles, puis le tout est remonté et limité. */
+function sfxChain(a){
+  const curve=k=>{const c=new Float32Array(1025);for(let i=0;i<1025;i++)c[i]=Math.tanh((i/512-1)*k);return c;};
+  const inp=a.createGain(),sat=a.createWaveShaper(),hp=a.createBiquadFilter(),wet=a.createGain(),cp=a.createDynamicsCompressor(),up=a.createGain(),lim=a.createWaveShaper();
+  sat.curve=curve(5);hp.type='highpass';hp.frequency.value=170;wet.gain.value=.75;cp.threshold.value=-18;cp.ratio.value=4;cp.attack.value=.004;up.gain.value=1.25;lim.curve=curve(1.6);
+  inp.connect(cp);inp.connect(sat).connect(hp).connect(wet).connect(cp);cp.connect(up).connect(lim).connect(a.destination);SFX.out=inp;
+  /* bruit : grave (brun) mêlé d'aigu (blanc), pour que souffles et détonation s'entendent partout */
+  const n=a.createBuffer(1,a.sampleRate*3,a.sampleRate),d=n.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;v=(v+w*.02)/1.02;d[i]=v*2.6+w*.3;}SFX.noise=n;
+}
 function sfxOpen(){
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!celSoundOn())return null;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   try{
-    if(!SFX.ctx||SFX.ctx.state==='closed'){const a=SFX.ctx=new AC(),cp=a.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;cp.connect(a.destination);SFX.out=cp;
-      const n=a.createBuffer(1,a.sampleRate*3,a.sampleRate),d=n.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=(v+(Math.random()*2-1)*.02)/1.02;d[i]=v*3.2;}SFX.noise=n;}
-    if(SFX.ctx.state==='suspended')SFX.ctx.resume();
-    if(!SFX.bus){SFX.bus=SFX.ctx.createGain();SFX.bus.gain.value=.6;SFX.bus.connect(SFX.out);}
+    if(!SFX.ctx||SFX.ctx.state==='closed'){SFX.ctx=new AC();SFX.bus=null;sfxChain(SFX.ctx);}
+    if(SFX.ctx.state!=='running'&&SFX.ctx.resume){const p=SFX.ctx.resume();if(p&&p.catch)p.catch(()=>{});}
+    if(!SFX.bus){SFX.bus=SFX.ctx.createGain();SFX.bus.gain.value=.8;SFX.bus.connect(SFX.out);}
     clearTimeout(SFX.idle);SFX.idle=setTimeout(()=>{try{SFX.ctx.suspend();}catch(e){}},24000);
     return SFX.ctx;
   }catch(e){return null;}
@@ -5119,39 +5123,27 @@ function celSfxSeq(kind){
   /* 1. les mots s'envolent : souffle léger */
   sfxPlay(t,2,{noise:1},[[0,.0001],[.7,.10],[1.9,.0001]],{type:'bandpass',q:1.2,f:[[0,500],[1.8,2600]]});
   /* 2. grondement qui monte, coupé net */
-  sfxPlay(t,SEQ.hold+.1,{noise:1},[[0,.02],[2.2,.35],[SEQ.hold-.12,1.1],[SEQ.hold,.0001]],{type:'lowpass',f:[[0,70],[SEQ.hold,420]]});
-  sfxPlay(t,SEQ.hold+.1,{type:'sawtooth',f:[[0,32],[SEQ.hold,74]]},[[0,.0001],[2,.10],[SEQ.hold-.12,.32],[SEQ.hold,.0001]],{type:'lowpass',f:[[0,90],[SEQ.hold,320]]});
+  sfxPlay(t,SEQ.hold+.1,{noise:1},[[0,.02],[2.2,.12],[SEQ.hold-.12,.5],[SEQ.hold,.0001]],{type:'lowpass',f:[[0,160],[SEQ.hold,900]]});
+  sfxPlay(t,SEQ.hold+.1,{type:'sawtooth',f:[[0,32],[SEQ.hold,74]]},[[0,.0001],[2,.04],[SEQ.hold-.12,.14],[SEQ.hold,.0001]],{type:'lowpass',f:[[0,90],[SEQ.hold,320]]});
   /* 3. aspiration de l'effondrement */
   sfxPlay(t+SEQ.col-.3,1.2,{noise:1},[[0,.0001],[1.02,.9],[1.1,.0001]],{type:'bandpass',q:2.5,f:[[0,260],[1.1,3400]]});
   /* 4. (silence) puis la détonation : coup grave, souffle, réplique */
   const hi=kind==='blue'?1.25:1;
   sfxPlay(t+b,4,{f:[[0,130*hi],[.5,48],[3.6,26]]},[[0,1.3],[.5,.9],[3.8,.0001]]);
   sfxPlay(t+b,2.4,{type:'triangle',f:[[0,210*hi],[.35,62],[2,40]]},[[0,.7],[2.2,.0001]]);
-  sfxPlay(t+b,5,{noise:1},[[0,1.6],[.25,1.1],[4.8,.0001]],{type:'lowpass',f:[[0,6500],[.5,900],[4.6,70]]});
+  sfxPlay(t+b,5,{noise:1},[[0,1.8],[.4,1.2],[2,.35],[4.8,.0001]],{type:'lowpass',f:[[0,8000],[.6,1600],[4.6,180]]});
   sfxPlay(t+b+.24,2.5,{noise:1},[[0,.8],[2.3,.0001]],{type:'lowpass',f:[[0,1800],[2,90]]});
   if(kind==='jets')sfxPlay(t+b+.1,4,{noise:1},[[0,.0001],[.3,.5],[3.8,.0001]],{type:'bandpass',q:3,f:[[0,900],[1,2600],[3.8,500]]});
   if(kind==='ns')/* 5a. le pulsar bat comme un phare (même rythme que ses faisceaux : un éclat tous les demi-tours) */
     for(let i=0;i<8;i++){const at=t+b+2.2+i*Math.PI/2.1,v=.30*(1-i/9);sfxPlay(at,.5,{f:[[0,190],[.12,82],[.4,60]]},[[0,v],[.42,.0001]]);sfxPlay(at,.2,{type:'triangle',f:[[0,1500],[.12,900]]},[[0,v*.12],[.16,.0001]]);}
   else{/* 5b. bourdonnement du trou noir, qui s'installe puis s'efface */
-    [[55,.30],[55.7,.30],[82.5,.16],[110.6,.10]].forEach(([f,v])=>sfxPlay(t+b+1.2,13,{type:f>100?'triangle':'sine',f:[[0,f*1.5],[2.5,f]]},[[0,.0001],[3,v],[7,v*.7],[12.8,.0001]],{type:'lowpass',f:[[0,200],[3,320],[12,120]]}));}
+    [[55,.045],[55.7,.045],[110.6,.04],[165,.028],[220.8,.018]].forEach(([f,v])=>sfxPlay(t+b+1.2,13,{type:f>100?'triangle':'sine',f:[[0,f*1.5],[2.5,f]]},[[0,.0001],[3,v],[7,v*.7],[12.8,.0001]],{type:'lowpass',f:[[0,300],[3,600],[12,220]]}));}
 }
 /* une planète est avalée */
 function celSfxGulp(i){const a=sfxOpen();if(!a)return;const t=a.currentTime+.01;sfxPlay(t,.6,{f:[[0,170-i*8],[.4,38]]},[[0,.0001],[.04,.55],[.55,.0001]]);sfxPlay(t,.35,{noise:1},[[0,.0001],[.05,.3],[.32,.0001]],{type:'bandpass',q:1.5,f:[[0,1400],[.3,200]]});}
 /* un objectif coché (pas le dernier) : souffle chaud, plus grave et plus fort à chaque fois */
 function celSfxStep(lv){const a=sfxOpen();if(!a)return;const t=a.currentTime+.01,v=.35+.45*lv;sfxPlay(t,1.6,{noise:1},[[0,.0001],[.12,v],[1.5,.0001]],{type:'lowpass',f:[[0,1500],[1.4,120]]});sfxPlay(t,1.4,{f:[[0,150-50*lv],[1.2,48]]},[[0,.0001],[.06,v*.9],[1.3,.0001]]);
   [523.25,659.25,784].forEach((f,i)=>sfxPlay(t+.05+i*.07,1.1,{f:[[0,f]]},[[0,.0001],[.03,.055],[1,.0001]]));}
-function celToggleSound(){S.settings.celSound=!celSoundOn();save();if(!celSoundOn())sfxHush();celPaintBtns();toast(celSoundOn()?'Sons du soleil et du trou noir activés.':'Sons du soleil et du trou noir coupés.');}
-/* Boutons sous la scène : son, et « revoir » quand tout est fait (chaque relecture montre la variante suivante) */
-const ICO_SND={on:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',off:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>',re:'<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/>'};
-const celIco=k=>`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO_SND[k]}</svg>`;
-function celBtnsHtml(){const on=celSoundOn(),l=on?'Couper le son':'Activer le son';return `<button class="hfl-nav cel-snd" title="${l}" aria-label="${l}" onclick="celToggleSound()">${celIco(on?'on':'off')}</button><button class="hfl-nav cel-re" title="Revoir l'explosion" aria-label="Revoir l'explosion" onclick="celReplay()">${celIco('re')}</button>`;}
-function celPaintBtns(){const cap=document.querySelector('#hflow .hfl-cap');if(!cap||isPhoneHome())return;cap.querySelectorAll('.cel-snd,.cel-re').forEach(e=>e.remove());cap.insertAdjacentHTML('beforeend',celBtnsHtml());}
-function celReplay(){
-  const h=document.querySelector('.ring-stage .hprio');if(!h||!h.classList.contains('alldone')||CEL.mode!=='bh')return;
-  CEL.timers.forEach(clearTimeout);CEL.timers=[];celStopFx();CEL.next=CEL_KINDS[(CEL_KINDS.indexOf(CEL.kind||'bh')+1)%4];
-  h.classList.remove('is-bh','bh-s','bh-c','bh-x','bh-h','bh-run');CEL.boom=0;CV.debris=[];CEL.sawOpen=true;CEL.mode='sun';celCosmos(false);celStart();
-  CEL.timers.push(setTimeout(paintCelestial,900));
-}
 /* ---------- Étoiles courbées par le trou noir (WebGL) ----------
    L'univers de l'accueil est redessiné par la carte graphique : pour chaque point, on cherche d'où vient vraiment la lumière
    (déviation gravitationnelle ∝ 1 / distance). Autour du trou noir les étoiles s'étirent donc en arcs, et elles glissent lentement.
@@ -5576,7 +5568,6 @@ function paintFlow(list){
   if(!ORB.raf){ORB.last=0;ORB.raf=requestAnimationFrame(orbTick);}
   try{h4Ambient(list[i0].src);}catch(e){}
   cap.innerHTML=n>1?`<button class="hfl-nav" title="Changer les images" onclick="pIdx-=Math.min(8,bgList().length);renderBg(false)">‹</button><button class="hfl-nav" title="Changer les images" onclick="pIdx+=Math.min(8,bgList().length);renderBg(false)">›</button>`:'';
-  try{celPaintBtns();}catch(e){}
   paintHomeHabits();
   /* le soleil reçoit sa surface tout de suite (avant : seulement au rafraîchissement suivant de l'accueil, quelques secondes après) */
   try{paintCelestial();}catch(e){}
