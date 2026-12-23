@@ -5096,13 +5096,12 @@ function celDark(L){
 function celStopFx(){clearInterval(CEL.guard);CEL.guard=0;CEL.hold=0;document.querySelectorAll('.sn-dark,.sn-ring,.sn-screen,.sn-jet').forEach(e=>e.remove());sfxHush();if(CV.el)CV.el.style.filter='';CV.words=null;CV.streams=[];CV.nsA=0;}
 /* ---------- Sons (fabriqués par le navigateur, aucun fichier) ---------- */
 const SFX={ctx:null,bus:null,noise:null};
-/* 2026-12-22 (retour de Nolan : « j'entends pas le son ») : les haut-parleurs de portable ne rendent presque rien sous 200 Hz.
-   Les graves passent donc aussi dans un saturateur, qui leur ajoute des harmoniques audibles, puis le tout est remonté et limité. */
+/* 2026-12-23 (retour de Nolan : « il m'a fait sursauter ») : sons DOUX. Aucune attaque brusque (montée d'au moins 60 ms),
+   aigus coupés, volume bas. Ce sont des notes au-dessus de 200 Hz qui les rendent audibles sur un portable, pas la puissance. */
 function sfxChain(a){
-  const curve=k=>{const c=new Float32Array(1025);for(let i=0;i<1025;i++)c[i]=Math.tanh((i/512-1)*k);return c;};
-  const inp=a.createGain(),sat=a.createWaveShaper(),hp=a.createBiquadFilter(),wet=a.createGain(),cp=a.createDynamicsCompressor(),up=a.createGain(),lim=a.createWaveShaper();
-  sat.curve=curve(5);hp.type='highpass';hp.frequency.value=170;wet.gain.value=.75;cp.threshold.value=-18;cp.ratio.value=4;cp.attack.value=.004;up.gain.value=1.25;lim.curve=curve(1.6);
-  inp.connect(cp);inp.connect(sat).connect(hp).connect(wet).connect(cp);cp.connect(up).connect(lim).connect(a.destination);SFX.out=inp;
+  const inp=a.createGain(),lp=a.createBiquadFilter(),cp=a.createDynamicsCompressor(),up=a.createGain();
+  lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=.5;cp.threshold.value=-24;cp.ratio.value=5;cp.attack.value=.01;cp.release.value=.3;up.gain.value=.5;
+  inp.connect(lp).connect(cp).connect(up).connect(a.destination);SFX.out=inp;
   /* bruit : grave (brun) mêlé d'aigu (blanc), pour que souffles et détonation s'entendent partout */
   const n=a.createBuffer(1,a.sampleRate*3,a.sampleRate),d=n.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;v=(v+w*.02)/1.02;d[i]=v*2.6+w*.3;}SFX.noise=n;
 }
@@ -5127,29 +5126,26 @@ function sfxPlay(t0,dur,src,env,filt){
 function celSfxSeq(kind){
   const a=sfxOpen();if(!a)return;const t=a.currentTime+.03,b=SEQ.boom;
   /* 1. les mots s'envolent : souffle léger */
-  sfxPlay(t,2,{noise:1},[[0,.0001],[.7,.10],[1.9,.0001]],{type:'bandpass',q:1.2,f:[[0,500],[1.8,2600]]});
-  /* 2. grondement qui monte, coupé net */
-  sfxPlay(t,SEQ.hold+.1,{noise:1},[[0,.02],[2.2,.12],[SEQ.hold-.12,.5],[SEQ.hold,.0001]],{type:'lowpass',f:[[0,160],[SEQ.hold,900]]});
-  sfxPlay(t,SEQ.hold+.1,{type:'sawtooth',f:[[0,32],[SEQ.hold,74]]},[[0,.0001],[2,.04],[SEQ.hold-.12,.14],[SEQ.hold,.0001]],{type:'lowpass',f:[[0,90],[SEQ.hold,320]]});
-  /* 3. aspiration de l'effondrement */
-  sfxPlay(t+SEQ.col-.3,1.2,{noise:1},[[0,.0001],[1.02,.9],[1.1,.0001]],{type:'bandpass',q:2.5,f:[[0,260],[1.1,3400]]});
-  /* 4. (silence) puis la détonation : coup grave, souffle, réplique */
-  const hi=kind==='blue'?1.25:1;
-  sfxPlay(t+b,4,{f:[[0,130*hi],[.5,48],[3.6,26]]},[[0,1.3],[.5,.9],[3.8,.0001]]);
-  sfxPlay(t+b,2.4,{type:'triangle',f:[[0,210*hi],[.35,62],[2,40]]},[[0,.7],[2.2,.0001]]);
-  sfxPlay(t+b,5,{noise:1},[[0,1.8],[.4,1.2],[2,.35],[4.8,.0001]],{type:'lowpass',f:[[0,8000],[.6,1600],[4.6,180]]});
-  sfxPlay(t+b+.24,2.5,{noise:1},[[0,.8],[2.3,.0001]],{type:'lowpass',f:[[0,1800],[2,90]]});
-  if(kind==='jets')sfxPlay(t+b+.1,4,{noise:1},[[0,.0001],[.3,.5],[3.8,.0001]],{type:'bandpass',q:3,f:[[0,900],[1,2600],[3.8,500]]});
-  if(kind==='ns')/* 5a. le pulsar bat comme un phare (même rythme que ses faisceaux : un éclat tous les demi-tours) */
-    for(let i=0;i<8;i++){const at=t+b+2.2+i*Math.PI/2.1,v=.30*(1-i/9);sfxPlay(at,.5,{f:[[0,190],[.12,82],[.4,60]]},[[0,v],[.42,.0001]]);sfxPlay(at,.2,{type:'triangle',f:[[0,1500],[.12,900]]},[[0,v*.12],[.16,.0001]]);}
-  else{/* 5b. bourdonnement du trou noir, qui s'installe puis s'efface */
-    [[55,.045],[55.7,.045],[110.6,.04],[165,.028],[220.8,.018]].forEach(([f,v])=>sfxPlay(t+b+1.2,13,{type:f>100?'triangle':'sine',f:[[0,f*1.5],[2.5,f]]},[[0,.0001],[3,v],[7,v*.7],[12.8,.0001]],{type:'lowpass',f:[[0,300],[3,600],[12,220]]}));}
+  sfxPlay(t,2,{noise:1},[[0,.0001],[.8,.05],[1.9,.0001]],{type:'bandpass',q:1,f:[[0,400],[1.8,1300]]});
+  /* 2. nappe qui monte lentement et s'éteint en fondu jusqu'à l'explosion : ni coupure nette, ni silence qui surprend */
+  [[110,.08],[164.8,.075],[220,.07]].forEach(([f,v])=>sfxPlay(t,b+2.6,{type:'triangle',f:[[0,f]]},[[0,.0001],[1.5,v*.3],[b-.6,v],[b+.5,v*.8],[b+2.5,.0001]],{type:'lowpass',f:[[0,250],[b,700]]}));
+  sfxPlay(t,b+2.1,{noise:1},[[0,.0001],[2.5,.05],[b-.5,.16],[b+.5,.12],[b+2,.0001]],{type:'lowpass',f:[[0,160],[b,600]]});
+  /* 3. l'explosion : une vague ample qui enfle puis s'éloigne, et un accord chaud par-dessus */
+  const hi=kind==='blue'?1.12246:1;
+  sfxPlay(t+b-.1,5,{f:[[0,92*hi],[1,58],[4.5,40]]},[[0,.012],[1,.17],[2,.11],[4.8,.0001]]);
+  sfxPlay(t+b-.1,5.5,{noise:1},[[0,.012],[1,.17],[2,.10],[5.3,.0001]],{type:'lowpass',f:[[0,300],[.6,900],[5,160]]});
+  [[220,.055],[329.6,.045],[440,.032],[554.4,.022],[659.3,.014]].forEach(([f,v],i)=>sfxPlay(t+b+i*.09,7,{f:[[0,f*hi]]},[[0,.004],[.9,v],[2.8,v*.5],[6.8,.0001]]));
+  if(kind==='jets')sfxPlay(t+b+.3,4,{noise:1},[[0,.0001],[.9,.06],[3.8,.0001]],{type:'bandpass',q:2,f:[[0,600],[1.5,1300],[3.8,400]]});
+  if(kind==='ns')/* 4a. le pulsar bat comme un phare (même rythme que ses faisceaux : un éclat tous les demi-tours) */
+    for(let i=0;i<8;i++){const at=t+b+2.2+i*Math.PI/2.1,v=.05*(1-i/9);sfxPlay(at,.9,{f:[[0,220]]},[[0,.0001],[.09,v],[.85,.0001]]);sfxPlay(at,.7,{f:[[0,440]]},[[0,.0001],[.09,v*.4],[.65,.0001]]);}
+  else{/* 4b. bourdonnement du trou noir, qui s'installe puis s'efface */
+    [[110,.03],[110.6,.03],[165,.022],[220.8,.014]].forEach(([f,v])=>sfxPlay(t+b+1.5,13,{f:[[0,f]]},[[0,.0001],[3.5,v],[7,v*.7],[12.8,.0001]]));}
 }
-/* une planète est avalée */
-function celSfxGulp(i){const a=sfxOpen();if(!a)return;const t=a.currentTime+.01;sfxPlay(t,.6,{f:[[0,170-i*8],[.4,38]]},[[0,.0001],[.04,.55],[.55,.0001]]);sfxPlay(t,.35,{noise:1},[[0,.0001],[.05,.3],[.32,.0001]],{type:'bandpass',q:1.5,f:[[0,1400],[.3,200]]});}
-/* un objectif coché (pas le dernier) : souffle chaud, plus grave et plus fort à chaque fois */
-function celSfxStep(lv){const a=sfxOpen();if(!a)return;const t=a.currentTime+.01,v=.35+.45*lv;sfxPlay(t,1.6,{noise:1},[[0,.0001],[.12,v],[1.5,.0001]],{type:'lowpass',f:[[0,1500],[1.4,120]]});sfxPlay(t,1.4,{f:[[0,150-50*lv],[1.2,48]]},[[0,.0001],[.06,v*.9],[1.3,.0001]]);
-  [523.25,659.25,784].forEach((f,i)=>sfxPlay(t+.05+i*.07,1.1,{f:[[0,f]]},[[0,.0001],[.03,.055],[1,.0001]]));}
+/* une planète est avalée : petite note grave qui glisse */
+function celSfxGulp(i){const a=sfxOpen();if(!a)return;const t=a.currentTime+.01;sfxPlay(t,.8,{f:[[0,300-i*12],[.6,120]]},[[0,.0001],[.09,.09],[.75,.0001]]);}
+/* un objectif coché (pas le dernier) : deux notes feutrées, un peu plus hautes à chaque objectif */
+function celSfxStep(lv){const a=sfxOpen();if(!a)return;const t=a.currentTime+.01,k=lv>.5?1.12246:1;
+  [[349.2,0,.11],[523.25,.16,.092]].forEach(([f,d,v])=>{sfxPlay(t+d,1.5,{f:[[0,f*k]]},[[0,.0001],[.07,v],[1.4,.0001]]);sfxPlay(t+d,.9,{f:[[0,f*2*k]]},[[0,.0001],[.07,v*.12],[.8,.0001]]);});}
 /* ---------- Étoiles courbées par le trou noir (WebGL) ----------
    L'univers de l'accueil est redessiné par la carte graphique : pour chaque point, on cherche d'où vient vraiment la lumière
    (déviation gravitationnelle ∝ 1 / distance). Autour du trou noir les étoiles s'étirent donc en arcs, et elles glissent lentement.
