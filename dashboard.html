@@ -3621,6 +3621,11 @@ button.h4-st:hover{transform:translateY(-2px);border-color:rgba(242,205,120,.5)}
 .cos-gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}.h4-cosmos.gl .cos-gl{opacity:1}
 /* Bords du dessin fondus : l'explosion ne doit jamais laisser voir un cadre rectangulaire */
 .cel-cv{-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
+/* Soleil vivant (2026-12-23) : la sphère et la couronne sont dessinées dans .sun-gl, les anciens dégradés s'effacent */
+.sun-gl{position:absolute;display:none;pointer-events:none;width:auto;height:auto}
+#v-home .ring-stage .hprio:is(:not(.is-moon),.bh-run)>.sun-body.gl{background:none!important;box-shadow:none!important;overflow:visible}
+#v-home .ring-stage .hprio:is(:not(.is-moon),.bh-run)>.sun-body.gl .sun-gl{display:block;width:190%;height:190%}
+#v-home .ring-stage .hprio:is(:not(.is-moon),.bh-run)>.sun-body.gl .sun-tex,#v-home .ring-stage .hprio:is(:not(.is-moon),.bh-run)>.sun-body.gl::after{display:none}
 @media(prefers-reduced-motion:reduce){.sn-dark,.sn-ring,.sn-jet{display:none}#v-home .ring-stage .hprio.lv-hit>.sun-body{animation:none}}
 /* ===== Téléphone (2026-12-13) : version simple, sans soleil, planètes ni trou noir =====
    Une case « Mes objectifs du jour » classique, puis l'image du moment en grand en dessous. */
@@ -4786,7 +4791,7 @@ function celLoop(now){
     const tp=CEL.pulse?(now-CEL.pulse)/1000:9;if(tp<1.5){const e=1-tp/1.5;[[1,3],[.86,1.2]].forEach(([k,w])=>{c.strokeStyle=`rgba(255,205,120,${.6*e*e})`;c.lineWidth=w+7*e;c.beginPath();c.arc(L.cx,L.cy,Rv*(1+Math.pow(tp/1.5,.6)*1.15*k),0,7);c.stroke();});}}
   else if(CEL.mode==='bh'){CV.el.style.zIndex=4;const hf=CEL.kind==='blue'?'hue-rotate(-170deg)':'';if(CV.el.style.filter!==hf)CV.el.style.filter=hf;if(CEL.kind==='ns')celNS(c,L,reduce?0:dt,1);else{celBH(c,L,reduce?0:dt,1,L.Rs,1,CEL.kind==='jets'?.9:.35);celStreams(c,L,dt);}}
   else if(CEL.mode==='seq')celSeq(c,L,dt,(now-CEL.t0)/1000);
-  if(CEL.mode==='bh'||(CEL.mode==='seq'&&CEL.boom))celGLDraw(now,L,reduce);
+  if(CEL.mode==='bh'||(CEL.mode==='seq'&&CEL.boom))celGLDraw(now,L,reduce);else sun3Draw(now,L,reduce);
   c.globalCompositeOperation='source-over';c.globalAlpha=1;
   CV.raf=requestAnimationFrame(celLoop);
 }
@@ -5226,6 +5231,81 @@ function moonTexture(){
 }
 /* Surface du soleil façon photo (2026-12-13, demande de Nolan, photo de référence) : granulation orange serrée, marbrures,
    régions actives très claires (blanc-jaune) avec de fines boucles, filaments sombres. Dessinée une fois, graine fixe. */
+/* ---------- Soleil vivant (2026-12-23, demande de Nolan : « l'impression d'un vrai soleil ») ----------
+   Une sphère calculée par la carte graphique à la place de l'image plate : granulation qui bouillonne, filaments sombres,
+   régions actives claires avec leurs taches, rotation (plus rapide à l'équateur, comme le vrai), bord plus sombre et plus rouge,
+   surface un peu plus unie derrière les objectifs pour qu'ils restent lisibles, et couronne irrégulière. Sans WebGL, l'ancienne image reste affichée. SUN3.E : étendue du dessin, en rayons. */
+const SUN3={E:1.9,cv:null,gl:null,ok:0,dead:0,last:0,t:40};
+const SUN3_FS=`#version 300 es
+precision highp float;uniform float res,E,t,lv;out vec4 o;
+float h(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){return n(p)*.53+n(p*2.03+7.)*.29+n(p*4.1+3.)*.18;}
+vec3 sp(float la,float lo){return vec3(cos(la)*sin(lo),sin(la),cos(la)*cos(lo));}
+vec3 ramp(float v){vec3 c=mix(vec3(.30,.03,.0),vec3(.80,.20,.01),smoothstep(0.,.32,v));c=mix(c,vec3(1.,.47,.05),smoothstep(.28,.55,v));c=mix(c,vec3(1.,.72,.22),smoothstep(.5,.78,v));return mix(c,vec3(1.,.95,.74),smoothstep(.76,1.12,v));}
+void main(){
+vec2 q=(gl_FragCoord.xy/res*2.-1.)*E;float r=length(q),px=2.*E/res;vec3 col=vec3(0.);float al=0.;
+if(r<1.+px){
+ float z=sqrt(max(0.,1.-r*r));vec3 v=vec3(q,z);
+ float ti=.12;v=vec3(v.x,v.y*cos(ti)-v.z*sin(ti),v.y*sin(ti)+v.z*cos(ti));
+ float a=-t*.024*(1.-.16*v.y*v.y);vec3 p=vec3(cos(a)*v.x+sin(a)*v.z,v.y,-sin(a)*v.x+cos(a)*v.z);
+ vec3 w=vec3(n(p*3.+t*.02),n(p*3.+11.-t*.017),n(p*3.+23.))-.5;
+ vec3 g=p+w*.10;
+ float big=fb(g*3.2+vec3(0.,t*.006,0.));
+ float s1=abs(n(g*17.)-n(g*17.+vec3(5.,t*.16,9.))),s2=abs(n(g*41.)-n(g*41.+vec3(3.,8.,t*.34)));
+ float cell=smoothstep(0.,.42,s1)*.45+smoothstep(0.,.38,s2)*.55;
+ float fine=n(g*78.+vec3(t*.2,0.,0.));
+ float I=.50+(big-.5)*.60+(cell-.42)*.24*(.4+.6*z)+(fine-.5)*.20*z+(n(g*30.+vec3(0.,t*.12,4.))-.5)*.14*z;
+ float fr=abs(n(g*4.6+31.)-.5),fm=smoothstep(.58,.76,n(p*2.3+57.));
+ I-=.21*fm*(1.-smoothstep(.0,.05,fr+(cell-.5)*.03));
+ vec3 A[7]=vec3[7](sp(.34,.5),sp(-.36,1.75),sp(.42,2.7),sp(-.30,3.5),sp(.27,4.35),sp(-.44,5.2),sp(.38,5.9));
+ float S[7]=float[7](1.,.8,.55,1.05,.7,.9,.5);
+ for(int i=0;i<7;i++){float k=S[i],d=distance(p,A[i])/k;if(d<.6){
+  float tx=n(p*11.+w*3.+float(i)),hot=exp(-d*d*22.)*(.35+1.1*smoothstep(.35,.75,tx+(cell-.5)*.35));I+=.40*hot;
+  vec3 e=normalize(cross(A[i],vec3(0.,1.,0.)));
+  for(int j=0;j<2;j++){float sd=distance(p,A[i]+(e*(j==0?.045:-.075)+vec3(0.,j==0?-.008:.03,0.))*k)/((j==0?.034:.015)*k)+(n(p*34.+float(j)*9.)-.5)*.9+(cell-.5)*.35;
+   I=mix(I,.30,(1.-smoothstep(1.1,2.1,sd))*.62);I=mix(I,.07,1.-smoothstep(.5,1.15,sd));}}}
+ float mu=pow(z,.55);I*=mix(.60,1.14,mu);I+=.05*lv;
+ I=mix(I,.70,.42*(1.-smoothstep(.55,1.,length(q/vec2(.95,.5)))));
+ col=ramp(I);col*=mix(vec3(.80,.55,.40),vec3(1.),smoothstep(0.,.62,z));
+ col+=vec3(1.,.62,.20)*.55*smoothstep(.955,1.,r)*(.65+.7*n(vec3(q*9.,t*.1)));
+ col+=vec3(.10,.05,.01)*exp(-dot(q-vec2(-.12,.14),q-vec2(-.12,.14))*2.2);
+ al=1.-smoothstep(1.-px,1.+px,r);col*=al;
+}
+if(r>1.-px){
+ float d=max(r-1.,0.),x=smoothstep(E,1.15,r);vec2 u=q/r;
+ float st=fb(vec3(u*2.1,t*.02+d*.25)),ra=n(vec3(u*13.,0.));
+ float f=.70*exp(-d*17.)+.40*exp(-d*5.2)+.17*exp(-d*2.1)*(.25+1.9*smoothstep(.35,.72,st))*(.7+.6*ra);
+ vec3 cc=mix(vec3(1.,.34,.07),vec3(1.,.66,.26),exp(-d*9.))*f*x*(1.+.25*lv);
+ col+=cc*(1.-al);al=max(al,clamp(f*x*.85,0.,1.)*(1.-al)+al);
+}
+o=vec4(col,al);}`;
+function sun3Init(){
+  const sb=document.querySelector('#v-home .ring-stage .hprio>.sun-body');if(!sb||SUN3.cv||SUN3.dead||isPhoneHome())return;
+  const cv=document.createElement('canvas');cv.className='sun-gl';cv.style.inset=-(SUN3.E-1)*50+'%';
+  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,failIfMajorPerformanceCaveat:!GLX.force,powerPreference:'low-power'});if(!gl){SUN3.dead=1;return;}
+  SUN3.cv=cv;SUN3.gl=gl;sb.appendChild(cv);
+  /* la compilation se fait en arrière-plan : jamais de blocage au lancement */
+  const par=gl.getExtension('KHR_parallel_shader_compile'),mk=(ty,src)=>{const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);return s;};
+  const vs=mk(gl.VERTEX_SHADER,`#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`),fs=mk(gl.FRAGMENT_SHADER,SUN3_FS),pr=gl.createProgram();
+  gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);
+  const off=m=>{if(m)console.warn('Soleil 3D',m);SUN3.dead=1;SUN3.ok=0;SUN3.cv=null;sb.classList.remove('gl');cv.remove();};
+  cv.addEventListener('webglcontextlost',()=>off(''));
+  const wait=()=>{if(SUN3.dead)return;if(par&&!gl.getProgramParameter(pr,par.COMPLETION_STATUS_KHR)){setTimeout(wait,60);return;}
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){off(gl.getShaderInfoLog(fs)||'link');return;}
+    gl.useProgram(pr);SUN3.u={};['res','E','t','lv'].forEach(k=>SUN3.u[k]=gl.getUniformLocation(pr,k));SUN3.ok=1;SUN3.last=0;celStart();};
+  wait();
+}
+/* ~16 images par seconde suffisent (la surface bouge lentement) et ménagent la carte graphique */
+function sun3Draw(now,L,still){
+  if(!SUN3.ok||now-SUN3.last<60||still&&SUN3.last&&SUN3.w===L.R)return;
+  const dt=SUN3.last?Math.min(.1,(now-SUN3.last)/1000):0;SUN3.last=now;SUN3.w=L.R;const lv=CEL.mode==='seq'?1:CEL.lvS||0;SUN3.t+=still?0:dt*(1+lv*1.5);
+  const gl=SUN3.gl,cv=SUN3.cv,s=Math.round(Math.min(620,L.R*2*SUN3.E*CV.dpr));if(cv.width!==s){cv.width=cv.height=s;}
+  gl.viewport(0,0,s,s);gl.uniform1f(SUN3.u.res,s);gl.uniform1f(SUN3.u.E,SUN3.E);gl.uniform1f(SUN3.u.t,SUN3.t);gl.uniform1f(SUN3.u.lv,lv);gl.drawArrays(gl.TRIANGLES,0,3);
+  const sb=cv.parentElement;if(sb&&!sb.classList.contains('gl'))sb.classList.add('gl');
+}
 let SUN_URL='';
 /* Calque : on dessine net sur un canvas à part, puis on le pose une fois avec le flou voulu (bien plus rapide qu'un flou par forme) */
 function texLayer(g,W,H,blur,draw,op){const l=document.createElement('canvas');l.width=W;l.height=H;draw(l.getContext('2d'));
@@ -5285,7 +5365,7 @@ function cosmosTexture(){
   return COSMOS_URL;
 }
 /* Sur ordinateur, la surface du soleil est préparée dès le chargement, au calme (≈ 0,1 s), puis posée tout de suite */
-if(!isPhoneHome())(window.requestIdleCallback||setTimeout)(()=>{try{sunTexture();paintCelestial();}catch(e){}},{timeout:800});
+if(!isPhoneHome())(window.requestIdleCallback||setTimeout)(()=>{try{sunTexture();paintCelestial();sun3Init();}catch(e){}},{timeout:800});
 /* Pose / retire le fond « univers » (.h4-cosmos) ; from = point de départ de l'expansion (coordonnées écran), sinon immédiat */
 /* Ciel de nuit (2026-12-13, demande de Nolan) : quand la lune apparaît, un voile sombre recouvre doucement le fond de l'accueil
    (sous la lune, les planètes et les cases) ; il s'efface de la même façon au lever du soleil */
@@ -5355,6 +5435,7 @@ function paintCelestial(){
   const h=document.querySelector('.ring-stage .hprio');if(!h)return;
   if(isPhoneHome()){CEL.timers.forEach(clearTimeout);CEL.timers=[];h.classList.remove('is-moon','is-bh','bh-s','bh-c','bh-h','bh-x','bh-run');celStopFx();celCosmos(false);celNight(false);CEL.mode='off';if(CV.el)CV.el.style.opacity=0;return;}
   if(CEL.mode==='off')CEL.mode='sun';
+  if(!SUN3.cv&&!SUN3.dead)try{sun3Init();}catch(e){SUN3.dead=1;}
   /* l'univers du trou noir est préparé au calme, pour qu'il n'y ait aucun à-coup au moment de l'explosion */
   if(!COSMOS_URL&&!CEL.cosmosQ){CEL.cosmosQ=1;setTimeout(()=>{try{cosmosTexture();celCosmos('prep');}catch(e){}},2500);}
   {const u=sunTexture(),sb=h.querySelector('.sun-body');if(u&&sb&&!sb.style.getPropertyValue('--suntex'))sb.style.setProperty('--suntex',`url(${u})`);}
