@@ -387,7 +387,6 @@ nav.solid{background:rgba(10,13,18,.82);backdrop-filter:blur(14px);border-bottom
 .hcw .hcell{width:100%}
 .hno{position:absolute;top:3px;right:3px;width:20px;height:20px;padding:0;border-radius:6px;display:grid;place-items:center;font-size:11px;line-height:1;font-weight:800;color:#ef6a5c;background:rgba(229,105,92,.16);border:1px solid rgba(229,105,92,.4);cursor:pointer;transition:.15s}
 .hno:hover{background:#e5695c;color:#fff}
-.hno.on{color:var(--muted);background:rgba(255,255,255,.06);border-color:var(--line)}
 /* Téléphone : case trop étroite, la mini croix passe juste en dessous */
 @media(max-width:700px){.hcw{gap:4px}.hno{position:static;width:100%;height:26px}}
 .hcal i.miss{background:rgba(229,105,92,.13);color:#ef6a5c;box-shadow:inset 0 0 0 1px rgba(229,105,92,.4)}
@@ -2071,7 +2070,8 @@ body.web:not(.pc) .paste-or{display:none}
 .rt-act .btn.primary{padding:12px 26px;font-size:15px}
 .grow{display:grid;grid-template-columns:34px 1.4fr 1fr;gap:10px;align-items:center;margin-bottom:10px}
 .gnum{font-size:24px;font-weight:700;color:var(--gold)}
-@media(max-width:620px){.grow{grid-template-columns:28px 1fr}.grow select{grid-column:2}}
+.grow.solo{grid-template-columns:34px minmax(0,1fr)}
+@media(max-width:620px){.grow,.grow.solo{grid-template-columns:28px minmax(0,1fr)}.grow select{grid-column:2}}
 /* Page du matin : les 3 cases à gauche, l'assistant à droite (au-dessus des cases sur petit écran) */
 .rt-box:has(.rt-morn){width:min(1200px,100%)}
 .rt-morn{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"h a" "r a";gap:0 34px;align-items:start}
@@ -6065,7 +6065,7 @@ $('#review').addEventListener('input',e=>{today().review=e.target.value;save();}
 function goalGroups(sel){return H.map(([h,l])=>{const gs=S.goals.filter(g=>g.horizon===h);return gs.length?`<optgroup label="${l}">${gs.map(g=>`<option value="${g.id}"${g.id===sel?' selected':''}>${esc(g.title)}</option>`).join('')}</optgroup>`:'';}).join('');}
 function goalOptions(sel,label='Rattacher à un objectif (optionnel)'){return `<option value="">${label}</option>`+goalGroups(sel);}
 function focusOptions(sel){return `<option value="">Sur quoi ?</option>`+(S.skills.length?`<optgroup label="Compétences">${S.skills.map(s=>`<option value="skill:${s.id}"${'skill:'+s.id===sel?' selected':''}>${esc(s.name)}</option>`).join('')}</optgroup>`:'')+goalGroups(sel);}
-const prioRows=prio=>{const ph=["L'objectif le plus important","Deuxième objectif","Troisième objectif"];return [0,1,2].map(i=>{const p=prio[i]||{};return `<div class="grow"><span class="gnum">${i+1}</span><input class="gt" value="${esc(p.text||'')}" placeholder="${ph[i]}"><select class="gg">${goalOptions(p.goal)}</select></div>`;}).join('');};
+const prioRows=(prio,link)=>{const ph=["L'objectif le plus important","Deuxième objectif","Troisième objectif"];return [0,1,2].map(i=>{const p=prio[i]||{};return `<div class="grow${link?'':' solo'}"><span class="gnum">${i+1}</span><input class="gt" value="${esc(p.text||'')}" placeholder="${ph[i]}"${link?'':` oninput="if(!this.value.trim())this.nextElementSibling.value=''"`}>${link?`<select class="gg">${goalOptions(p.goal)}</select>`:`<input type="hidden" class="gg" value="${esc(p.goal||'')}">`}</div>`;}).join('');};
 const readPrio=(ov,old=[])=>{const ts=[...ov.querySelectorAll('.gt')],gs=[...ov.querySelectorAll('.gg')];return ts.map((t,i)=>({text:t.value.trim(),goal:gs[i].value,done:!!(old[i]&&old[i].text===t.value.trim()&&old[i].done)})).filter(p=>p.text);};
 
 /* ================= Rituels plein écran ================= */
@@ -6147,7 +6147,7 @@ function openWeekly(){
       ${wins.length?`<span class="rt-lab">Tes victoires de la semaine</span>${wins.map(w=>`<div class="memory" style="margin-bottom:8px">🏆 ${esc(w.text)}</div>`).join('')}`:''}`},
     {html:()=>`<div class="eyebrow">Bilan</div><h2 class="rt-h display">Ta plus grande victoire de la semaine ?</h2><textarea class="rt-big" rows="2" data-f="win">${esc(st.win)}</textarea><span class="rt-lab">Qu'est-ce qui t'a freiné, et que changes-tu ?</span><textarea rows="3" data-f="brake">${esc(st.brake)}</textarea>`,
      read:ov=>{st.win=rv(ov,'win');st.brake=rv(ov,'brake');}},
-    {html:()=>`<div class="eyebrow">La semaine prochaine</div><h2 class="rt-h display">Ton cap pour la semaine</h2><p class="rt-p">Jusqu'à 3 objectifs concrets. Ils seront ajoutés à tes objectifs à court terme.</p>${prioRows(st.cap)}`,
+    {html:()=>`<div class="eyebrow">La semaine prochaine</div><h2 class="rt-h display">Ton cap pour la semaine</h2><p class="rt-p">Jusqu'à 3 objectifs concrets. Ils seront ajoutés à tes objectifs à court terme.</p>${prioRows(st.cap,true)}`,
      read:ov=>{st.cap=readPrio(ov);}}
   ],
   finish:()=>{
@@ -7305,8 +7305,8 @@ function renderHabits(){
   if(!isM){
   $('#htable').innerHTML=`<div class="htable"><div class="hh l">Habitude</div>${days.map(d=>`<div class="hh ${dk(d)===t?'today':''} ${perfectDay(dk(d))?'gold':''}" ${perfectDay(dk(d))?'title="Journée parfaite : 100 % des habitudes"':''}>${d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}<br>${d.getDate()}</div>`).join('')}<div class="hh">Semaine</div><div class="hh x">Série</div><div class="hh x">30 j</div><div class="hsep"></div>
    ${S.habits.map(h=>{const wc=weekCount(h,mon);return `<div class="hrow" style="--hc:${h.color}"><div class="hname" onclick="editHabit('${h.id}')"><span class="em">${h.icon}</span><span style="min-width:0"><div class="nm">${esc(h.name)}</div><div class="tg">${h.target}× par semaine</div></span></div>
-     ${days.map(d=>{const k=dk(d),b=`<button class="hcell ${h.log[k]?'on':missed(h,k,t)?'miss':''} ${k===t?'today':''} ${h.log[k]&&perfectDay(k)?'gold':''}" ${d>todayD?'disabled':''} onclick="toggleHabit('${h.id}','${k}')">${h.log[k]?'✓':missed(h,k,t)?'✕':''}</button>`;
-       return k===t&&!h.log[k]?`<div class="hcw">${b}<button class="hno ${h.no===k?'on':''}" title="${h.no===k?'Annuler la croix':"Pas faite aujourd'hui"}" aria-label="${h.no===k?'Annuler la croix':"Pas faite aujourd'hui"}" onclick="noHabit('${h.id}','${k}')">${h.no===k?'↺':'✕'}</button></div>`:b;}).join('')}
+     ${days.map(d=>{const k=dk(d),b=`<button class="hcell ${h.log[k]?'on':missed(h,k,t)?'miss':''} ${k===t?'today':''} ${h.log[k]&&perfectDay(k)?'gold':''}" ${d>todayD?'disabled':''} ${k===t&&h.no===k?'title="Cliquer pour effacer la croix"':''} onclick="${k===t&&h.no===k?'noHabit':'toggleHabit'}('${h.id}','${k}')">${h.log[k]?'✓':missed(h,k,t)?'✕':''}</button>`;
+       return k===t&&!h.log[k]&&h.no!==k?`<div class="hcw">${b}<button class="hno" title="Pas faite aujourd'hui" aria-label="Pas faite aujourd'hui" onclick="noHabit('${h.id}','${k}')">✕</button></div>`:b;}).join('')}
      <div class="wk"><div class="hv"><b style="color:${wc>=h.target?h.color:'inherit'}">${wc}/${h.target}</b></div><div class="dots">${[...Array(Math.min(h.target,7))].map((_,i)=>`<i class="${i<wc?'on':''}"></i>`).join('')}</div></div>
      <div class="hv x"><b>${streak(h)}</b><small>jours</small></div><div class="hv x"><b>${Math.round(rate(h)*100)}%</b><small>régularité</small></div></div>`;}).join('')}</div>`;
   }else{
